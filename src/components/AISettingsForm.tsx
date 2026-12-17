@@ -124,13 +124,12 @@ export function AISettingsForm(props: Props) {
     const key = models[task];
     if (!key) return null;
     const { provider, credential_id, model } = parseModelKey(key);
-    const anthropic = provider === "anthropic";
     const effort = String(data.get(`${task}.effort`) ?? "");
     return {
       provider,
       credential_id,
       model,
-      temperature: anthropic ? null : number(data, `${task}.temperature`),
+      temperature: provider === "anthropic" ? null : number(data, `${task}.temperature`),
       effort: effort ? (effort as Choice["effort"]) : null,
       max_tokens: number(data, `${task}.max_tokens`)
     };
