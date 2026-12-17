@@ -37,6 +37,11 @@ export function matchesFilter(label: string, query: string): boolean {
   return fold(label).includes(fold(query.trim()));
 }
 
+/** The options a filter leaves; a list too short to have one is kept whole. */
+export function filterModels<T extends { label: string }>(options: T[], query: string): T[] {
+  return options.length > LONG_LIST ? options.filter((o) => matchesFilter(o.label, query)) : options;
+}
+
 /** A model through a source: the provider, the stored key (none: the server's) and the model. */
 export function modelKey(choice: Choice): string {
   return `${choice.provider}::${choice.credential_id ?? ""}::${choice.model}`;

@@ -1,14 +1,16 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 
 import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
+import { byFreeFirst, filterModels, LONG_LIST, modelKey, modelPrice, parseModelKey } from "@/lib/models";
 
 import { Alert } from "./Alert";
 import { Button } from "./Button";
+import { ModelFilter } from "./ModelFilter";
 import { Select } from "./Select";
 import { TextArea } from "./TextArea";
 
@@ -50,9 +52,21 @@ type Props = { sources: Source[] } & (
     }
 );
 
-/** A model through a source: the provider, the stored key (none: the server's) and the model. */
-const modelKey = (choice: Pick<Choice, "provider" | "model" | "credential_id">) =>
-  `${choice.provider}::${choice.credential_id ?? ""}::${choice.model}`;
+/** Each source's models as options: name, size, price or "Free" (spec 026), and source; free first. */
+function modelOptions(sources: Source[], t: ReturnType<typeof useTranslations<"common.ai">>, locale: string) {
+  const priceLabel = (model: Schemas["ModelInfo"]) => {
+    const price = modelPrice(model, locale);
+    if (!price) return null;
+    return "free" in price ? t("models.free") : t("models.price", price);
+  };
+  const sourceLabel = (source: Source) => (source.scope === "server" ? source.label : t(`models.scope.${source.scope}`, { label: source.label }));
+  return sources.flatMap((source) =>
+    byFreeFirst(source.models).map((m) => ({
+      value: modelKey({ provider: source.provider, model: m.id, credential_id: source.credential_id }),
+      label: [m.label ?? m.id, m.parameter_size, priceLabel(m), sourceLabel(source)].filter(Boolean).join(" · ")
+    }))
+  );
+}
 
 /** A whole number from the form, or null when the field is empty. */
 function number(data: FormData, name: string): number | null {
@@ -69,6 +83,7 @@ export function AISettingsForm(props: Props) {
   const t = useTranslations("common.ai");
   const tAll = useTranslations();
   const format = useFormatter();
+  const locale = useLocale();
   const router = useRouter();
   const ids = useId();
   const base: Values = props.mode === "study" ? props.server : props.inherited;
@@ -89,18 +104,16 @@ export function AISettingsForm(props: Props) {
   const [pending, startTransition] = useTransition();
   const inheritLabel = props.mode === "study" ? t("server") : t("study");
 
-  const offered = props.sources.flatMap((source) =>
-    source.models.map((m) => ({
-      value: modelKey({ provider: source.provider, model: m.id, credential_id: source.credential_id }),
-      label: [m.label ?? m.id, m.parameter_size, source.scope === "server" ? source.label : t(`models.scope.${source.scope}`, { label: source.label })]
-        .filter(Boolean)
-        .join(" · ")
-    }))
-  );
+  const offered = modelOptions(props.sources, t, locale);
+  // OpenRouter lists hundreds of models: one filter narrows every task's list (spec 026 FR-006).
+  const [query, setQuery] = useState("");
+  const filtering = offered.length > LONG_LIST;
+  const matching = filterModels(offered, query);
   // A saved model the source no longer lists (or that does not answer) stays selectable.
   const saved = TASKS.flatMap((task) => (own.models[task] ? [own.models[task]!] : []))
     .filter((choice) => !offered.some((o) => o.value === modelKey(choice)))
     .map((choice) => ({ value: modelKey(choice), label: `${choice.model} · ${choice.provider}` }));
+  // Effort is Anthropic's; the backend applies it to no other model (spec 026 FR-003).
   const anthropicKey = (key: string) => key.startsWith("anthropic::");
   const unreachable = props.sources.filter((s) => !s.reachable);
 
@@ -115,13 +128,14 @@ export function AISettingsForm(props: Props) {
   function choiceOf(data: FormData, task: Task): Choice | null {
     const key = models[task];
     if (!key) return null;
-    const [provider, credential, ...rest] = key.split("::");
+    const { provider, credential_id, model } = parseModelKey(key);
+    const anthropic = provider === "anthropic";
     const effort = String(data.get(`${task}.effort`) ?? "");
     return {
-      provider: provider as Choice["provider"],
-      credential_id: credential || null,
-      model: rest.join("::"),
-      temperature: provider === "anthropic" ? null : number(data, `${task}.temperature`),
+      provider,
+      credential_id,
+      model,
+      temperature: anthropic ? null : number(data, `${task}.temperature`),
       effort: effort ? (effort as Choice["effort"]) : null,
       max_tokens: number(data, `${task}.max_tokens`)
     };
@@ -335,6 +349,7 @@ export function AISettingsForm(props: Props) {
             {t("models.unreachable", { source: source.label })}
           </Alert>
         ))}
+        {filtering && <ModelFilter query={query} onQueryChange={setQuery} matching={matching.length} />}
         {TASKS.map((task) => {
           const inherited = base.models[task];
           const selected = models[task];
@@ -350,7 +365,11 @@ export function AISettingsForm(props: Props) {
                 labelId={labelId}
                 value={selected}
                 onValueChange={(value) => setModels((m) => ({ ...m, [task]: value }))}
-                options={[{ value: "", label: t("models.inherit", { source: inheritLabel, model: inherited.model }) }, ...offered, ...saved]}
+                options={[
+                  { value: "", label: t("models.inherit", { source: inheritLabel, model: inherited.model }) },
+                  ...offered.filter((o) => o.value === selected || matching.includes(o)),
+                  ...saved
+                ]}
               />
               <details className="group" key={selected}>
                 <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-primary-700 underline-offset-4 hover:underline">
@@ -383,18 +402,20 @@ export function AISettingsForm(props: Props) {
                         </p>
                       </div>
                     )}
-                    <div className="flex flex-col gap-2">
-                      <span id={`${ids}-${task}-effort`} className="text-sm font-semibold text-fg">
-                        {t("models.effort")}
-                      </span>
-                      <Select
-                        name={`${task}.effort`}
-                        labelId={`${ids}-${task}-effort`}
-                        defaultValue={choice?.effort ?? ""}
-                        options={EFFORTS.map((e) => ({ value: e, label: e ? t(`effort.${e}`) : t("models.default") }))}
-                      />
-                      <p className="text-xs text-fg-muted">{t("models.effortHelp")}</p>
-                    </div>
+                    {anthropic && (
+                      <div className="flex flex-col gap-2">
+                        <span id={`${ids}-${task}-effort`} className="text-sm font-semibold text-fg">
+                          {t("models.effort")}
+                        </span>
+                        <Select
+                          name={`${task}.effort`}
+                          labelId={`${ids}-${task}-effort`}
+                          defaultValue={choice?.effort ?? ""}
+                          options={EFFORTS.map((e) => ({ value: e, label: e ? t(`effort.${e}`) : t("models.default") }))}
+                        />
+                        <p className="text-xs text-fg-muted">{t("models.effortHelp")}</p>
+                      </div>
+                    )}
                     <div className="flex flex-col gap-2">
                       <label htmlFor={`${ids}-${task}-max_tokens`} className="text-sm font-semibold text-fg">
                         {t("models.maxTokens")}
