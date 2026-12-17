@@ -2,7 +2,7 @@
 // The check after each deployment (spec 027 US3, research R5).
 import { describe, expect, it } from "vitest";
 
-import { main, verdict, waitForDeployment } from "../../../scripts/check-deployment.ts";
+import { main, verdict, waitForDeployment } from "../../../scripts/check-deployment.mts";
 
 const COMMIT = "b837765e7712babd89ee89718fb7f074a986b3ba";
 const EXPECTED = { environment: "staging", commit: COMMIT };
