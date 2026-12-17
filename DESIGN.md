@@ -243,6 +243,9 @@ Segmented controls, current tabs and current nav use ink (`neutral-900` + `fg-in
 ### Lists
 Long lists show 20 items and a "Mostrar más" button, with a search box, a sort and, for courses, a star (favourites first) and the user's own coloured tags. The list's state lives in the URL. Ordered lists the teacher arranges (topics) are sorted by dragging a handle; pressing the handle opens "Subir / Bajar" and the arrow keys move the row, so dragging is never required (WCAG 2.5.7).
 
+### ModelFilter
+A model list longer than 20 (OpenRouter's) gets a search field above it, "Buscar un modelo", that narrows it by any part of the visible label (name, provider, price, "gratis") or by the model id (`meta-llama/`), ignoring case and accents, and announces how many match. In the AI settings one box filters every task's list; the inherited model and each task's choice always stay. Free models come first. Short lists have none.
+
 ### States
 Every data view has populated, empty, loading and error states. Empty states are a dashed panel with one clear action. Errors use the danger wash with a recovery action.
 

@@ -538,6 +538,8 @@
         "help": "El modelo que responde en cada tarea. Los modelos locales no tienen coste; los comerciales necesitan una clave en el servidor.",
         "inherit": "{source}: {model}",
         "unreachable": "{source} no responde ahora: no se pueden elegir sus modelos.",
+        "free": "Gratis",
+        "price": "{input} / {output} por millón de tokens",
         "advanced": "Opciones avanzadas",
         "advancedInherit": "Elige un modelo para cambiar sus opciones.",
         "default": "Por defecto",
@@ -551,6 +553,12 @@
           "study": "{label} (clave del estudio)",
           "course": "{label} (tu clave)"
         }
+      },
+      "filter": {
+        "label": "Buscar un modelo",
+        "hint": "Por nombre, proveedor o «gratis».",
+        "matching": "{count, plural, one {# modelo coincide.} other {# modelos coinciden.}}",
+        "none": "Ningún modelo coincide."
       },
       "retrieval": {
         "legend": "Recuperación del material",
@@ -609,7 +617,7 @@
       },
       "usage": {
         "title": "Consumo",
-        "help": "Mensajes que han usado los estudiantes y coste estimado según los precios configurados. Los modelos locales no tienen coste.",
+        "help": "Mensajes que han usado los estudiantes y coste estimado según los precios configurados o, para OpenRouter, los de su lista. Los modelos locales no tienen coste.",
         "caption": "Mensajes y coste por tarea",
         "task": "Tarea",
         "lastDays": "Últimos {days} días",
@@ -625,6 +633,7 @@
       "providers": {
         "openai": "OpenAI",
         "anthropic": "Anthropic",
+        "openrouter": "OpenRouter",
         "openai_compatible": "Compatible con OpenAI (Mistral, vLLM…)"
       },
       "label": "Nombre",
