@@ -131,8 +131,8 @@ One-time setup:
 2. Check Settings → Deployment Protection. If previews require a Vercel login, create a
    shareable link or a protection bypass before sharing a preview with session participants.
 
-After that, every push gets a preview URL and every merge to
-`main` deploys to production.
+After that, every push, `develop` included, gets a preview URL, and `main` deploys to
+production. `main` changes only in a release (`CONTRIBUTING.md`).
 
 ## Use of Generative AI
 
