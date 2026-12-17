@@ -3,9 +3,10 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, develop]
 
-# A new push to a pull request cancels its previous run; runs on main always finish.
+# A new push to a pull request cancels its previous run; runs on main and develop always
+# finish.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -14,7 +15,8 @@ permissions:
   contents: read
 
 jobs:
-  # Whether the change needs the E2E suite (scripts/ci-changes.sh). Pushes to main run it.
+  # Whether the change needs the E2E suite (scripts/ci-changes.sh). Pushes to main and
+  # develop run it.
   changes:
     runs-on: ubuntu-latest
     outputs:
