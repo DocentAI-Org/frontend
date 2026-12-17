@@ -7,8 +7,9 @@ type Choice = Pick<Schemas["ModelChoice"], "provider" | "credential_id" | "model
 export const LONG_LIST = 20;
 
 function usd(value: number, locale: string) {
-  // Below one cent, enough digits not to read as 0 (spec 026 edge cases).
-  const digits = value > 0 && value < 0.01 ? { maximumSignificantDigits: 4 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  // Below one cent, enough digits not to read as 0 (spec 026 edge cases); above, up to four
+  // decimals, as OpenRouter's prices have three (0,075 $).
+  const digits = value > 0 && value < 0.01 ? { maximumSignificantDigits: 4 } : { minimumFractionDigits: 2, maximumFractionDigits: 4 };
   return new Intl.NumberFormat(locale, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", ...digits }).format(value);
 }
 
