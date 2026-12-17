@@ -21,6 +21,10 @@ export function ModelFilter({ query, onQueryChange, matching }: { query: string;
         hint={t("hint")}
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
+        // Enter would submit the settings around it, half edited.
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.preventDefault();
+        }}
         autoComplete="off"
         spellCheck={false}
       />
