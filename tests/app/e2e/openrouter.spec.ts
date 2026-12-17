@@ -81,3 +81,121 @@ test.describe("026 US1 the admin and teachers add OpenRouter keys", () => {
     await expectAccessible(page);
   });
 });
+
+test.describe("026 US2 OpenRouter models are chosen per task, with their prices", () => {
+  const tutor = (page: Page) => page.getByRole("combobox", { name: /chat con el tutor/i });
+  const tutorList = (page: Page) => page.getByRole("listbox", { name: /chat con el tutor/i });
+  const save = (page: Page) => page.getByRole("button", { name: /guardar configuración/i }).click();
+  const saved = (page: Page) => expect(page.getByRole("status").filter({ hasText: /^guardado$/i })).toBeVisible();
+  const LLAMA = /^meta: llama 3\.3 70b instruct \(free\) · gratis · openrouter$/i;
+
+  async function courseAI(page: Page, request: Parameters<Parameters<typeof test>[2]>[0]["request"]) {
+    const seeded = await request.post(`${MOCK}/__test/classroom`, { data: { disclosure: true } });
+    const { course_id: courseId } = (await seeded.json()) as { course_id: string };
+    await signIn(page, USERS.teacher);
+    await page.goto(`/teacher/courses/${courseId}/ai`);
+    await expect(tutor(page)).toBeVisible();
+    return courseId;
+  }
+
+  scenario("026-US2-AS1", "OpenRouter models say Free or their prices per million tokens", async ({ page, request, mock }) => {
+    await mock.faults(["openrouter_server"]);
+    await courseAI(page, request);
+    await tutor(page).click();
+    const list = tutorList(page);
+    await expect(list.getByRole("option", { name: LLAMA })).toBeVisible();
+    await expect(list.getByRole("option", { name: /^openai: gpt-4o-mini · 0,15\s\$ \/ 0,60\s\$ por millón de tokens · openrouter$/i })).toBeAttached();
+    await expectAccessible(page);
+  });
+
+  scenario("026-US2-AS2", "a model with unknown prices shows no price and is not free", async ({ page, request, mock }) => {
+    await mock.faults(["openrouter_server"]);
+    await courseAI(page, request);
+    await tutor(page).click();
+    await expect(tutorList(page).getByRole("option", { name: /^auto router · openrouter$/i })).toBeAttached();
+  });
+
+  scenario("026-US2-AS3", "models of other providers look as before", async ({ page, request, mock }) => {
+    await mock.faults(["openrouter_server"]);
+    await courseAI(page, request);
+    await tutor(page).click();
+    await expect(tutorList(page).getByRole("option", { name: /^qwen2\.5:7b · 7\.6b · ollama \(local\)$/i })).toBeAttached();
+    await expect(tutorList(page).getByRole("option", { name: /^claude haiku 5\.5 · anthropic$/i })).toBeAttached();
+  });
+
+  scenario("026-US2-AS4", "an OpenRouter model chosen for a task is saved and shown after reload", async ({ page, request, mock }) => {
+    await mock.faults(["openrouter_server"]);
+    await courseAI(page, request);
+    await tutor(page).click();
+    await tutorList(page).getByRole("option", { name: LLAMA }).click();
+    await save(page);
+    await saved(page);
+    await page.reload();
+    await expect(tutor(page)).toHaveText(LLAMA);
+  });
+
+  scenario("026-US2-AS5", "an OpenRouter model offers temperature and longest reply, not effort", async ({ page, request, mock }) => {
+    await mock.faults(["openrouter_server"]);
+    await courseAI(page, request);
+    const task = page.getByTestId("model-tutor");
+    await tutor(page).click();
+    await tutorList(page).getByRole("option", { name: LLAMA }).click();
+    await task.getByText(/opciones avanzadas/i).click();
+    await expect(task.getByLabel(/temperatura/i)).toBeVisible();
+    await expect(task.getByLabel(/longitud máxima/i)).toBeVisible();
+    await expect(task.getByRole("combobox", { name: /razonamiento/i })).toHaveCount(0);
+
+    // FR-003: effort only where the backend applies it, Anthropic's models.
+    await tutor(page).click();
+    await tutorList(page).getByRole("option", { name: /^claude haiku 5\.5 · anthropic$/i }).click();
+    await task.getByText(/opciones avanzadas/i).click();
+    await expect(task.getByRole("combobox", { name: /razonamiento/i })).toBeVisible();
+    await expect(task.getByLabel(/temperatura/i)).toHaveCount(0);
+    await expectAccessible(page);
+  });
+
+  scenario("026-US2-AS6", "a saved OpenRouter model the catalogue no longer lists stays selectable", async ({ page, request, mock }) => {
+    await mock.faults(["openrouter_server"]);
+    await courseAI(page, request);
+    await tutor(page).click();
+    await tutorList(page).getByRole("option", { name: LLAMA }).click();
+    await save(page);
+    await saved(page);
+
+    await mock.faults([]);
+    await page.reload();
+    await expect(tutor(page)).toHaveText(/^meta-llama\/llama-3\.3-70b-instruct:free · openrouter$/i);
+  });
+
+  scenario("026-US2-AS7", "a long list has a filter; free models first; no match is said", async ({ page, request, mock }) => {
+    await mock.faults(["openrouter_server"]);
+    await courseAI(page, request);
+    await tutor(page).click();
+    // The first option is the inherited model; free OpenRouter models come first among its own.
+    const openrouter = tutorList(page).getByRole("option", { name: /· openrouter$/i });
+    await expect(openrouter.first()).toHaveText(/gratis/i);
+    await page.keyboard.press("Escape");
+
+    const filter = page.getByRole("searchbox", { name: /buscar un modelo/i });
+    await filter.fill("gratis");
+    await expect(page.getByRole("status").filter({ hasText: /^3 modelos coinciden\.$/ })).toBeVisible();
+    await tutor(page).click();
+    await expect(tutorList(page).getByRole("option")).toHaveCount(4);
+    await page.keyboard.press("Escape");
+
+    await filter.fill("ningún-modelo-así");
+    await expect(page.getByRole("status").filter({ hasText: /^ningún modelo coincide\.$/i })).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  scenario("026-US2-edge", "an unreachable OpenRouter source shows the usual notice", async ({ page, request, mock }) => {
+    await mock.faults(["openrouter_server", "openrouter_unreachable"]);
+    await courseAI(page, request);
+    await expect(page.getByRole("alert").or(page.getByRole("status")).filter({ hasText: /openrouter no responde ahora/i })).toBeVisible();
+  });
+
+  scenario("026-US2-short", "short lists have no filter", async ({ page, request }) => {
+    await courseAI(page, request);
+    await expect(page.getByRole("searchbox", { name: /buscar un modelo/i })).toHaveCount(0);
+  });
+});
