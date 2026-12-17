@@ -1,16 +1,16 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 
 import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
-import { byFreeFirst, filterModels, LONG_LIST, modelKey, modelPrice, parseModelKey } from "@/lib/models";
+import { byFreeFirst, filterModels, LONG_LIST, modelKey, parseModelKey } from "@/lib/models";
 
 import { Alert } from "./Alert";
 import { Button } from "./Button";
-import { ModelFilter } from "./ModelFilter";
+import { ModelFilter, useModelPriceLabel } from "./ModelFilter";
 import { Select } from "./Select";
 import { TextArea } from "./TextArea";
 
@@ -53,12 +53,7 @@ type Props = { sources: Source[] } & (
 );
 
 /** Each source's models as options: name, size, price or "Free" (spec 026), and source; free first. */
-function modelOptions(sources: Source[], t: ReturnType<typeof useTranslations<"common.ai">>, locale: string) {
-  const priceLabel = (model: Schemas["ModelInfo"]) => {
-    const price = modelPrice(model, locale);
-    if (!price) return null;
-    return "free" in price ? t("models.free") : t("models.price", price);
-  };
+function modelOptions(sources: Source[], t: ReturnType<typeof useTranslations<"common.ai">>, priceLabel: (model: Schemas["ModelInfo"]) => string | null) {
   const sourceLabel = (source: Source) => (source.scope === "server" ? source.label : t(`models.scope.${source.scope}`, { label: source.label }));
   return sources.flatMap((source) =>
     byFreeFirst(source.models).map((m) => ({
@@ -83,7 +78,7 @@ export function AISettingsForm(props: Props) {
   const t = useTranslations("common.ai");
   const tAll = useTranslations();
   const format = useFormatter();
-  const locale = useLocale();
+  const priceLabel = useModelPriceLabel();
   const router = useRouter();
   const ids = useId();
   const base: Values = props.mode === "study" ? props.server : props.inherited;
@@ -104,7 +99,7 @@ export function AISettingsForm(props: Props) {
   const [pending, startTransition] = useTransition();
   const inheritLabel = props.mode === "study" ? t("server") : t("study");
 
-  const offered = modelOptions(props.sources, t, locale);
+  const offered = modelOptions(props.sources, t, priceLabel);
   // OpenRouter lists hundreds of models: one filter narrows every task's list (spec 026 FR-006).
   const [query, setQuery] = useState("");
   const filtering = offered.length > LONG_LIST;
