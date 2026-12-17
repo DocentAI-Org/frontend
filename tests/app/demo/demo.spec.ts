@@ -43,7 +43,7 @@ test("027-US4-AS3 027-US5-AS1 the demo shows its own notice, not the staging one
   await expect(page.getByText(/entorno de pruebas/i)).toHaveCount(0);
 });
 
-test("027-US3-AS4 /health reports the demo and checks no backend", async ({ request }) => {
+test("/health in the demo reports it and checks no backend (spec 027)", async ({ request }) => {
   const body = await (await request.get("/health")).json();
 
   expect(body).toMatchObject({ status: "ok", environment: "demo", backend: null, auth: null, missing: [] });
