@@ -2356,7 +2356,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "openai" | "anthropic" | "openai_compatible";
+            provider: "openai" | "anthropic" | "openai_compatible" | "openrouter";
             /** Label */
             label: string;
             /** Base Url */
@@ -2388,12 +2388,12 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "openai" | "anthropic" | "openai_compatible";
+            provider: "openai" | "anthropic" | "openai_compatible" | "openrouter";
             /** Label */
             label: string;
             /**
              * Base Url
-             * @description Required for an OpenAI-compatible API.
+             * @description Required for an OpenAI-compatible API; none for OpenRouter.
              */
             base_url?: string | null;
             /**
@@ -2865,7 +2865,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "ollama" | "openai" | "anthropic";
+            provider: "ollama" | "openai" | "anthropic" | "openrouter";
             /** Model */
             model: string;
             /**
@@ -2898,6 +2898,21 @@ export interface components {
             parameter_size?: string | null;
             /** Family */
             family?: string | null;
+            /**
+             * Input Price Per Mtok
+             * @description USD per million input tokens; null: unknown.
+             */
+            input_price_per_mtok?: number | null;
+            /**
+             * Output Price Per Mtok
+             * @description USD per million output tokens; null: unknown.
+             */
+            output_price_per_mtok?: number | null;
+            /**
+             * Free
+             * @default false
+             */
+            free: boolean;
         };
         /** ModelSource */
         ModelSource: {
@@ -2905,7 +2920,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "ollama" | "openai" | "anthropic";
+            provider: "ollama" | "openai" | "anthropic" | "openrouter";
             /** Label */
             label: string;
             /** Reachable */
@@ -3617,7 +3632,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "ollama" | "openai" | "anthropic";
+            provider: "ollama" | "openai" | "anthropic" | "openrouter";
             /** Model */
             model: string;
             /**
@@ -3738,7 +3753,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "ollama" | "openai" | "anthropic";
+            provider: "ollama" | "openai" | "anthropic" | "openrouter";
             /** Label */
             label: string;
         };
