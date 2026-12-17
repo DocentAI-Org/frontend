@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Schemas } from "@/lib/api/client";
-import { byFreeFirst, matchesFilter, modelKey, modelPrice, parseModelKey } from "@/lib/models";
+import { byFreeFirst, filterModels, matchesFilter, modelKey, modelPrice, parseModelKey } from "@/lib/models";
 
 const model = (id: string, input: number | null, output: number | null, free = false): Schemas["ModelInfo"] => ({
   id,
@@ -60,6 +60,21 @@ describe("matchesFilter", () => {
   it("matches everything with an empty or blank filter", () => {
     expect(matchesFilter(label, "")).toBe(true);
     expect(matchesFilter(label, "   ")).toBe(true);
+  });
+});
+
+describe("filterModels", () => {
+  const long = Array.from({ length: 25 }, (_, i) => ({ id: `vendor/model-${i}`, label: `Vendor: Model ${i}` }));
+  const llama = { id: "meta-llama/llama-3.3-70b-instruct:free", label: "Meta: Llama 3.3 70B Instruct (free) · Gratis · OpenRouter" };
+
+  // spec 026 US2 AS7: "by name or id", and a named model's id is not in its label.
+  it("finds a model by its id as well as by its label", () => {
+    expect(filterModels([...long, llama], "meta-llama/")).toEqual([llama]);
+    expect(filterModels([...long, llama], "70b instruct")).toEqual([llama]);
+  });
+
+  it("keeps a short list whole", () => {
+    expect(filterModels([llama], "nothing")).toEqual([llama]);
   });
 });
 
