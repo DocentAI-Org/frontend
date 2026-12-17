@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { EnvironmentBanner } from "@/components/EnvironmentBanner";
 import { NavigationTracker } from "@/components/NavigationTracker";
 import { env } from "@/lib/env";
+import { environmentNotice } from "@/lib/environment-notice";
 import { THEME_COOKIE, themeFromCookie } from "@/lib/theme";
 
 import "./globals.css";
@@ -22,13 +23,13 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const theme = themeFromCookie((await cookies()).get(THEME_COOKIE)?.value);
-  const environment = env.appEnvironment;
+  const notice = environmentNotice(env.appEnvironment);
   return (
     // A saved choice is set before the first paint; without one theme.css follows the system.
     <html lang={locale} data-theme={theme}>
       <body suppressHydrationWarning>
         <NavigationTracker />
-        {(environment === "demo" || environment === "staging") && <EnvironmentBanner kind={environment} />}
+        {notice && <EnvironmentBanner kind={notice} />}
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
