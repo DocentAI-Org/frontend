@@ -552,6 +552,12 @@
           "course": "{label} (your key)"
         }
       },
+      "filter": {
+        "label": "Find a model",
+        "hint": "By name, provider or “free”.",
+        "matching": "{count, plural, one {# model matches.} other {# models match.}}",
+        "none": "No model matches."
+      },
       "retrieval": {
         "legend": "Material retrieval",
         "help": "How much material the model gets and how similar to the question it must be. Changing it can make answers worse: measure first.",

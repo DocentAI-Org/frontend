@@ -552,6 +552,12 @@
           "course": "{label} (tu clave)"
         }
       },
+      "filter": {
+        "label": "Buscar un modelo",
+        "hint": "Por nombre, proveedor o «gratis».",
+        "matching": "{count, plural, one {# modelo coincide.} other {# modelos coinciden.}}",
+        "none": "Ningún modelo coincide."
+      },
       "retrieval": {
         "legend": "Recuperación del material",
         "help": "Cuánto material se le da al modelo y desde qué parecido con la pregunta. Cambiarlo puede empeorar las respuestas: mídelo antes.",
