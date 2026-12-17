@@ -71,7 +71,8 @@ npm run dev                  # http://localhost:3000
 | `PSEUDONYM_EMAIL_DOMAIN` | Pseudonymous students sign in with a code; their auth email is `<code>@<domain>` |
 | `STUDY_QUESTIONNAIRES` | `on` shows the study questionnaires card on "Mis cursos"; hidden otherwise (off for now) |
 | `PRIVACY_CONTACT_EMAIL` | Contact shown on `/about` |
-| `DEMO_MODE` | `on` runs the demo: no backend needed (see below); the variables above are then ignored except the last three |
+| `APP_ENVIRONMENT` | `staging` or `production` on those deployments; unset locally (see Deployment) |
+| `DEMO_MODE` | `on` runs the demo: no backend needed (see below); the Supabase, API and environment variables above are then ignored |
 
 To run against the real backend, start it as described in its README (Supabase, Ollama,
 `uvicorn`, `scripts/seed_dev.py`).
@@ -118,21 +119,71 @@ contracts/backend-openapi.json  # the backend contract the API types are generat
 
 ## Deployment (Vercel)
 
-The project deploys to Vercel as a Next.js app; build settings live in `vercel.ts` (install with
-`npm ci`, build with `npm run build`). Every response carries `X-Robots-Tag: noindex`.
+Two Vercel projects deploy this repository through Vercel's Git integration. Build settings for
+both live in `vercel.ts` (install with `npm ci`, build with `npm run build`), and every response
+carries `X-Robots-Tag: noindex`.
 
-Until the backend is deployed, the deployment runs in demo mode: set `DEMO_MODE=on` for
-Preview and Production. Once there is a backend, remove it and set the variables above instead.
+| Project | Branch | Environment | Settings |
+|---|---|---|---|
+| The demo (`docentai-project.vercel.app`) | `main` | demo | `DEMO_MODE=on`, no backend |
+| DocentAI | `develop` (its preview) | **staging** | staging's Supabase and backend |
+| DocentAI | `main` (production) | **production** | production's Supabase and backend |
+| DocentAI | any other branch (previews) | demo | `DEMO_MODE=on`, so a pull request's preview needs no backend |
 
-One-time setup:
+`develop` and `main` change only through pull requests with CI green (`CONTRIBUTING.md`), so
+only checked code reaches staging and production. The backend of each environment is deployed
+from the backend repository, as its README says.
 
-1. In the Vercel dashboard, import the `DocentAI-Org/frontend` GitHub repository
-   (framework preset: Next.js, root directory: repository root).
-2. Check Settings → Deployment Protection. If previews require a Vercel login, create a
-   shareable link or a protection bypass before sharing a preview with session participants.
+After every staging or production deployment, the **Deployment check** workflow opens the
+deployment's sign-in page and `/health`. For up to five minutes it waits until they answer with
+the commit just deployed, the expected environment, a backend in the same environment and a
+reachable Supabase Auth. It records the result on the commit as the status
+`deployment-check/staging` or `deployment-check/production`. If it fails, its log says what was
+not ok (for example `backend: wrong_environment` or `missing: API_BASE_URL`).
+`curl https://<deployment>/health` shows the same, without any secret.
 
-After that, every push, `develop` included, gets a preview URL, and `main` deploys to
-production. `main` changes only in a release (`CONTRIBUTING.md`).
+### Setting up the project (once)
+
+1. **Vercel**: on the DocentAI account, import `DocentAI-Org/frontend` (framework preset:
+   Next.js, root directory: the repository root). In Settings → Deployment Protection, turn
+   Vercel Authentication off, so testers open staging without a Vercel account (staging has its
+   own sign-in and only sample data). Keep "Automatically expose System Environment Variables"
+   on: `/health` reports the commit from `VERCEL_GIT_COMMIT_SHA`.
+2. **Variables** (Settings → Environment Variables), by scope:
+
+   | Variable | Production | Preview, branch `develop` | Preview, all branches |
+   |---|---|---|---|
+   | `DEMO_MODE` | unset | `off` | `on` |
+   | `APP_ENVIRONMENT` | `production` | `staging` | unset |
+   | `NEXT_PUBLIC_SUPABASE_URL` | production project's URL | staging project's URL | unset |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | its publishable key | its publishable key | unset |
+   | `API_BASE_URL` | production backend's URL | staging backend's URL | unset |
+   | `STUDY_QUESTIONNAIRES` | `off` | `off` | unset |
+
+   `PSEUDONYM_EMAIL_DOMAIN` and `PRIVACY_CONTACT_EMAIL` keep their defaults unless they change.
+   The `NEXT_PUBLIC_` values are fixed when the app is built: after changing one, redeploy.
+3. **Supabase** (each project, Authentication → URL Configuration): the site URL is that
+   environment's frontend, and the redirect URLs include `<frontend>/**`, so that password-reset
+   links lead back to it. Staging's frontend is the `develop` branch URL
+   (`<project>-git-develop-<team>.vercel.app`).
+4. **Backend**: its `ALLOWED_ORIGINS` in Railway is the same frontend URL.
+5. **GitHub** (Settings → Secrets and variables → Actions → Variables): `VERCEL_PROJECT` is
+   the Vercel project's name. The Deployment check runs only for that project, so the demo's
+   deployments aren't checked.
+
+No secret value goes in this repository or a log.
+
+### Rolling back
+
+- **Production**: in Vercel, Deployments → the previous production deployment → Instant
+  Rollback (or `vercel rollback`). It takes seconds and doesn't rebuild; on the Hobby plan it
+  goes back only to the immediately previous deployment. Then revert the release in `main`
+  through a pull request, so the next release doesn't bring the fault back.
+- **Staging**: revert the merge in `develop` through a pull request. Until it merges, point the
+  branch URL at the previous deployment: `vercel alias set <previous-deployment-url>
+  <project>-git-develop-<team>.vercel.app`.
+- The backend is rolled back separately (backend README). The frontend works against a newer
+  backend, since API changes are additive.
 
 ## Use of Generative AI
 
