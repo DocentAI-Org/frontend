@@ -1,6 +1,9 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+
+import type { Schemas } from "@/lib/api/client";
+import { modelPrice } from "@/lib/models";
 
 import { TextField } from "./TextField";
 
@@ -26,4 +29,15 @@ export function ModelFilter({ query, onQueryChange, matching }: { query: string;
       </p>
     </div>
   );
+}
+
+/** "Free", or a model's input / output price per million tokens; null when unknown (spec 026). */
+export function useModelPriceLabel() {
+  const t = useTranslations("common.ai.models");
+  const locale = useLocale();
+  return (model: Schemas["ModelInfo"]) => {
+    const price = modelPrice(model, locale);
+    if (!price) return null;
+    return "free" in price ? t("free") : t("price", price);
+  };
 }

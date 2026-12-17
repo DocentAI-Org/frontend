@@ -5,6 +5,7 @@ import { Button } from "@/components/Button";
 import { CredentialForm } from "@/components/CredentialForm";
 import { CredentialList } from "@/components/CredentialList";
 import { ErrorState } from "@/components/ErrorState";
+import { OfferedModelsChecklist } from "@/components/OfferedModelsChecklist";
 import { PageHeader } from "@/components/PageHeader";
 import { getCredentialModels, listStudyCredentials } from "@/lib/api/admin";
 import type { Schemas } from "@/lib/api/client";
@@ -31,20 +32,7 @@ async function OfferedModels({ credential }: { credential: Schemas["Credential"]
           <input type="checkbox" name="all" defaultChecked={offered === null} className="size-5 accent-primary-600" />
           <span>{t("allModels")}</span>
         </label>
-        <div className="grid gap-x-6 sm:grid-cols-2">
-          {models.data.models.map((model) => (
-            <label key={model.id} className="inline-flex min-h-11 items-center gap-2 text-fg">
-              <input
-                type="checkbox"
-                name="model"
-                value={model.id}
-                defaultChecked={offered === null || offered.includes(model.id)}
-                className="size-5 accent-primary-600"
-              />
-              <span className="break-all">{model.label ?? model.id}</span>
-            </label>
-          ))}
-        </div>
+        <OfferedModelsChecklist models={models.data.models} offered={offered} />
       </fieldset>
       <p className="text-sm text-fg-muted">{t("offeredHelp")}</p>
       <div>
