@@ -55,6 +55,7 @@ test.describe("026 US1 the admin and teachers add OpenRouter keys", () => {
     await expect(page.getByRole("alert").filter({ hasText: /no acepta esa clave/i })).toBeVisible();
     await expect(page.getByTestId("credential")).toHaveCount(0);
     await expect(page.getByLabel("Nombre", { exact: true })).toHaveValue("OpenRouter malo");
+    await expectAccessible(page);
   });
 
   scenario("026-US1-AS4", "the server's OpenRouter key is listed among the server's keys", async ({ page, mock }) => {
@@ -62,6 +63,7 @@ test.describe("026 US1 the admin and teachers add OpenRouter keys", () => {
     await signIn(page, USERS.admin);
     await page.goto("/admin/ai-providers");
     await expect(page.getByRole("region", { name: /del servidor/i }).getByText(/^openrouter$/i)).toBeVisible();
+    await expectAccessible(page);
   });
 
   scenario("026-US1-AS5", "a teacher allowed to add keys can add an OpenRouter key", async ({ page, request }) => {
@@ -106,6 +108,19 @@ test.describe("026 US2 OpenRouter models are chosen per task, with their prices"
     await expect(list.getByRole("option", { name: LLAMA })).toBeVisible();
     await expect(list.getByRole("option", { name: /^openai: gpt-4o-mini · 0,15\s\$ \/ 0,60\s\$ por millón de tokens · openrouter$/i })).toBeAttached();
     await expectAccessible(page);
+  });
+
+  scenario("026-US2-AS1b", "a stored OpenRouter key's models show their prices and the key", async ({ page }) => {
+    await signIn(page, USERS.admin);
+    await page.goto("/admin/ai-providers");
+    await addKey(page, "OpenRouter UNI");
+    await expect(page.getByRole("status").filter({ hasText: /clave guardada/i })).toBeVisible();
+
+    await page.goto("/admin/ai");
+    await tutor(page).click();
+    const list = tutorList(page);
+    await expect(list.getByRole("option", { name: /^meta: llama 3\.3 70b instruct \(free\) · gratis · openrouter uni \(clave del estudio\)$/i })).toBeAttached();
+    await expect(list.getByRole("option", { name: /^openai: gpt-4o-mini · 0,15\s\$ \/ 0,60\s\$ por millón de tokens · openrouter uni \(clave del estudio\)$/i })).toBeAttached();
   });
 
   scenario("026-US2-AS2", "a model with unknown prices shows no price and is not free", async ({ page, request, mock }) => {
@@ -190,6 +205,19 @@ test.describe("026 US2 OpenRouter models are chosen per task, with their prices"
     await filter.fill("ningún-modelo-así");
     await expect(page.getByRole("status").filter({ hasText: /^ningún modelo coincide\.$/i })).toBeVisible();
     await expectAccessible(page);
+  });
+
+  scenario("026-US2-AS7b", "a task's chosen model stays in its list when the filter hides the rest", async ({ page, request, mock }) => {
+    await mock.faults(["openrouter_server"]);
+    await courseAI(page, request);
+    await tutor(page).click();
+    await tutorList(page).getByRole("option", { name: LLAMA }).click();
+    await page.getByRole("searchbox", { name: /buscar un modelo/i }).fill("ningún-modelo-así");
+    await expect(tutor(page)).toHaveText(LLAMA);
+    await save(page);
+    await saved(page);
+    await page.reload();
+    await expect(tutor(page)).toHaveText(LLAMA);
   });
 
   scenario("026-US2-edge", "an unreachable OpenRouter source shows the usual notice", async ({ page, request, mock }) => {
