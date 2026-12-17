@@ -30,6 +30,21 @@ describe("ModelFilter (spec 026 FR-006)", () => {
     expect(screen.getByRole("status").textContent).toBe("3 modelos coinciden.");
   });
 
+  // Enter in the search field must not submit the settings around it (review 2026-12-17).
+  it("does not submit the form it is in when Enter is pressed", async () => {
+    const submit = vi.fn((event: Event) => event.preventDefault());
+    render(
+      <NextIntlClientProvider locale="es" messages={messages}>
+        <form onSubmit={(event) => submit(event.nativeEvent)}>
+          <ModelFilter query="" onQueryChange={vi.fn()} matching={3} />
+          <button type="submit">Guardar</button>
+        </form>
+      </NextIntlClientProvider>
+    );
+    await userEvent.setup().type(screen.getByRole("searchbox", { name: /buscar un modelo/i }), "llama{Enter}");
+    expect(submit).not.toHaveBeenCalled();
+  });
+
   it("says so when no model matches", () => {
     renderFilter(0);
     expect(screen.getByRole("status").textContent).toBe("Ningún modelo coincide.");

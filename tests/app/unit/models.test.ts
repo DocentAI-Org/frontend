@@ -30,6 +30,14 @@ describe("modelPrice (spec 026 US2)", () => {
     expect(price && "input" in price && [price.input, price.output]).toEqual(["$0.0075", "$0.01"]);
   });
 
+  // Real OpenRouter prices have three decimals (review 2026-12-17): never rounded to two.
+  it("keeps a third and fourth decimal", () => {
+    const price = modelPrice(model("x/cheap", 0.075, 0.125), "en");
+    expect(price && "input" in price && [price.input, price.output]).toEqual(["$0.075", "$0.125"]);
+    const tiny = modelPrice(model("x/tiny", 0.0125, 0.6), "en");
+    expect(tiny && "input" in tiny && tiny.input).toBe("$0.0125");
+  });
+
   it("gives nothing when a price is unknown, and never calls such a model free", () => {
     expect(modelPrice(model("openrouter/auto", null, null), "es")).toBeNull();
     expect(modelPrice(model("x/half", 0.1, null), "es")).toBeNull();
