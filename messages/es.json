@@ -625,6 +625,7 @@
       "providers": {
         "openai": "OpenAI",
         "anthropic": "Anthropic",
+        "openrouter": "OpenRouter",
         "openai_compatible": "Compatible con OpenAI (Mistral, vLLM…)"
       },
       "label": "Nombre",
