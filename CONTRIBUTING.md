@@ -64,4 +64,6 @@ frontend's release pins the contract of the backend's tag.
 
 `CI` runs lint, types, unit tests and the build on every pull request, and the app E2E suite
 (3 shards) and the demo E2E suite for anything but documentation (`docs/`, `*.md`) and repository
-tooling (`scripts/ci-changes.sh`). Pushes to `main` and `develop` run everything.
+tooling (`scripts/ci-changes.sh`). Pushes to `main` and `develop` run everything. The
+`e2e` job sums up the E2E suites in one check, passed or not needed, which is the one the rules
+of `develop` and `main` require with `checks` and `conventions`.

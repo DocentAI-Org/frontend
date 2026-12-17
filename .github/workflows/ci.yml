@@ -105,3 +105,20 @@ jobs:
           name: playwright-report-demo
           path: playwright-report/
           retention-days: 7
+
+  # The one E2E check the branch rules require: the shards and the demo suite passed, or the
+  # change did not need them. Skipped jobs report no shard checks, so the rules cannot name them.
+  e2e:
+    needs: [changes, e2e-app, e2e-demo]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          [ "$CHANGES" = success ] || { echo "changes: $CHANGES"; exit 1; }
+          for result in "$APP" "$DEMO"; do
+            [ "$result" = success ] || [ "$result" = skipped ] || { echo "E2E: $result"; exit 1; }
+          done
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          APP: ${{ needs.e2e-app.result }}
+          DEMO: ${{ needs.e2e-demo.result }}
