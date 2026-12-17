@@ -58,6 +58,7 @@ function modelOptions(sources: Source[], t: ReturnType<typeof useTranslations<"c
   return sources.flatMap((source) =>
     byFreeFirst(source.models).map((m) => ({
       value: modelKey({ provider: source.provider, model: m.id, credential_id: source.credential_id }),
+      id: m.id,
       label: [m.label ?? m.id, m.parameter_size, priceLabel(m), sourceLabel(source)].filter(Boolean).join(" · ")
     }))
   );
