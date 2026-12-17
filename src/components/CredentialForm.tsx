@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
 import { errorMessageKey } from "@/lib/api/errors";
-import type { CredentialState } from "@/lib/credentials";
+import { type CredentialState, PROVIDERS } from "@/lib/credentials";
 
 import { Alert } from "./Alert";
 import { Button } from "./Button";
@@ -39,7 +39,7 @@ export function CredentialForm({ action }: { action: (state: CredentialState, fo
             labelId="credential-provider"
             defaultValue={provider}
             onValueChange={setProvider}
-            options={(["openai", "anthropic", "openai_compatible"] as const).map((p) => ({ value: p, label: t(`providers.${p}`) }))}
+            options={PROVIDERS.map((p) => ({ value: p, label: t(`providers.${p}`) }))}
           />
         </div>
         <TextField

@@ -12,7 +12,7 @@ export type CredentialState = {
 };
 
 type Provider = Schemas["CredentialCreate"]["provider"];
-const PROVIDERS: Provider[] = ["openai", "anthropic", "openai_compatible"];
+export const PROVIDERS: Provider[] = ["openai", "anthropic", "openrouter", "openai_compatible"];
 
 /** The form's fields as a request body, or the fields to fix. */
 export function credentialFromForm(
