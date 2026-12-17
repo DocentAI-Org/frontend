@@ -199,3 +199,54 @@ test.describe("026 US2 OpenRouter models are chosen per task, with their prices"
     await expect(page.getByRole("searchbox", { name: /buscar un modelo/i })).toHaveCount(0);
   });
 });
+
+test.describe("026 US3 the admin offers some of a key's many models", () => {
+  async function adminAddsKey(page: Page) {
+    await signIn(page, USERS.admin);
+    await page.goto("/admin/ai-providers");
+    await addKey(page, "OpenRouter UNI");
+    await expect(page.getByRole("status").filter({ hasText: /clave guardada/i })).toBeVisible();
+    return page.getByTestId("credential");
+  }
+
+  scenario("026-US3-AS1", "the filter narrows the key's models, free first, with prices", async ({ page }) => {
+    const key = await adminAddsKey(page);
+    const models = key.getByRole("checkbox", { name: /·/ });
+    await expect(models.first()).toHaveAccessibleName(/· gratis$/i);
+    await expect(key.getByRole("checkbox", { name: /^openai: gpt-4o-mini · 0,15\s\$ \/ 0,60\s\$ por millón de tokens$/i })).toBeVisible();
+
+    await key.getByRole("searchbox", { name: /buscar un modelo/i }).fill("gratis");
+    await expect(key.getByRole("status").filter({ hasText: /^3 modelos coinciden\.$/ })).toBeVisible();
+    await expect(key.getByRole("checkbox", { name: /· gratis$/i })).toHaveCount(3);
+    await expect(key.getByRole("checkbox", { name: /gpt-4o-mini/i })).toBeHidden();
+    await expectAccessible(page);
+  });
+
+  scenario("026-US3-AS2", "models ticked and then hidden by the filter are still offered", async ({ page }) => {
+    const key = await adminAddsKey(page);
+    const filter = key.getByRole("searchbox", { name: /buscar un modelo/i });
+    await key.getByRole("checkbox", { name: /todos/i }).uncheck();
+    await filter.fill("gpt-4o");
+    await key.getByRole("checkbox", { name: /gpt-4o-mini/i }).uncheck();
+    await filter.fill("gratis");
+    await key.getByRole("button", { name: /guardar modelos/i }).click();
+    await page.waitForLoadState("networkidle");
+
+    await page.reload();
+    const saved = page.getByTestId("credential");
+    await expect(saved.getByRole("checkbox", { name: /gpt-4o-mini/i })).not.toBeChecked();
+    await expect(saved.getByRole("checkbox", { name: /^vendor: model 1 ·/i })).toBeChecked();
+    await expect(saved.getByRole("checkbox", { name: /llama 3\.3 70b/i })).toBeChecked();
+  });
+
+  scenario("026-US3-AS3", "a key with a short list has no filter", async ({ page }) => {
+    await signIn(page, USERS.admin);
+    await page.goto("/admin/ai-providers");
+    await page.getByLabel("Nombre", { exact: true }).fill("OpenAI UNI");
+    await page.getByLabel("Clave", { exact: true }).fill(KEY);
+    await page.getByRole("button", { name: /comprobar y guardar la clave/i }).click();
+    const key = page.getByTestId("credential");
+    await expect(key.getByRole("checkbox", { name: "gpt-mini" })).toBeVisible();
+    await expect(key.getByRole("searchbox")).toHaveCount(0);
+  });
+});
