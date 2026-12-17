@@ -62,7 +62,9 @@
     "eslint-plugin-import": {
       "eslint": "$eslint"
     },
-    "minimatch@^10": "11.0.4",
+    "minimatch@^10": "11.0.10",
+    "minimatch@^11": "^11.0.10",
+    "cross-spawn": "^7.1.2",
     "eslint-plugin-jsx-a11y": {
       "eslint": "$eslint"
     },
