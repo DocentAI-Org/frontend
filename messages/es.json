@@ -700,7 +700,6 @@
       "provisional": "Es un criterio provisional: el equipo educativo todavía lo está revisando."
     },
     "demo": {
-      "banner": "Demo con datos ficticios: lo que cambies lo ven el resto de visitantes y se borra cada hora.",
       "title": "Prueba la demo",
       "lead": "Entra con una de estas cuentas de ejemplo para ver la plataforma desde cada rol.",
       "signInAs": "Entrar como {role}",
@@ -711,6 +710,10 @@
         "student": "alumno",
         "admin": "administración"
       }
+    },
+    "environment": {
+      "demo": "Demo con datos ficticios: lo que cambies lo ven el resto de visitantes y se borra cada hora.",
+      "staging": "Entorno de pruebas con datos ficticios: no introduzcas datos reales."
     }
   },
   "student": {

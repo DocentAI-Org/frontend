@@ -3,9 +3,9 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 
-import { DemoBanner } from "@/components/DemoBanner";
+import { EnvironmentBanner } from "@/components/EnvironmentBanner";
 import { NavigationTracker } from "@/components/NavigationTracker";
-import { isDemo } from "@/lib/demo";
+import { env } from "@/lib/env";
 import { THEME_COOKIE, themeFromCookie } from "@/lib/theme";
 
 import "./globals.css";
@@ -22,12 +22,13 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const theme = themeFromCookie((await cookies()).get(THEME_COOKIE)?.value);
+  const environment = env.appEnvironment;
   return (
     // A saved choice is set before the first paint; without one theme.css follows the system.
     <html lang={locale} data-theme={theme}>
       <body suppressHydrationWarning>
         <NavigationTracker />
-        {isDemo() && <DemoBanner />}
+        {(environment === "demo" || environment === "staging") && <EnvironmentBanner kind={environment} />}
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
