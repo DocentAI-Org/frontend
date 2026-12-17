@@ -30,7 +30,7 @@ describe("ModelFilter (spec 026 FR-006)", () => {
     expect(screen.getByRole("status").textContent).toBe("3 modelos coinciden.");
   });
 
-  // Enter in the search field must not submit the settings around it (review 2026-12-17).
+  // Enter in the search field must not submit the settings around it (spec 026).
   it("does not submit the form it is in when Enter is pressed", async () => {
     const submit = vi.fn((event: Event) => event.preventDefault());
     render(
