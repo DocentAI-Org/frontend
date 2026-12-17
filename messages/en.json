@@ -538,6 +538,8 @@
         "help": "The model that answers in each task. Local models cost nothing; commercial ones need a key on the server.",
         "inherit": "{source}: {model}",
         "unreachable": "{source} isn't answering now: its models can't be chosen.",
+        "free": "Free",
+        "price": "{input} / {output} per million tokens",
         "advanced": "Advanced options",
         "advancedInherit": "Choose a model to change its options.",
         "default": "Default",
@@ -615,7 +617,7 @@
       },
       "usage": {
         "title": "Usage",
-        "help": "Messages students used and estimated cost with the configured prices. Local models cost nothing.",
+        "help": "Messages students used and estimated cost with the configured prices or, for OpenRouter, its list prices. Local models cost nothing.",
         "caption": "Messages and cost per task",
         "task": "Task",
         "lastDays": "Last {days} days",
