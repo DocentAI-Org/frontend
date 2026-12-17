@@ -104,7 +104,7 @@ export function AISettingsForm(props: Props) {
   // OpenRouter lists hundreds of models: one filter narrows every task's list (spec 026 FR-006).
   const [query, setQuery] = useState("");
   const filtering = offered.length > LONG_LIST;
-  const matching = filterModels(offered, query);
+  const matching = new Set(filterModels(offered, query));
   // A saved model the source no longer lists (or that does not answer) stays selectable.
   const saved = TASKS.flatMap((task) => (own.models[task] ? [own.models[task]!] : []))
     .filter((choice) => !offered.some((o) => o.value === modelKey(choice)))
@@ -344,7 +344,7 @@ export function AISettingsForm(props: Props) {
             {t("models.unreachable", { source: source.label })}
           </Alert>
         ))}
-        {filtering && <ModelFilter query={query} onQueryChange={setQuery} matching={matching.length} />}
+        {filtering && <ModelFilter query={query} onQueryChange={setQuery} matching={matching.size} />}
         {TASKS.map((task) => {
           const inherited = base.models[task];
           const selected = models[task];
@@ -362,7 +362,7 @@ export function AISettingsForm(props: Props) {
                 onValueChange={(value) => setModels((m) => ({ ...m, [task]: value }))}
                 options={[
                   { value: "", label: t("models.inherit", { source: inheritLabel, model: inherited.model }) },
-                  ...offered.filter((o) => o.value === selected || matching.includes(o)),
+                  ...offered.filter((o) => o.value === selected || matching.has(o)),
                   ...saved
                 ]}
               />

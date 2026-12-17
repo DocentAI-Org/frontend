@@ -6,11 +6,21 @@ type Choice = Pick<Schemas["ModelChoice"], "provider" | "credential_id" | "model
 /** A list longer than this gets a filter box (spec 026 FR-006). */
 export const LONG_LIST = 20;
 
+const formats = new Map<string, Intl.NumberFormat>();
+
 function usd(value: number, locale: string) {
   // Below one cent, enough digits not to read as 0 (spec 026 edge cases); above, up to four
   // decimals, as OpenRouter's prices have three (0,075 $).
-  const digits = value > 0 && value < 0.01 ? { maximumSignificantDigits: 4 } : { minimumFractionDigits: 2, maximumFractionDigits: 4 };
-  return new Intl.NumberFormat(locale, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", ...digits }).format(value);
+  const tiny = value > 0 && value < 0.01;
+  const key = `${locale}:${tiny}`;
+  // One formatter per locale and kind: the AI settings label hundreds of models on each keystroke.
+  let format = formats.get(key);
+  if (!format) {
+    const digits = tiny ? { maximumSignificantDigits: 4 } : { minimumFractionDigits: 2, maximumFractionDigits: 4 };
+    format = new Intl.NumberFormat(locale, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", ...digits });
+    formats.set(key, format);
+  }
+  return format.format(value);
 }
 
 /** OpenRouter's price of a model per million tokens (backend specs/026), or null when unknown. */
