@@ -183,6 +183,10 @@ test.describe("026 US2 OpenRouter models are chosen per task, with their prices"
     await expect(tutorList(page).getByRole("option")).toHaveCount(4);
     await page.keyboard.press("Escape");
 
+    // By id too: the label of a named model does not hold its id.
+    await filter.fill("meta-llama/");
+    await expect(page.getByRole("status").filter({ hasText: /^1 modelo coincide\.$/ })).toBeVisible();
+
     await filter.fill("ningún-modelo-así");
     await expect(page.getByRole("status").filter({ hasText: /^ningún modelo coincide\.$/i })).toBeVisible();
     await expectAccessible(page);
@@ -220,6 +224,9 @@ test.describe("026 US3 the admin offers some of a key's many models", () => {
     await expect(key.getByRole("checkbox", { name: /· gratis$/i })).toHaveCount(3);
     await expect(key.getByRole("checkbox", { name: /gpt-4o-mini/i })).toBeHidden();
     await expectAccessible(page);
+
+    await key.getByRole("searchbox", { name: /buscar un modelo/i }).fill("openai/");
+    await expect(key.getByRole("checkbox", { name: /gpt-4o-mini/i })).toBeVisible();
   });
 
   scenario("026-US3-AS2", "models ticked and then hidden by the filter are still offered", async ({ page }) => {
