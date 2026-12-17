@@ -10,8 +10,32 @@ type Counted = S["Limits"]["counted_tasks"][number];
 const TASKS: Task[] = ["tutor", "feedback", "review", "questions"];
 
 const SERVER_MODEL = { provider: "ollama" as const, model: "qwen2.5:7b", temperature: null, effort: null, max_tokens: null, credential_id: null };
+type Model = S["ModelInfo"];
+const plain = (id: string): Model => ({ id, free: false });
+const priced = (id: string, label: string, input: number | null, output: number | null): Model => ({
+  id,
+  label,
+  input_price_per_mtok: input,
+  output_price_per_mtok: output,
+  free: id.endsWith(":free")
+});
+/** OpenRouter's list (backend specs/026), long enough to need the filter: free, priced, unknown. */
+const OPENROUTER_MODELS: Model[] = [
+  priced("google/gemma-3-27b-it:free", "Google: Gemma 3 27B (free)", 0, 0),
+  priced("liquid/lfm-7b", "Liquid: LFM 7B", 0.0075, 0.01),
+  priced("meta-llama/llama-3.3-70b-instruct:free", "Meta: Llama 3.3 70B Instruct (free)", 0, 0),
+  priced("mistralai/mistral-small-3.2:free", "Mistral: Mistral Small 3.2 (free)", 0, 0),
+  priced("openai/gpt-4o-mini", "OpenAI: GPT-4o-mini", 0.15, 0.6),
+  priced("openrouter/auto", "Auto Router", null, null),
+  ...Array.from({ length: 24 }, (_, i) => priced(`vendor/model-${String(i + 1).padStart(2, "0")}`, `Vendor: Model ${i + 1}`, 0.1 * (i + 1), 0.4 * (i + 1)))
+].sort((a, b) => a.id.localeCompare(b.id));
 /** The models a stored key's account offers; a key starting with "bad" is rejected. */
-const KEY_MODELS: Record<string, string[]> = { openai: ["gpt-mini", "gpt-test"], anthropic: ["claude-haiku-5-5"], openai_compatible: ["mistral-small"] };
+const KEY_MODELS: Record<string, Model[]> = {
+  openai: ["gpt-mini", "gpt-test"].map(plain),
+  anthropic: [plain("claude-haiku-5-5")],
+  openai_compatible: [plain("mistral-small")],
+  openrouter: OPENROUTER_MODELS
+};
 
 export type Credential = S["Credential"] & { course_id: string | null };
 const SERVER = {
@@ -27,13 +51,15 @@ export const SOURCES: S["ModelSource"][] = [
     reachable: true,
     scope: "server",
     models: [
-      { id: "gemma4:e4b-it-qat", size_bytes: 5_000_000_000, parameter_size: "7.5B", family: "gemma4" },
-      { id: "qwen2.5:3b", size_bytes: 1_900_000_000, parameter_size: "3.1B", family: "qwen2" },
-      { id: "qwen2.5:7b", size_bytes: 4_700_000_000, parameter_size: "7.6B", family: "qwen2" }
+      { id: "gemma4:e4b-it-qat", size_bytes: 5_000_000_000, parameter_size: "7.5B", family: "gemma4", free: false },
+      { id: "qwen2.5:3b", size_bytes: 1_900_000_000, parameter_size: "3.1B", family: "qwen2", free: false },
+      { id: "qwen2.5:7b", size_bytes: 4_700_000_000, parameter_size: "7.6B", family: "qwen2", free: false }
     ]
   },
-  { provider: "anthropic", label: "Anthropic", reachable: true, scope: "server", models: [{ id: "claude-haiku-5-5", label: "Claude Haiku 5.5" }] }
+  { provider: "anthropic", label: "Anthropic", reachable: true, scope: "server", models: [{ id: "claude-haiku-5-5", label: "Claude Haiku 5.5", free: false }] }
 ];
+/** The server's OpenRouter key, only with the `openrouter_server` switch: other suites keep short lists. */
+const OPENROUTER_SOURCE: S["ModelSource"] = { provider: "openrouter", label: "OpenRouter", reachable: true, scope: "server", models: OPENROUTER_MODELS };
 
 function serverValues(): S["StudyValues"] {
   return {
@@ -78,7 +104,8 @@ function overrides(own: S["CourseOverrides"] | undefined): S["CourseOverrides"] 
   };
 }
 
-const chatProvider = (provider: string) => (provider === "anthropic" ? "anthropic" : "openai") as S["ModelSource"]["provider"];
+const chatProvider = (provider: S["Credential"]["provider"]): S["ModelSource"]["provider"] =>
+  provider === "openai_compatible" ? "openai" : provider;
 
 function keySource(credential: Credential, scope: "study" | "course", all = false): S["ModelSource"] {
   const offered = credential.offered_models;
@@ -88,12 +115,12 @@ function keySource(credential: Credential, scope: "study" | "course", all = fals
     reachable: true,
     credential_id: credential.id,
     scope,
-    models: KEY_MODELS[credential.provider].filter((m) => all || offered == null || offered.includes(m)).map((id) => ({ id }))
+    models: KEY_MODELS[credential.provider].filter((m) => all || offered == null || offered.includes(m.id))
   };
 }
 
 function sources(state: State, courseId?: string): S["ModelSource"][] {
-  const server = SOURCES.map((s) => ({ ...s, scope: "server" as const, credential_id: null })).map((s) =>
+  const server = [...SOURCES, ...(state.faults.has("openrouter_server") ? [OPENROUTER_SOURCE] : [])].map((s) => ({ ...s, scope: "server" as const, credential_id: null })).map((s) =>
     state.faults.has(`${s.provider}_unreachable`) ? { ...s, reachable: false, models: [] } : s
   );
   const studyKeys = state.credentials.filter((c) => c.course_id === null).map((c) => keySource(c, "study"));
