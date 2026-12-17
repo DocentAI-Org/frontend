@@ -4,7 +4,7 @@ import createClient from "openapi-fetch";
 
 import { env } from "@/lib/env";
 
-import type { paths } from "./schema";
+import type { components, paths } from "./schema";
 
 const TIMEOUT_MS = 3000;
 
@@ -12,7 +12,7 @@ const TIMEOUT_MS = 3000;
  * The environment the backend's /v1/health reports, or null when it does not answer in time
  * (spec 027, research R4). No token: health is public.
  */
-export async function backendEnvironment(): Promise<string | null> {
+export async function backendEnvironment(): Promise<components["schemas"]["Health"]["environment"] | null> {
   try {
     const client = createClient<paths>({ baseUrl: env.apiBaseUrl, cache: "no-store" });
     const { data } = await client.GET("/v1/health", { signal: AbortSignal.timeout(TIMEOUT_MS) });
