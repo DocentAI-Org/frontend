@@ -9,7 +9,7 @@ import { TextField } from "./TextField";
 
 /**
  * ModelFilter: narrows a long list of models (spec 026 FR-006). The owner filters its own items
- * with `matchesFilter` and passes how many match, which is announced politely.
+ * with `filterModels` and passes how many match, which is announced politely.
  */
 export function ModelFilter({ query, onQueryChange, matching }: { query: string; onQueryChange: (query: string) => void; matching: number }) {
   const t = useTranslations("common.ai.filter");
