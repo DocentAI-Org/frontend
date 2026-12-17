@@ -142,7 +142,8 @@ test.describe("009 US2 the teacher's student page", () => {
   });
 
   scenario("009-US2-AS2", "the weekly activity counts completed quizzes", async ({ page, request }) => {
-    const { courseId } = await progressPage(request, page);
+    // Answered today: the quizzes of ACTIVITY, two days ago, fall in the week before on Mondays and Tuesdays.
+    const { courseId } = await progressPage(request, page, [qz("Paréntesis", true, 0), qz("Paréntesis", false, 0)]);
     await signOut(page);
     await signIn(page, USERS.teacher);
     await page.goto(`/teacher/courses/${courseId}`);
