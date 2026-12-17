@@ -3,18 +3,46 @@ import type { Schemas } from "@/lib/api/client";
 type Model = Schemas["ModelInfo"];
 type Choice = Pick<Schemas["ModelChoice"], "provider" | "credential_id" | "model">;
 
-export function modelPrice(_model: Model, _locale: string): { free: true } | { input: string; output: string } | null {
-  throw new Error("not implemented");
+/** A list longer than this gets a filter box (spec 026 FR-006). */
+export const LONG_LIST = 20;
+
+function usd(value: number, locale: string) {
+  // Below one cent, enough digits not to read as 0 (spec 026 edge cases).
+  const digits = value > 0 && value < 0.01 ? { maximumSignificantDigits: 4 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  return new Intl.NumberFormat(locale, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", ...digits }).format(value);
 }
-export function byFreeFirst(_models: Model[]): Model[] {
-  throw new Error("not implemented");
+
+/** OpenRouter's price of a model per million tokens (backend specs/026), or null when unknown. */
+export function modelPrice(model: Model, locale: string): { free: true } | { input: string; output: string } | null {
+  if (model.free) return { free: true };
+  const input = model.input_price_per_mtok;
+  const output = model.output_price_per_mtok;
+  if (input == null || output == null) return null;
+  return { input: usd(input, locale), output: usd(output, locale) };
 }
-export function matchesFilter(_label: string, _query: string): boolean {
-  throw new Error("not implemented");
+
+/** Free models first, otherwise in the given order. */
+export function byFreeFirst(models: Model[]): Model[] {
+  return [...models.filter((m) => m.free), ...models.filter((m) => !m.free)];
 }
-export function modelKey(_choice: Choice): string {
-  throw new Error("not implemented");
+
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLocaleLowerCase();
+
+/** Whether a model's visible label contains the filter, ignoring case and accents. */
+export function matchesFilter(label: string, query: string): boolean {
+  return fold(label).includes(fold(query.trim()));
 }
-export function parseModelKey(_key: string): Choice {
-  throw new Error("not implemented");
+
+/** A model through a source: the provider, the stored key (none: the server's) and the model. */
+export function modelKey(choice: Choice): string {
+  return `${choice.provider}::${choice.credential_id ?? ""}::${choice.model}`;
+}
+
+export function parseModelKey(key: string): Choice {
+  const [provider, credential, ...rest] = key.split("::");
+  return { provider: provider as Choice["provider"], credential_id: credential || null, model: rest.join("::") };
 }
