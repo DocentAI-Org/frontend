@@ -1997,7 +1997,10 @@ export interface components {
         };
         /** Body_upload_document_v1_teacher_courses__course_id__documents_post */
         Body_upload_document_v1_teacher_courses__course_id__documents_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /**
