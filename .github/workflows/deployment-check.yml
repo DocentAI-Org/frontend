@@ -25,7 +25,6 @@ jobs:
       URL: ${{ github.event.client_payload.url }}
       SHA: ${{ github.event.client_payload.git.sha }}
       REF: ${{ github.event.client_payload.git.ref }}
-      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Read the deployment
         id: target
@@ -34,15 +33,17 @@ jobs:
             develop) environment=staging ;;
             main) environment=production ;;
           esac
+          # Known before validating, so a rejected payload is still recorded as a failure.
+          printf 'environment=%s\n' "$environment" >> "$GITHUB_OUTPUT"
           # The payload may give the host without its scheme.
           case "$URL" in https://*) url="$URL" ;; *) url="https://$URL" ;; esac
           [[ "$url" =~ ^https://[a-z0-9-]+\.vercel\.app$ ]] || { echo "Not a Vercel deployment URL: $url"; exit 1; }
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Not a commit: $SHA"; exit 1; }
-          printf 'environment=%s\nurl=%s\n' "$environment" "$url" >> "$GITHUB_OUTPUT"
+          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
 
+      # The default branch's script, not the deployed commit's: no code from the payload runs.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.SHA }}
           persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -57,7 +58,9 @@ jobs:
 
       - name: Record the result on the commit
         if: always() && steps.target.outputs.environment != ''
+        # The token only in the step that needs it.
         env:
+          GH_TOKEN: ${{ github.token }}
           ENVIRONMENT: ${{ steps.target.outputs.environment }}
           STATE: ${{ job.status == 'success' && 'success' || 'failure' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
