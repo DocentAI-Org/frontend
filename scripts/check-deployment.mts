@@ -108,7 +108,7 @@ export async function main(argv: string[], deps: Deps): Promise<number> {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   process.exitCode = await main(process.argv.slice(2), {
-    fetch: (input) => fetch(input, { redirect: "manual", signal: AbortSignal.timeout(10_000) }),
+    fetch: (input) => fetch(input, { redirect: "manual", signal: AbortSignal.timeout(20_000) }),
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     now: () => Date.now(),
     log: (line) => console.log(line)

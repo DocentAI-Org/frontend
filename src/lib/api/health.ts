@@ -6,7 +6,8 @@ import { env } from "@/lib/env";
 
 import type { components, paths } from "./schema";
 
-const TIMEOUT_MS = 3000;
+// The backend checks its database, model and Storage one after another (several seconds).
+const TIMEOUT_MS = 10_000;
 
 /**
  * The environment the backend's /v1/health reports, or null when it does not answer in time
