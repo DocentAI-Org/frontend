@@ -81,8 +81,9 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # The demo deployment (DEMO_MODE=on): the app answers its API and Auth calls from sample data.
-  e2e-demo:
+  # The deployments' own settings: the demo (DEMO_MODE=on, the app answers its API and Auth
+  # calls from sample data) and staging (APP_ENVIRONMENT=staging against its own mock), spec 027.
+  e2e-environments:
     needs: changes
     if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
@@ -99,26 +100,31 @@ jobs:
       - run: npm run test:e2e:demo
         env:
           CI: "true"
+      - run: npm run test:e2e:staging
+        if: ${{ !cancelled() }}
+        env:
+          CI: "true"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-report-demo
+          name: playwright-report-environments
           path: playwright-report/
           retention-days: 7
 
-  # The one E2E check the branch rules require: the shards and the demo suite passed, or the
-  # change did not need them. Skipped jobs report no shard checks, so the rules cannot name them.
+  # The one E2E check the branch rules require: the shards and the demo and staging suites
+  # passed, or the change did not need them. Skipped jobs report no shard checks, so the rules
+  # cannot name them.
   e2e:
-    needs: [changes, e2e-app, e2e-demo]
+    needs: [changes, e2e-app, e2e-environments]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - run: |
           [ "$CHANGES" = success ] || { echo "changes: $CHANGES"; exit 1; }
-          for result in "$APP" "$DEMO"; do
+          for result in "$APP" "$ENVIRONMENTS"; do
             [ "$result" = success ] || [ "$result" = skipped ] || { echo "E2E: $result"; exit 1; }
           done
         env:
           CHANGES: ${{ needs.changes.result }}
           APP: ${{ needs.e2e-app.result }}
-          DEMO: ${{ needs.e2e-demo.result }}
+          ENVIRONMENTS: ${{ needs.e2e-environments.result }}

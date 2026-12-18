@@ -1,0 +1,83 @@
+name: Deployment check
+
+# After Vercel deploys staging (the develop preview) or production (main) in the project named
+# by the repository variable VERCEL_PROJECT, check that the deployment answers with its commit,
+# its environment, its backend and Supabase Auth (scripts/check-deployment.mts), and record the
+# result as a commit status. The demo project and pull request previews are not checked.
+# GitHub runs this workflow from the default branch (develop) for every dispatch.
+on:
+  repository_dispatch:
+    types: [vercel.deployment.success]
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  check:
+    if: >-
+      github.event.client_payload.project.name == vars.VERCEL_PROJECT &&
+      (github.event.client_payload.git.ref == 'develop' || github.event.client_payload.git.ref == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Payload values reach the shell only through the environment, never interpolated.
+    env:
+      URL: ${{ github.event.client_payload.url }}
+      SHA: ${{ github.event.client_payload.git.sha }}
+      REF: ${{ github.event.client_payload.git.ref }}
+    steps:
+      - name: Read the deployment
+        id: target
+        run: |
+          case "$REF" in
+            develop) environment=staging ;;
+            main) environment=production ;;
+          esac
+          # Known before validating, so a rejected payload is still recorded as a failure.
+          printf 'environment=%s\n' "$environment" >> "$GITHUB_OUTPUT"
+          # The payload may give the host without its scheme.
+          case "$URL" in https://*) url="$URL" ;; *) url="https://$URL" ;; esac
+          [[ "$url" =~ ^https://[a-z0-9-]+\.vercel\.app$ ]] || { echo "Not a Vercel deployment URL: $url"; exit 1; }
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Not a commit: $SHA"; exit 1; }
+          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
+
+      # The default branch's script, not the deployed commit's: no code from the payload runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Check the deployment
+        env:
+          ENVIRONMENT: ${{ steps.target.outputs.environment }}
+          DEPLOYMENT_URL: ${{ steps.target.outputs.url }}
+        run: node scripts/check-deployment.mts "$DEPLOYMENT_URL" "$SHA" "$ENVIRONMENT"
+
+      - name: Record the result on the commit
+        if: always() && steps.target.outputs.environment != ''
+        # The token only in the step that needs it.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENVIRONMENT: ${{ steps.target.outputs.environment }}
+          STATE: ${{ job.status == 'success' && 'success' || 'failure' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" \
+            -f state="$STATE" -f context="deployment-check/$ENVIRONMENT" -f target_url="$RUN_URL" \
+            -f description="Vercel $ENVIRONMENT deployment answers with its commit, backend and Auth"
+
+  # The project's dispatches that the check skipped, so a payload whose fields are not the
+  # ones above shows here instead of passing silently (research R5, verify on the first run).
+  skipped:
+    if: >-
+      github.event.client_payload.project.name != vars.VERCEL_PROJECT ||
+      (github.event.client_payload.git.ref != 'develop' && github.event.client_payload.git.ref != 'main')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show the payload's field names
+        env:
+          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: echo "$PAYLOAD" | jq -c 'paths | map(tostring) | join(".")' | head -40

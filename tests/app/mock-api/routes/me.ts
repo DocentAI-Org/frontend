@@ -14,7 +14,18 @@ export function meView(user: User): S["Me"] {
 }
 
 export const meRoutes: Route[] = [
-  { method: "GET", path: "/v1/health", handler: () => ({ status: "ok", service: "mock", version: "0", database: "ok", llm: "ok" }) },
+  {
+    // Backend specs/027: the frontend's /health compares this environment with its own.
+    method: "GET",
+    path: "/v1/health",
+    handler: ({ state }): S["Health"] => {
+      if (state.faults.has("backend_down")) throw new HttpError(503, "unavailable");
+      const environment = state.faults.has("health_other_environment")
+        ? "production"
+        : ((process.env.MOCK_ENVIRONMENT ?? "development") as S["Health"]["environment"]);
+      return { status: "ok", service: "mock", version: "0", environment, commit: null, database: "ok", llm: "ok", storage: "ok" };
+    }
+  },
   {
     method: "GET",
     path: "/v1/me",

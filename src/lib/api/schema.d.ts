@@ -2654,6 +2654,13 @@ export interface components {
             /** Version */
             version: string;
             /**
+             * Environment
+             * @enum {string}
+             */
+            environment: "development" | "staging" | "production";
+            /** Commit */
+            commit: string | null;
+            /**
              * Database
              * @enum {string}
              */
@@ -2663,6 +2670,11 @@ export interface components {
              * @enum {string}
              */
             llm: "ok" | "error";
+            /**
+             * Storage
+             * @enum {string}
+             */
+            storage: "ok" | "error";
         };
         /**
          * InactiveCriteria

@@ -82,5 +82,7 @@ export const authRoutes: Route[] = [
     }
   },
   { method: "POST", path: "/auth/v1/logout", handler: () => noContent() },
-  { method: "POST", path: "/auth/v1/recover", handler: () => ({}) }
+  { method: "POST", path: "/auth/v1/recover", handler: () => ({}) },
+  // Supabase Auth's health, probed by the frontend's /health (spec 027).
+  { method: "GET", path: "/auth/v1/health", handler: () => ({ name: "GoTrue", version: "mock" }) }
 ];

@@ -246,6 +246,9 @@ Long lists show 20 items and a "Mostrar más" button, with a search box, a sort 
 ### ModelFilter
 A model list longer than 20 (OpenRouter's) gets a search field above it, "Buscar un modelo", that narrows it by any part of the visible label (name, provider, price, "gratis") or by the model id (`meta-llama/`), ignoring case and accents, and announces how many match. In the AI settings one box filters every task's list; the inherited model and each task's choice always stay. Free models come first. Short lists have none.
 
+### EnvironmentBanner
+A one-line notice above every page, in the info wash, on deployments that are not the real one: the demo ("Demo con datos ficticios…") and staging ("Entorno de pruebas con datos ficticios…"). Plain text, never focusable. Production and local development show none.
+
 ### States
 Every data view has populated, empty, loading and error states. Empty states are a dashed panel with one clear action. Errors use the danger wash with a recovery action.
 
