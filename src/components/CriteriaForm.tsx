@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 
 import type { Schemas } from "@/lib/api/client";
+import { reach } from "@/lib/reach";
 
 import { Alert } from "./Alert";
 import { Button } from "./Button";
+import { LeaveGuard, useUnsavedForm } from "./LeaveGuard";
 
 type Criteria = Schemas["Criteria"];
 type Group = keyof Criteria;
@@ -97,6 +99,7 @@ export function CriteriaForm(
   const router = useRouter();
   const ids = useId();
   const formRef = useRef<HTMLFormElement>(null);
+  const unsaved = useUnsavedForm(formRef);
   const initial = toDraft(props.initial);
   const [own, setOwn] = useState<Record<Group, boolean>>(() =>
     Object.fromEntries(GROUPS.map((g) => [g, props.mode === "study" || Boolean(props.custom[g])])) as Record<Group, boolean>
@@ -117,17 +120,20 @@ export function CriteriaForm(
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     startTransition(async () => {
-      const result =
+      const result = await reach(
         props.mode === "study"
-          ? await props.save({
+          ? props.save({
               criteria: Object.fromEntries(GROUPS.map((g) => [g, fromForm(data, g)])) as Criteria,
               provisional: data.get("provisional") !== null
             })
-          : await props.save(
+          : props.save(
               Object.fromEntries(GROUPS.map((g) => [g, own[g] ? fromForm(data, g) : null])) as Schemas["CourseCriteriaUpdate"]
-            );
+            )
+      );
       setOutcome(result.ok ? "saved" : result.code === "validation_error" ? "invalid" : "failed");
-      if (result.ok) router.refresh();
+      if (!result.ok) return;
+      unsaved.markSaved(data);
+      router.refresh();
     });
   }
 
@@ -218,6 +224,7 @@ export function CriteriaForm(
           {t("save")}
         </Button>
       </div>
+      <LeaveGuard isDirty={unsaved.isDirty} />
     </form>
   );
 }

@@ -7,9 +7,11 @@ import { useId, useRef, useState, useTransition } from "react";
 import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
 import { byFreeFirst, filterModels, LONG_LIST, modelKey, parseModelKey } from "@/lib/models";
+import { reach } from "@/lib/reach";
 
 import { Alert } from "./Alert";
 import { Button } from "./Button";
+import { LeaveGuard, useUnsavedForm } from "./LeaveGuard";
 import { ModelFilter, useModelPriceLabel } from "./ModelFilter";
 import { Select } from "./Select";
 import { TextArea } from "./TextArea";
@@ -137,6 +139,7 @@ export function AISettingsForm(props: Props) {
   }
 
   const formRef = useRef<HTMLFormElement>(null);
+  const unsaved = useUnsavedForm(formRef, "test.");
   const [lengths, setLengths] = useState<Record<Task, number>>(
     () => Object.fromEntries(TASKS.map((task) => [task, (own.instructions ?? base.instructions)[task]?.length ?? 0])) as Record<Task, number>
   );
@@ -173,16 +176,22 @@ export function AISettingsForm(props: Props) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const body = bodyFrom(data);
+    // An emptied limit is a mistake to fix, not "no limit": that has its own choice.
+    const emptyLimit = custom.limits && limited && body.limits?.messages === null;
+    const emptyCeiling = custom.ceiling && ceilingLimited && number(data, "ceiling.messages") === null;
+    if (emptyLimit || emptyCeiling) return setOutcome({ kind: "invalid" });
     startTransition(async () => {
-      const result =
+      const result = await reach<SaveAISettings>(
         props.mode === "study"
-          ? await props.save({
+          ? props.save({
               ...body,
               ceiling: custom.ceiling ? { messages: ceilingLimited ? number(data, "ceiling.messages") : null } : null,
               allow_teacher_keys: data.get("allow_teacher_keys") !== null
             })
-          : await props.save(body);
+          : props.save(body)
+      );
       if (result.ok) {
+        unsaved.markSaved(data);
         setOutcome({ kind: "saved" });
         router.refresh();
       } else if (result.code === "validation_error") setOutcome({ kind: "invalid" });
@@ -199,13 +208,15 @@ export function AISettingsForm(props: Props) {
     const test = props.test;
     startTest(async () => {
       setTested(
-        await test({
-          task: testTask,
-          settings: bodyFrom(data),
-          message: testTask === "tutor" ? text("test.message") : null,
-          problem_statement: testTask === "feedback" ? text("test.problem") : null,
-          worked_answer: testTask === "feedback" ? text("test.answer") : null
-        })
+        await reach(
+          test({
+            task: testTask,
+            settings: bodyFrom(data),
+            message: testTask === "tutor" ? text("test.message") : null,
+            problem_statement: testTask === "feedback" ? text("test.problem") : null,
+            worked_answer: testTask === "feedback" ? text("test.answer") : null
+          })
+        )
       );
     });
   }
@@ -357,6 +368,7 @@ export function AISettingsForm(props: Props) {
                 {taskName(task)}
               </span>
               <Select
+                name={`${task}.model`}
                 labelId={labelId}
                 value={selected}
                 onValueChange={(value) => setModels((m) => ({ ...m, [task]: value }))}
@@ -573,6 +585,7 @@ export function AISettingsForm(props: Props) {
           </div>
         </section>
       )}
+      <LeaveGuard isDirty={unsaved.isDirty} />
     </form>
   );
 }

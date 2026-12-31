@@ -714,6 +714,12 @@
     "environment": {
       "demo": "Demo with fictitious data: other visitors see your changes, and they are erased every hour.",
       "staging": "Test environment with fictitious data: do not enter real data."
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "body": "You have unsaved changes. If you leave now, they will be lost.",
+      "keepEditing": "Keep editing",
+      "leave": "Leave without saving"
     }
   },
   "student": {
@@ -1545,12 +1551,8 @@
     "tutorSettings": {
       "back": "Back to the course",
       "discard": "Discard",
-      "keepEditing": "Keep editing",
       "lastSaved": "Last saved: {date}",
       "lead": "Choose how the tutor behaves with your students in this course. You can change it at any time.",
-      "leave": "Leave without saving",
-      "leaveBody": "You have unsaved changes to the tutor settings. If you leave now, they will be lost.",
-      "leaveTitle": "Leave without saving?",
       "level": {
         "advanced": "Advanced",
         "advancedHelp": "Short explanations that get straight to the point.",
@@ -1657,7 +1659,7 @@
       "emptyTitle": "No topics yet",
       "emptyBody": "Topics are the course's learning objectives. Create the first one, then assign each document or section to its topics.",
       "deleteTitle": "Delete “{name}”?",
-      "deleteBody": "{count} sections will have no topic. Mistakes already recorded keep the topic's name, marked as deleted.",
+      "deleteBody": "{count, plural, one {# section will have no topic.} other {# sections will have no topic.}} Mistakes already recorded keep the topic's name, marked as deleted.",
       "deleteConfirm": "Delete topic",
       "loadError": "We couldn't load the topics",
       "unassignedTitle": "Some sections have no topic",
@@ -1669,7 +1671,9 @@
       "handle": "Move “{name}”",
       "handleHelp": "Drag to reorder, use the ↑ ↓ arrow keys or press for options.",
       "movedTo": "“{name}” is now in position {position}.",
-      "moveFailed": "The order could not be saved. Try again."
+      "moveFailed": "The order could not be saved. Try again.",
+      "deleteQuestions": "{count, plural, one {# quiz question on this topic} other {The # quiz questions on this topic}} will be deleted too, approved ones included. This cannot be undone.",
+      "deleteQuestionsUnknown": "Its quiz questions will be deleted too, approved ones included. This cannot be undone."
     },
     "topicAssignment": {
       "pageTitle": "Assign topics",
@@ -1684,10 +1688,13 @@
       "save": "Save topics",
       "saved": "Topics saved. Only confirmed topics count.",
       "suggestionsError": "We couldn't load the suggestions. You can assign the topics by hand.",
-      "loadError": "We couldn't load the sections",
+      "loadError": "We couldn't load this document's sections. Reload the page to see them.",
       "listLabel": "Document sections",
       "page": "p. {page}",
-      "pages": "pp. {first}–{last}"
+      "pages": "pp. {first}–{last}",
+      "noMaterialTitle": "No material is validated",
+      "noMaterialBody": "You already have topics. Validate a document and you will be able to assign a topic to each of its sections here.",
+      "goToMaterial": "Go to the material"
     },
     "test": {
       "pageTitle": "Pre-test and post-test",

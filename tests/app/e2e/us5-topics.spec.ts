@@ -1,7 +1,7 @@
 // US5 — teacher defines topics and assigns material (spec 002 US5, 001 US14).
 import type { APIRequestContext, Page } from "@playwright/test";
 
-import { USERS, chooseOption, expect, expectAccessible, scenario, signIn, test } from "./helpers";
+import { USERS, chooseOption, courseSection, expect, expectAccessible, scenario, signIn, test } from "./helpers";
 import { MOCK } from "./helpers-student";
 
 async function teacherCourse(request: APIRequestContext, page: Page, path = "/topics") {
@@ -73,6 +73,38 @@ test.describe("US5 topics", () => {
     await expect(page.getByRole("dialog")).toContainText(/quedarán sin tema/i);
     await page.getByRole("dialog").getByRole("button", { name: /eliminar tema/i }).click();
     await expect(topicItems(page)).toHaveCount(1);
+  });
+
+  scenario("001-US14-AS2b", "deleting a topic says its quiz questions go with it", async ({ page, request }) => {
+    const courseId = await teacherCourse(request, page);
+    await addTopic(page, "Ecuaciones");
+    await request.post(`${MOCK}/__test/questions`, { data: { course_id: courseId } });
+    await page.reload();
+    const withQuestions = topicItems(page).filter({ hasText: "Paréntesis" });
+    await withQuestions.getByRole("button", { name: /eliminar/i }).click();
+    await expect(page.getByRole("dialog")).toContainText(/se borrarán las 6 preguntas de quiz de este tema/i);
+    await page.getByRole("dialog").getByRole("button", { name: /eliminar tema/i }).click();
+    await expect(withQuestions).toHaveCount(0);
+
+    await page.goto(`/teacher/courses/${courseId}/questions?status=approved`);
+    await expect(page.getByRole("heading", { level: 2, name: /preguntas de/i })).toBeVisible();
+    await expect(page.getByRole("article")).toHaveCount(0);
+  });
+
+  scenario("001-US14-AS3b", "leaving with an unsaved choice asks first", async ({ page, request }) => {
+    const courseId = await teacherCourse(request, page);
+    await addTopic(page, "Ecuaciones");
+    await page.goto(`/teacher/courses/${courseId}/topics/assignment`);
+    await chooseOption(page.getByRole("group", { name: /3\.2 despejar la incógnita/i }).getByRole("combobox", { name: /tema de la sección/i }), "Ecuaciones");
+
+    await (await courseSection(page, /^material$/i)).click();
+    await expect(page.getByRole("dialog")).toContainText(/salir sin guardar/i);
+    await page.getByRole("dialog").getByRole("button", { name: /seguir editando/i }).click();
+    await page.getByRole("button", { name: /guardar temas/i }).click();
+    await expect(page.getByRole("status").filter({ hasText: /temas guardados/i })).toBeVisible();
+
+    await (await courseSection(page, /^material$/i)).click();
+    await expect(page).toHaveURL(/\/material$/);
   });
 
   scenario("002-US5-AS2", "a duplicate name shows its error next to the field", async ({ page, request }) => {

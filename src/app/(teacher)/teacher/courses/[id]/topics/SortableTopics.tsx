@@ -6,10 +6,13 @@ import { type KeyboardEvent, type PointerEvent, useEffect, useId, useLayoutEffec
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Icon } from "@/components/Icon";
 
+import { reach } from "@/lib/reach";
+
 import { deleteTopicAction, reorderTopicsAction } from "./actions";
 import { RenameTopic } from "./TopicForms";
 
-type Topic = { id: string; name: string; assignment_count: number };
+/** `question_count` is null when it could not be read. */
+type Topic = { id: string; name: string; assignment_count: number; question_count: number | null };
 
 /** Pixels the pointer moves before a press on the handle becomes a drag (below it, a click). */
 const DRAG_START = 4;
@@ -83,7 +86,7 @@ export function SortableTopics({ courseId, topics, label }: { courseId: string; 
     setMenu(null);
     setStatus(t("teacher.topics.movedTo", { name: moved.name, position: next.indexOf(moved) + 1 }));
     startTransition(async () => {
-      const result = await reorderTopicsAction(courseId, next.map((topic) => topic.id));
+      const result = await reach(reorderTopicsAction(courseId, next.map((topic) => topic.id)));
       if (!result.ok) {
         setOrder(before);
         setStatus(t("teacher.topics.moveFailed"));
@@ -232,7 +235,18 @@ export function SortableTopics({ courseId, topics, label }: { courseId: string; 
                 trigger={t("teacher.topics.delete")}
                 triggerVariant="ghost"
                 title={t("teacher.topics.deleteTitle", { name: topic.name })}
-                body={t("teacher.topics.deleteBody", { count: topic.assignment_count })}
+                body={
+                  <>
+                    <p>{t("teacher.topics.deleteBody", { count: topic.assignment_count })}</p>
+                    {topic.question_count !== 0 && (
+                      <p className="mt-2 font-semibold text-fg">
+                        {topic.question_count === null
+                          ? t("teacher.topics.deleteQuestionsUnknown")
+                          : t("teacher.topics.deleteQuestions", { count: topic.question_count })}
+                      </p>
+                    )}
+                  </>
+                }
                 confirmLabel={t("teacher.topics.deleteConfirm")}
                 cancelLabel={t("common.actions.cancel")}
                 confirmVariant="danger"

@@ -714,6 +714,12 @@
     "environment": {
       "demo": "Demo con datos ficticios: lo que cambies lo ven el resto de visitantes y se borra cada hora.",
       "staging": "Entorno de pruebas con datos ficticios: no introduzcas datos reales."
+    },
+    "leave": {
+      "title": "¿Salir sin guardar?",
+      "body": "Tienes cambios sin guardar. Si sales ahora, se perderán.",
+      "keepEditing": "Seguir editando",
+      "leave": "Salir sin guardar"
     }
   },
   "student": {
@@ -1545,12 +1551,8 @@
     "tutorSettings": {
       "back": "Volver al curso",
       "discard": "Descartar",
-      "keepEditing": "Seguir editando",
       "lastSaved": "Última vez guardado: {date}",
       "lead": "Elige cómo se comporta el tutor con tus estudiantes en este curso. Puedes cambiarlo cuando quieras.",
-      "leave": "Salir sin guardar",
-      "leaveBody": "Tienes cambios sin guardar en la configuración del tutor. Si sales ahora, se perderán.",
-      "leaveTitle": "¿Salir sin guardar?",
       "level": {
         "advanced": "Avanzado",
         "advancedHelp": "Explicaciones breves que van al grano.",
@@ -1657,7 +1659,7 @@
       "emptyTitle": "Todavía no hay temas",
       "emptyBody": "Los temas son los objetivos de aprendizaje del curso. Crea el primero y después asigna a cada documento o sección sus temas.",
       "deleteTitle": "¿Eliminar «{name}»?",
-      "deleteBody": "{count} secciones quedarán sin tema. Los errores ya registrados conservan el nombre del tema, marcado como eliminado.",
+      "deleteBody": "{count, plural, one {# sección quedará sin tema.} other {# secciones quedarán sin tema.}} Los errores ya registrados conservan el nombre del tema, marcado como eliminado.",
       "deleteConfirm": "Eliminar tema",
       "loadError": "No hemos podido cargar los temas",
       "unassignedTitle": "Hay secciones sin tema",
@@ -1669,7 +1671,9 @@
       "handle": "Mover «{name}»",
       "handleHelp": "Arrastra para ordenar, usa las flechas ↑ ↓ o pulsa para ver las opciones.",
       "movedTo": "«{name}» está ahora en la posición {position}.",
-      "moveFailed": "No se ha podido guardar el orden. Inténtalo de nuevo."
+      "moveFailed": "No se ha podido guardar el orden. Inténtalo de nuevo.",
+      "deleteQuestions": "{count, plural, one {También se borrará # pregunta de quiz de este tema} other {También se borrarán las # preguntas de quiz de este tema}}, incluidas las aprobadas. No se puede deshacer.",
+      "deleteQuestionsUnknown": "También se borrarán sus preguntas de quiz, incluidas las aprobadas. No se puede deshacer."
     },
     "topicAssignment": {
       "pageTitle": "Asignar temas",
@@ -1684,10 +1688,13 @@
       "save": "Guardar temas",
       "saved": "Temas guardados. Solo cuentan los temas confirmados.",
       "suggestionsError": "No hemos podido cargar las sugerencias. Puedes asignar los temas a mano.",
-      "loadError": "No hemos podido cargar las secciones",
+      "loadError": "No hemos podido cargar las secciones de este documento. Recarga la página para verlas.",
       "listLabel": "Secciones del documento",
       "page": "p. {page}",
-      "pages": "p. {first}–{last}"
+      "pages": "p. {first}–{last}",
+      "noMaterialTitle": "No hay material validado",
+      "noMaterialBody": "Ya tienes temas. Valida un documento y aquí podrás asignar un tema a cada una de sus secciones.",
+      "goToMaterial": "Ir al material"
     },
     "test": {
       "pageTitle": "Pre-test y post-test",

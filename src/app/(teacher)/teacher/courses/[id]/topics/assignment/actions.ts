@@ -13,13 +13,13 @@ import { routes } from "@/lib/routes";
 export async function saveAssignmentsAction(form: FormData) {
   const courseId = String(form.get("course_id"));
   const keys = form.getAll("key").map(String);
-  let failed = false;
+  let error: string | undefined;
   for (const key of keys) {
     const [documentId, ...rest] = key.split("::");
     const section = rest.join("::");
     const chosen = String(form.get(`topic:${key}`) ?? "");
     const [assignmentId = "", status = "", currentTopic = ""] = String(form.get(`current:${key}`) ?? "").split("|");
-    let result: { ok: boolean } = { ok: true };
+    let result: { ok: boolean; code?: string } = { ok: true };
     if (!assignmentId && chosen) {
       result = await createAssignment(courseId, { topic_id: chosen, document_id: documentId, section });
     } else if (assignmentId && !chosen) {
@@ -27,7 +27,7 @@ export async function saveAssignmentsAction(form: FormData) {
     } else if (assignmentId && (status === "suggested" || chosen !== currentTopic)) {
       result = await confirmAssignment(courseId, assignmentId, chosen !== currentTopic ? chosen : undefined);
     }
-    failed ||= !result.ok;
+    if (!result.ok) error ??= result.code;
   }
-  redirect(`${routes.teacherTopicAssignment(courseId)}?${failed ? "error=1" : "saved=1"}` as Route);
+  redirect(`${routes.teacherTopicAssignment(courseId)}?${error ? `error=${error}` : "saved=1"}` as Route);
 }
