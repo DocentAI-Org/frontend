@@ -2,22 +2,25 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 
 import { type SignInState, signIn } from "@/app/actions/session";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { TextField } from "@/components/TextField";
+import { forgetDismissed } from "@/lib/dismissed";
 
 const MESSAGES = {
   invalid: "common.auth.invalidIdentifier",
   missing: "common.auth.missing",
+  rate_limited: "common.auth.rateLimited",
   unavailable: "errors.auth_unavailable"
 } as const;
 
 export function SignInForm({ next, expired }: { next: string | null; expired: boolean }) {
   const t = useTranslations();
   const [state, action, pending] = useActionState<SignInState, FormData>(signIn, {});
+  useEffect(forgetDismissed, []);
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface-raised p-6 sm:p-8">
       {state.error ? (

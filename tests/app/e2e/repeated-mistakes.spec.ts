@@ -58,6 +58,16 @@ test.describe("007 US1 repeated mistake notice", () => {
     await expect(notice(page)).toHaveCount(0);
   });
 
+  scenario("007-US1-AS2b", "the recommended step shows a dismissed notice again", async ({ page, request }) => {
+    const { courseId } = await feedbackOf(request, page);
+    await notice(page).getByRole("button", { name: /ahora no/i }).click();
+    await expect(notice(page)).toHaveCount(0);
+
+    await page.goto(`/student/courses/${courseId}/progress`);
+    await page.getByRole("link", { name: /^repasar$/i }).click();
+    await expect(notice(page)).toBeVisible();
+  });
+
   scenario("007-US1-AS3", "the second mistake has no notice", async ({ page, request }) => {
     await feedbackOf(request, page, 2);
 

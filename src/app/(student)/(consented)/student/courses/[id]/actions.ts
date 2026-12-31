@@ -8,8 +8,9 @@ export type ChatResult =
   | { ok: true; conversationId: string; exchange: Schemas["TutorExchange"] }
   | { ok: false; conversationId: string | null; code: string; details?: Record<string, unknown> | null };
 
-export async function acknowledgeAction(courseId: string): Promise<boolean> {
-  return (await acknowledgeDisclosure(courseId)).ok;
+export async function acknowledgeAction(courseId: string): Promise<{ error?: string }> {
+  const result = await acknowledgeDisclosure(courseId);
+  return result.ok ? {} : { error: result.code };
 }
 
 /** Sends a question, opening the conversation on the first one. */

@@ -9,6 +9,7 @@ import { Button, LinkButton, type ButtonVariant } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { errorMessageKey } from "@/lib/api/errors";
 import { routes } from "@/lib/routes";
+import { UNREACHABLE, orUnreachable } from "@/lib/unreachable";
 
 import { startQuizAction } from "./actions";
 
@@ -59,10 +60,11 @@ export function StartQuiz({
         pending={pending}
         onClick={() =>
           startTransition(async () => {
-            const result = await startQuizAction(courseId, topicId);
+            const result = await orUnreachable(startQuizAction(courseId, topicId), { code: UNREACHABLE });
             // Only reached on failure: success opens the quiz.
-            if (result.code === "consent_required") router.push("/student/consent");
-            else setCode(result.code);
+            if (result.code === "consent_required") {
+              router.push(`/student/consent?next=${encodeURIComponent(routes.studentQuizStart(courseId))}` as never);
+            } else setCode(result.code);
           })
         }
       >

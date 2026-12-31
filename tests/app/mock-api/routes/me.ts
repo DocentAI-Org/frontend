@@ -29,7 +29,8 @@ export const meRoutes: Route[] = [
   {
     method: "GET",
     path: "/v1/me",
-    handler: ({ user }) => {
+    handler: ({ user, state }) => {
+      if (state.faults.has("me_unavailable")) throw new HttpError(503, "unknown");
       if (!user) throw new HttpError(401, "unauthenticated");
       return meView(user);
     }

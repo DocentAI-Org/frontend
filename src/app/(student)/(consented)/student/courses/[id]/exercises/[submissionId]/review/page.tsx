@@ -25,7 +25,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   const locale = await getLocale();
   const [review, submission, taxonomy] = await Promise.all([getReview(id, submissionId), getSubmission(id, submissionId), getErrorTypes()]);
   // Not created yet: the feedback page offers it.
-  if (!review.ok && review.status === 404 && submission.ok) redirect(routes.studentSubmission(id, submissionId));
+  if (!review.ok && review.status === 404 && submission.ok) redirect(routes.studentSubmissionToReview(id, submissionId));
   if (!submission.ok) {
     return submission.status === 404 ? <AccessDenied reason="not-found" home="/student/courses" /> : <ErrorState code={submission.code} />;
   }

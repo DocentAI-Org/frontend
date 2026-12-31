@@ -63,11 +63,18 @@ function conversationView(state: State, conversation: Conversation): S["Conversa
   };
 }
 
+/** A question left without an answer for 9 minutes reads as failed, and can be retried for free. */
+function giveUpAbandoned(state: State, conversation: Conversation) {
+  const last = state.messages.filter((m) => m.conversation_id === conversation.id).at(-1);
+  if (last?.author === "student" && last.status === "sent" && Date.now() - Date.parse(last.created_at) > 9 * 60_000) last.status = "failed";
+}
+
 function ownConversation(state: State, courseId: string, studentId: string, conversationId: string): Conversation {
   const conversation = state.conversations.find(
     (c) => c.id === conversationId && c.course_id === courseId && c.student_id === studentId
   );
   if (!conversation) throw new HttpError(404, "not_found");
+  giveUpAbandoned(state, conversation);
   return conversation;
 }
 
@@ -108,7 +115,8 @@ function exchange(state: State, conversation: Conversation, question: Msg, stude
   if (question.request_solution && course.settings.solution_policy === "hints_only") {
     throw new HttpError(409, "solution_not_allowed");
   }
-  const giveBack = reserveMessage(state, studentId, conversation.course_id, "tutor");
+  // An abandoned question was already charged.
+  const giveBack = question.counts_toward_limit ? () => {} : reserveMessage(state, studentId, conversation.course_id, "tutor");
   if (!state.messages.includes(question)) state.messages.push(question);
   if (state.faults.has("tutor_unavailable")) {
     giveBack();
@@ -279,6 +287,46 @@ chatRoutes.push({
       disclosure_acknowledged_at: input.disclosure ? now() : null
     });
     return { course_id: course.id, document_id: doc.id };
+  }
+});
+
+/** Test helper: a question that was sent `minutes_ago` and has no answer, as after leaving mid-answer. */
+chatRoutes.push({
+  method: "POST",
+  path: "/__test/unanswered",
+  handler: (ctx) => {
+    const { course_id, text, minutes_ago } = ctx.body as { course_id: string; text: string; minutes_ago: number };
+    const student = ctx.state.users.find((u) => u.email === "alumno@docentai.local")!;
+    const at = new Date(Date.now() - minutes_ago * 60_000).toISOString();
+    const conversation: Conversation = { id: id(), course_id, student_id: student.id, started_at: at, last_message_at: at };
+    ctx.state.conversations.push(conversation);
+    ctx.state.messages.push({
+      id: id(),
+      conversation_id: conversation.id,
+      author: "student",
+      kind: "question",
+      status: "sent",
+      text,
+      hint_number: null,
+      request_solution: false,
+      counts_toward_limit: true,
+      created_at: at,
+      cited: []
+    });
+    return { conversation_id: conversation.id };
+  }
+});
+
+/** Test helper: the tutor's answer to the last question of a conversation arrives. */
+chatRoutes.push({
+  method: "POST",
+  path: "/__test/answer",
+  handler: (ctx) => {
+    const { conversation_id } = ctx.body as { conversation_id: string };
+    const conversation = ctx.state.conversations.find((c) => c.id === conversation_id)!;
+    const question = ctx.state.messages.filter((m) => m.conversation_id === conversation_id).at(-1)!;
+    ctx.state.messages.push(reply(ctx.state, conversation, question));
+    return { ok: true };
   }
 });
 

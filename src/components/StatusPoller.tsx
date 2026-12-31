@@ -8,7 +8,10 @@ export function StatusPoller({ active, interval = 3000 }: { active: boolean; int
   const router = useRouter();
   useEffect(() => {
     if (!active) return;
-    const timer = setInterval(() => router.refresh(), interval);
+    const timer = setInterval(() => {
+      // A refresh without a connection would swap the page for the browser's own error page.
+      if (navigator.onLine) router.refresh();
+    }, interval);
     return () => clearInterval(timer);
   }, [active, interval, router]);
   return null;

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { signOut } from "@/app/actions/session";
 import { themeChoice } from "@/lib/theme-server";
 
+import { AccountMenu } from "./AccountMenu";
 import { AppFooter } from "./AppFooter";
 import { Brand } from "./Brand";
 import { Icon } from "./Icon";
@@ -94,25 +95,26 @@ export async function AppShell({
           >
             <ShellNav items={nav} />
           </nav>
-          <details className="relative ml-auto self-center md:ml-0">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-2 hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-              <Avatar />
-              <span className="hidden min-w-0 flex-col text-left sm:flex">
-                <span className="truncate text-sm font-medium text-fg">{userName}</span>
-                <span className="truncate text-xs text-fg-muted">{roleLabel}</span>
-              </span>
-              {/* Not an aria-label: the accessible name must keep the visible name (WCAG 2.5.3). */}
-              <span className="sr-only">{t("userMenu")}</span>
-              <Icon name="chevron-right" className="hidden size-4 shrink-0 rotate-90 text-fg-muted sm:block" />
-            </summary>
-            <div className="absolute right-0 top-full mt-2 w-64 rounded-lg border border-border bg-surface-raised p-2 shadow-lg">
-              <div className="flex flex-col px-3 pt-1 pb-2 sm:hidden">
-                <span className="text-sm font-medium text-fg">{userName}</span>
-                <span className="text-xs text-fg-muted">{roleLabel}</span>
-              </div>
-              <AccountRows profile={profile} />
+          <AccountMenu
+            label={
+              <>
+                <Avatar />
+                <span className="hidden min-w-0 flex-col text-left sm:flex">
+                  <span className="truncate text-sm font-medium text-fg">{userName}</span>
+                  <span className="truncate text-xs text-fg-muted">{roleLabel}</span>
+                </span>
+                {/* Not an aria-label: the accessible name must keep the visible name (WCAG 2.5.3). */}
+                <span className="sr-only">{t("userMenu")}</span>
+                <Icon name="chevron-right" className="hidden size-4 shrink-0 rotate-90 text-fg-muted sm:block" />
+              </>
+            }
+          >
+            <div className="flex flex-col px-3 pt-1 pb-2 sm:hidden">
+              <span className="text-sm font-medium text-fg">{userName}</span>
+              <span className="text-xs text-fg-muted">{roleLabel}</span>
             </div>
-          </details>
+            <AccountRows profile={profile} />
+          </AccountMenu>
         </div>
       </header>
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8">

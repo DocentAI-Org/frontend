@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { LinkButton } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { DoneAlert } from "@/components/DoneAlert";
 import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -20,7 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
 const SECTION = "flex flex-col gap-4 rounded-xl border border-border bg-surface-raised p-6";
 
 /** Profile and study consent with revocation (001 US7 AS4, FR-015, #13). The language is in the user menu. */
-export default async function ProfilePage() {
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ done?: string }> }) {
+  const { done } = await searchParams;
   const t = await getTranslations();
   const format = await getFormatter();
   const [me, consent, history] = await Promise.all([getMe(), getConsent(), getConsentHistory()]);
@@ -32,6 +34,7 @@ export default async function ProfilePage() {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
       <PageHeader title={t("student.profile.title")} />
+      {done && <DoneAlert done={done} messages={{}} />}
       <section aria-labelledby="account-title" className={SECTION}>
         <h2 id="account-title" className="text-xl font-semibold text-fg">
           {t("student.profile.accountTitle")}
@@ -68,7 +71,7 @@ export default async function ProfilePage() {
         <div className="flex flex-wrap gap-2">
           {consent.data.given ? (
             <>
-              <LinkButton href="/student/consent?step=2" variant="secondary" icon="file-text">
+              <LinkButton href="/student/consent?view=1" variant="secondary" icon="file-text">
                 {t("student.profile.review")}
               </LinkButton>
               <ConfirmDialog

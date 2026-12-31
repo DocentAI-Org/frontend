@@ -22,13 +22,17 @@ const BULLET = "inline-flex size-10 shrink-0 items-center justify-center rounded
 export default async function ConsentPage({
   searchParams
 }: {
-  searchParams: Promise<{ step?: string; next?: string }>;
+  searchParams: Promise<{ step?: string; next?: string; view?: string }>;
 }) {
-  const { step, next: rawNext } = await searchParams;
+  const { step, next: rawNext, view } = await searchParams;
   const next = safeNext(rawNext);
   const t = await getTranslations("student");
   const [consent, history] = await Promise.all([getConsent(), getConsentHistory()]);
   if (!consent.ok) return <ErrorState code={consent.code} />;
+
+  // "Ver qué aceptaste", from the profile: the same text, with nothing to accept.
+  const readOnly = view === "1" && consent.data.given;
+  const again = `/student/consent?step=1${next ? `&next=${encodeURIComponent(next)}` : ""}` as Route;
 
   if (step === "2" && consent.data.given) {
     const allowance = await getAllowance();
@@ -57,7 +61,7 @@ export default async function ConsentPage({
             ))}
           </ul>
           <div className="mt-8 flex flex-col-reverse gap-4 border-t border-border pt-6 sm:flex-row sm:justify-between">
-            <Link href="/student/consent?step=1" className={buttonClass("ghost")}>
+            <Link href={again} className={buttonClass("ghost")}>
               <Icon name="chevron-left" />
               <span>{t("consent.back")}</span>
             </Link>
@@ -82,7 +86,7 @@ export default async function ConsentPage({
           <h1 id="revoked-title" className="text-3xl font-semibold text-fg">{t("consent.revokedTitle")}</h1>
           <p className="text-fg">{t("consent.revokedBody")}</p>
           <p className="text-fg-muted">{t("consent.revokedAgain")}</p>
-          <LinkButton href="/student/consent?step=1">{t("consent.giveAgain")}</LinkButton>
+          <LinkButton href={again}>{t("consent.giveAgain")}</LinkButton>
         </section>
       </div>
     );
@@ -91,8 +95,8 @@ export default async function ConsentPage({
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
       <section aria-labelledby="consent-title" className="rounded-xl border border-border bg-surface-raised p-6 sm:p-8">
-        <p className="text-sm font-semibold text-fg-muted tabular-nums">{t("consent.step", { step: 1, total: 2 })}</p>
-        <h1 id="consent-title" className="mt-1 text-3xl font-semibold text-fg">{t("consent.title")}</h1>
+        {!readOnly && <p className="text-sm font-semibold text-fg-muted tabular-nums">{t("consent.step", { step: 1, total: 2 })}</p>}
+        <h1 id="consent-title" className="mt-1 text-3xl font-semibold text-fg">{t(readOnly ? "consent.viewTitle" : "consent.title")}</h1>
         <p className="mt-2 text-fg-muted">{t("consent.intro")}</p>
         <ul className="mt-6 flex flex-col gap-6">
           {(
@@ -120,7 +124,15 @@ export default async function ConsentPage({
         >
           {t("consent.privacyLink")}
         </Link>
-        <ConsentForm next={next} />
+        {readOnly ? (
+          <div className="mt-8 border-t border-border pt-6">
+            <LinkButton href="/student/profile" variant="ghost" icon="chevron-left">
+              {t("consent.back")}
+            </LinkButton>
+          </div>
+        ) : (
+          <ConsentForm next={next} />
+        )}
       </section>
     </div>
   );

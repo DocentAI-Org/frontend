@@ -30,7 +30,13 @@ const VERDICT_STYLE = {
 } as const;
 
 /** Exercise feedback (#12, 001 US6 AS3, AS4, AS7; real feedback since spec 005). */
-export default async function FeedbackPage({ params }: { params: Promise<{ id: string; submissionId: string }> }) {
+export default async function FeedbackPage({
+  params,
+  searchParams
+}: {
+  params: Promise<{ id: string; submissionId: string }>;
+  searchParams: Promise<{ review?: string }>;
+}) {
   const { id, submissionId } = await params;
   const t = await getTranslations();
   const format = await getFormatter();
@@ -55,6 +61,7 @@ export default async function FeedbackPage({ params }: { params: Promise<{ id: s
           pattern={[errorTypeLabel(types, repeated.error_type, locale), repeated.topic_name].filter(Boolean).join(" · ")}
           errorType={repeated.error_type}
           topic={repeated.topic_name}
+          asked={(await searchParams).review === "1"}
         />
       )}
       <section aria-labelledby="exercise-title" className="flex flex-col gap-2 rounded-xl border border-border bg-surface-raised p-6">

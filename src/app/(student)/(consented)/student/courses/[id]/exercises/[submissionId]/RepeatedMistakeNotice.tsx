@@ -7,13 +7,10 @@ import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { errorMessageKey } from "@/lib/api/errors";
+import { dismissedKey } from "@/lib/dismissed";
+import { UNREACHABLE, orUnreachable } from "@/lib/unreachable";
 
 import { type ReviewResult, reviewAction } from "./actions";
-
-/** "Ahora no" lasts for the browser session only (007 FR-002); storage may be unavailable. */
-function dismissedKey(courseId: string, type: string, topic: string | null) {
-  return `docentai.repeated.${courseId}.${type}.${topic ?? ""}`;
-}
 
 function readDismissed(key: string): boolean {
   try {
@@ -34,7 +31,8 @@ export function RepeatedMistakeNotice({
   days,
   pattern,
   errorType,
-  topic
+  topic,
+  asked = false
 }: {
   courseId: string;
   submissionId: string;
@@ -43,6 +41,8 @@ export function RepeatedMistakeNotice({
   pattern: string;
   errorType: string;
   topic: string | null;
+  /** The student came to review this mistake: shown even if it was dismissed before. */
+  asked?: boolean;
 }) {
   const t = useTranslations("student.errorPatterns");
   const tAll = useTranslations();
@@ -56,13 +56,24 @@ export function RepeatedMistakeNotice({
   const [pending, setPending] = useState<"explain" | "practice" | null>(null);
   const [, startTransition] = useTransition();
 
-  if (hidden || dismissedBefore) return null;
+  if (hidden || (dismissedBefore && !asked)) return null;
+
+  /** The limit that was reached and when the review can be asked for, or null for any other error. */
+  const limitText = ({ code, period, resetsAt }: ReviewResult) => {
+    if (code !== "daily_limit_reached" && code !== "course_limit_reached") return null;
+    if (code === "course_limit_reached" && period === "course") return t("limits.course");
+    if (!resetsAt) return null;
+    const at = new Date(resetsAt);
+    return code === "course_limit_reached" && period === "week"
+      ? t("limits.week", { date: format.dateTime(at, { weekday: "long", day: "numeric", month: "long" }) })
+      : t("limits.day", { time: format.dateTime(at, { timeStyle: "short" }) });
+  };
 
   const open = (which: "explain" | "practice") => {
     setError(null);
     setPending(which);
     startTransition(async () => {
-      const result = await reviewAction(courseId, submissionId, which === "practice");
+      const result = await orUnreachable(reviewAction(courseId, submissionId, which === "practice"), { code: UNREACHABLE });
       // Only reached on failure: success redirects.
       setError(result);
       setPending(null);
@@ -97,9 +108,7 @@ export function RepeatedMistakeNotice({
       </div>
       {error && (
         <Alert tone="danger">
-          {(error.code === "daily_limit_reached" || error.code === "course_limit_reached") && error.resetsAt
-            ? t("limit", { time: format.dateTime(new Date(error.resetsAt), { timeStyle: "short" }) })
-            : tAll(errorMessageKey(error.code))}
+          {limitText(error) ?? tAll(errorMessageKey(error.code))}
         </Alert>
       )}
       <div className="flex flex-wrap gap-2 sm:pl-10">

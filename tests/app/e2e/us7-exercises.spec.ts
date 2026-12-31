@@ -44,6 +44,44 @@ test.describe("US7 exercises", () => {
     await expect(page.getByRole("heading", { level: 1, name: /corrección del ejercicio/i })).toBeVisible();
   });
 
+  scenario("001-US6-AS2b", "past exercises are listed with their result", async ({ page, request }) => {
+    const { courseId } = await classroom(request, page, { path: "/exercise" });
+    const past = page.getByRole("region", { name: /tus ejercicios/i });
+    await expect(past.getByText(/todavía no has enviado ningún ejercicio/i)).toBeVisible();
+    await submit(page);
+
+    await page.goto(`/student/courses/${courseId}/exercise`);
+    await expect(past.getByRole("listitem")).toHaveCount(1);
+    await expect(past.getByRole("listitem")).toContainText(/incorrecta/i);
+    await expectAccessible(page);
+    await past.getByRole("link", { name: COVERED }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /corrección del ejercicio/i })).toBeVisible();
+  });
+
+  scenario("001-US6-AS1b", "the tutor's notice is accepted before writing the first exercise", async ({ page, request }) => {
+    await classroom(request, page, { path: "/exercise", disclosure: false });
+    await expect(page.getByLabel(/enunciado del ejercicio/i)).toHaveCount(0);
+    await expectAccessible(page);
+
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: /^empezar$/i }).click();
+    await expect(page.getByLabel(/enunciado del ejercicio/i)).toBeVisible();
+  });
+
+  scenario("001-US6-AS1c", "without a connection the exercise is kept", async ({ page, request, context }) => {
+    await classroom(request, page, { path: "/exercise" });
+    await fill(page, COVERED);
+    await page.getByRole("button", { name: /revisar antes de enviar/i }).click();
+    await context.setOffline(true);
+    await page.getByRole("button", { name: /enviar ejercicio/i }).click();
+
+    await expect(page.getByRole("alert").filter({ hasText: /no podemos conectar con docentai/i })).toBeVisible();
+    await expect(page.getByText(COVERED)).toBeVisible();
+    await context.setOffline(false);
+    await page.getByRole("button", { name: /enviar ejercicio/i }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /corrección del ejercicio/i })).toBeVisible();
+  });
+
   scenario("001-US6-AS3", "feedback names the result, the mistake, its type and topic, with citations", async ({ page, request }) => {
     await classroom(request, page, { path: "/exercise" });
     await submit(page);

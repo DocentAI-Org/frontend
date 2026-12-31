@@ -28,14 +28,18 @@ export async function NextStepsList({
   taxonomy,
   audience,
   action,
+  hasTopics = true,
   headingLevel = 2
 }: {
   nextSteps: Schemas["NextSteps"];
   taxonomy: Taxonomy | null;
   audience: "student" | "teacher";
   action?: (step: Step) => ReactNode;
+  /** Whether the course has topics: without them, having no steps does not mean mastering them. */
+  hasTopics?: boolean;
   headingLevel?: 2 | 3;
 }) {
+  if (!hasTopics && nextSteps.steps.length === 0) return null;
   const t = await getTranslations(audience === "student" ? "student.nextSteps" : "teacher.student.nextSteps");
   const tc = await getTranslations("common.nextSteps");
   const ts = await getTranslations("student.nextSteps");

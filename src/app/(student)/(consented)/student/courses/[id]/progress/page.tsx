@@ -45,7 +45,7 @@ async function StepAction({ courseId, step }: { courseId: string; step: Schemas[
           {t("openReview")}
         </LinkButton>
       ) : (
-        <LinkButton href={routes.studentSubmission(courseId, step.submission_id)} icon="lightbulb">
+        <LinkButton href={routes.studentSubmissionToReview(courseId, step.submission_id)} icon="lightbulb">
           {t("startReview")}
         </LinkButton>
       );
@@ -100,6 +100,7 @@ export default async function ProgressPage({ params }: { params: Promise<{ id: s
           nextSteps={nextSteps.data}
           taxonomy={errorTypes}
           audience="student"
+          hasTopics={!progress.ok || progress.data.topics.length > 0}
           action={(step) => <StepAction courseId={id} step={step} />}
         />
       )}
