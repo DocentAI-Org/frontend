@@ -1,7 +1,7 @@
 // US6 — student chats with the tutor, with citations and guided mode (spec 002 US6, 001 US1, US5).
 import type { APIRequestContext, Page } from "@playwright/test";
 
-import { USERS, expect, expectAccessible, scenario, test } from "./helpers";
+import { USERS, expect, expectAccessible, hydrated, scenario, test } from "./helpers";
 import { MOCK, type Policy, classroom as seedClassroom } from "./helpers-student";
 
 const COVERED = "¿Cómo despejo la incógnita en 2x = 4?";
@@ -154,7 +154,7 @@ test.describe("US6 student chat", () => {
 
     await openUnanswered(10);
     await expect(page.getByRole("alert").filter({ hasText: /la respuesta no ha llegado/i })).toBeVisible();
-    await page.getByRole("button", { name: /reintentar/i }).click();
+    await (await hydrated(page.getByRole("button", { name: /reintentar/i }))).click();
     await expect(tutorMessages(page).last()).toContainText(/según el material/i);
   });
 
@@ -239,7 +239,7 @@ test.describe("US6 student chat", () => {
     await request.post(`${MOCK}/__test/exclude-all`);
     await page.reload();
 
-    await tutorMessages(page).last().getByRole("button", { name: /ver el pasaje/i }).first().click();
+    await (await hydrated(tutorMessages(page).last().getByRole("button", { name: /ver el pasaje/i }).first())).click();
     await expect(page.getByRole("dialog", { name: /fuente citada/i })).toContainText(/ya no disponible/i);
   });
 
