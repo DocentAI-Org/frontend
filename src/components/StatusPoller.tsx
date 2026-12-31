@@ -3,13 +3,27 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-/** Refreshes the page every `interval` ms while `active` (spec FR-008: processing documents). */
-export function StatusPoller({ active, interval = 3000 }: { active: boolean; interval?: number }) {
+/**
+ * Refreshes the page every `interval` ms while `active` (spec FR-008: processing documents). With
+ * `probe`, only when that URL answers: a refresh that fails would replace the page with an error.
+ */
+export function StatusPoller({ active, interval = 3000, probe }: { active: boolean; interval?: number; probe?: string }) {
   const router = useRouter();
   useEffect(() => {
     if (!active) return;
-    const timer = setInterval(() => router.refresh(), interval);
-    return () => clearInterval(timer);
-  }, [active, interval, router]);
+    let stopped = false;
+    async function refreshIfAnswering(url: string) {
+      const answered = await fetch(url, { cache: "no-store" }).then(
+        (response) => response.ok,
+        () => false
+      );
+      if (answered && !stopped) router.refresh();
+    }
+    const timer = setInterval(() => (probe ? void refreshIfAnswering(probe) : router.refresh()), interval);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [active, interval, probe, router]);
   return null;
 }

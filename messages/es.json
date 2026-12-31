@@ -1374,7 +1374,7 @@
       "documentsTitle": "Documentos del curso",
       "dropzone": "Arrastra archivos aquí o selecciona archivos",
       "dropzoneButton": "Selecciona archivos",
-      "duplicateBody": "«{name}» ya está en el material del curso. ¿Lo reemplazas o conservas los dos?",
+      "duplicateBody": "«{name}» ya está en el material del curso. Si lo reemplazas, el documento actual se borrará cuando la copia nueva esté procesada, y el tutor no usará la copia nueva hasta que la valides.",
       "duplicateTitle": "Ya existe un documento con este nombre",
       "emptyBody": "El tutor solo responde con el material que subas y valides. Sin material, dirá que no puede responder.",
       "emptyTitle": "Sube tu primer documento",
@@ -1384,15 +1384,16 @@
         "size": "Supera el tamaño máximo de 20 MB.",
         "failed": "No se ha podido procesar. Elimínalo y vuelve a subirlo.",
         "interrupted": "El procesamiento se interrumpió. Elimínalo y vuelve a subirlo.",
-        "upload": "No se ha podido subir. Inténtalo de nuevo."
+        "upload": "No se ha podido subir. Inténtalo de nuevo.",
+        "tooLarge": "El archivo es demasiado grande para enviarlo. Divídelo en partes o reduce su tamaño y vuelve a subirlo."
       },
       "formats": "Formatos: PDF, DOCX, Markdown · Tamaño máximo: 20 MB por archivo",
       "include": "Incluir en la base de conocimiento",
       "keepBoth": "Conservar ambos",
       "lead": "El tutor solo responde con los documentos que validas aquí. Revisa cómo se ha dividido cada uno antes de validarlo.",
       "loadError": "No hemos podido cargar el material",
-      "meta": "{pages} páginas · {fragments} fragmentos · subido el {date}",
-      "metaNoPages": "{fragments} fragmentos · subido el {date}",
+      "meta": "{pages, plural, one {# página} other {# páginas}} · {fragments, plural, one {# fragmento} other {# fragmentos}} · subido el {date}",
+      "metaNoPages": "{fragments, plural, one {# fragmento} other {# fragmentos}} · subido el {date}",
       "pageTitle": "Material del curso",
       "rejectedTitle": "No se han subido",
       "replace": "Reemplazar",
@@ -1437,7 +1438,10 @@
       "deleteTitle": "¿Eliminar «{name}»?",
       "deleteBody": "Se borrarán el archivo y sus fragmentos. No se puede deshacer.",
       "openOriginal": "Ver original",
-      "search": "Buscar por nombre de archivo"
+      "search": "Buscar por nombre de archivo",
+      "replaceFailed": "La copia nueva está lista, pero no se ha podido borrar la copia anterior de «{name}».",
+      "stuckNote": "Está tardando más de lo normal. Puedes esperar o eliminarlo y volver a subirlo.",
+      "deletedToast": "El documento se ha eliminado."
     },
     "questions": {
       "approved": "Aprobadas",

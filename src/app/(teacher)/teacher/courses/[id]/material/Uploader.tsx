@@ -2,13 +2,16 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
+import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
+import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
+import { reach } from "@/lib/reach";
 
-import { deleteSilently } from "./actions";
+import { deleteReplaced } from "./actions";
 
 const ACCEPTED = /\.(pdf|docx|md|markdown)$/i;
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -16,14 +19,17 @@ const MAX_BYTES = 20 * 1024 * 1024;
 let uploads = 0;
 
 type Item = { key: string; name: string; percent: number; error?: string };
-type Existing = { id: string; name: string };
+type Existing = { id: string; name: string; status: Schemas["Document"]["processing_status"] };
+type Sent = { ok: boolean; code?: string; data?: { id: string } };
 
-function send(url: string, file: File, onProgress: (percent: number) => void): Promise<{ ok: boolean; code?: string }> {
+function send(url: string, file: File, onProgress: (percent: number) => void): Promise<Sent> {
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", url);
     xhr.upload.onprogress = (event) => event.lengthComputable && onProgress(event.loaded / event.total);
     xhr.onload = () => {
+      // The hosting can refuse a large body before the app sees it, with an answer that is not JSON.
+      if (xhr.status === 413) return resolve({ ok: false, code: "file_too_large" });
       try {
         resolve(JSON.parse(xhr.responseText));
       } catch {
@@ -35,6 +41,49 @@ function send(url: string, file: File, onProgress: (percent: number) => void): P
     form.append("file", file);
     xhr.send(form);
   });
+}
+
+/** New copy → the document it replaces, by id; it survives a reload while the copy is processed. */
+function pendingReplacements(courseId: string) {
+  const key = `replacing:${courseId}`;
+  const read = (): Record<string, string> => JSON.parse(sessionStorage.getItem(key) ?? "{}");
+  const write = (pending: Record<string, string>) => sessionStorage.setItem(key, JSON.stringify(pending));
+  return {
+    read,
+    add: (newId: string, oldId: string) => write({ ...read(), [newId]: oldId }),
+    remove: (newId: string) => write(Object.fromEntries(Object.entries(read()).filter(([id]) => id !== newId)))
+  };
+}
+
+/** Deletes a replaced document once its new copy is ready; `failed` are the ones left to retry. */
+function useReplacements(courseId: string, existing: Existing[]) {
+  const router = useRouter();
+  const deleting = useRef(new Set<string>());
+  const [failed, setFailed] = useState<{ newId: string; old: Existing }[]>([]);
+
+  const finish = useCallback(
+    async (newId: string, old: Existing) => {
+      deleting.current.add(newId);
+      setFailed((current) => current.filter((item) => item.newId !== newId));
+      const result = await reach(deleteReplaced(courseId, old.id));
+      if (!result.ok) return setFailed((current) => [...current, { newId, old }]);
+      pendingReplacements(courseId).remove(newId);
+      router.refresh();
+    },
+    [courseId, router]
+  );
+
+  useEffect(() => {
+    const pending = pendingReplacements(courseId);
+    for (const [newId, oldId] of Object.entries(pending.read())) {
+      const copy = existing.find((doc) => doc.id === newId);
+      const old = existing.find((doc) => doc.id === oldId);
+      if (!old || copy?.status === "error") pending.remove(newId);
+      else if (copy?.status === "ready" && !deleting.current.has(newId)) void finish(newId, old);
+    }
+  }, [courseId, existing, finish]);
+
+  return { failed, finish };
 }
 
 /**
@@ -50,7 +99,14 @@ export function Uploader({ courseId, uploadUrl, existing }: { courseId: string; 
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [items, setItems] = useState<Item[]>([]);
-  const [duplicate, setDuplicate] = useState<{ file: File; existing: Existing } | null>(null);
+  const [duplicates, setDuplicates] = useState<{ file: File; existing: Existing }[]>([]);
+  const duplicate = duplicates[0];
+  const replacements = useReplacements(courseId, existing);
+
+  // One question per file: closing the dialog moves on to the next.
+  useEffect(() => {
+    if (duplicate) dialog.current?.showModal();
+  }, [duplicate]);
 
   const update = (key: string, patch: Partial<Item>) =>
     setItems((current) => current.map((item) => (item.key === key ? { ...item, ...patch } : item)));
@@ -66,24 +122,25 @@ export function Uploader({ courseId, uploadUrl, existing }: { courseId: string; 
       const code = result.code ?? "unknown";
       return update(key, {
         error:
-          code === "unsupported_file_type" ? t("error.format") : code === "file_too_large" ? t("error.size") : tAll(errorMessageKey(code))
+          code === "unsupported_file_type" ? t("error.format") : code === "file_too_large" ? t("error.tooLarge") : tAll(errorMessageKey(code))
       });
     }
-    if (replacing) await deleteSilently(courseId, replacing.id);
+    if (replacing && result.data) pendingReplacements(courseId).add(result.data.id, replacing.id);
     setItems((current) => current.filter((item) => item.key !== key));
     router.refresh();
   }
 
   function choose(files: FileList | null) {
+    const asked: typeof duplicates = [];
     for (const file of Array.from(files ?? [])) {
       const same = existing.find((doc) => doc.name === file.name);
       if (same) {
-        setDuplicate({ file, existing: same });
-        dialog.current?.showModal();
+        asked.push({ file, existing: same });
       } else {
         void upload(file);
       }
     }
+    if (asked.length > 0) setDuplicates((current) => [...current, ...asked]);
     if (input.current) input.current.value = "";
   }
 
@@ -117,6 +174,15 @@ export function Uploader({ courseId, uploadUrl, existing }: { courseId: string; 
         </label>
         <p className="text-sm text-fg-muted">{t("formats")}</p>
       </div>
+
+      {replacements.failed.map(({ newId, old }) => (
+        <Alert key={newId} tone="danger">
+          <span>{t("replaceFailed", { name: old.name })}</span>{" "}
+          <Button type="button" variant="secondary" onClick={() => void replacements.finish(newId, old)}>
+            {tAll("common.actions.retry")}
+          </Button>
+        </Alert>
+      ))}
 
       {items.length > 0 && (
         <section aria-labelledby="uploads-title" className="flex flex-col gap-4">
@@ -162,7 +228,7 @@ export function Uploader({ courseId, uploadUrl, existing }: { courseId: string; 
         ref={dialog}
         aria-labelledby={`${inputId}-dup`}
         className="m-auto w-full max-w-md rounded-xl border border-border bg-surface-raised p-0 text-fg shadow-lg backdrop:bg-neutral-900/50"
-        onClose={() => setDuplicate(null)}
+        onClose={() => setDuplicates((current) => current.slice(1))}
       >
         {duplicate && (
           <div className="flex flex-col gap-4 p-6">
