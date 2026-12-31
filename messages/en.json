@@ -245,7 +245,7 @@
       "recoveryTitle": "Recover your password",
       "sendLink": "Send link",
       "sending": "Sending…",
-      "sent": "If an account exists for that email, we've sent you a link. Check your spam folder too.",
+      "sent": "If an account exists for that email, you'll get a link to set a new password. Open it in this same browser. If it doesn't arrive in a few minutes, check your spam folder or ask for it again.",
       "signIn": "Sign in",
       "signInLead": "Your course tutor, guided by your teacher.",
       "signInPageTitle": "Sign in",
@@ -260,6 +260,27 @@
         "answer": "Get x on its own: subtract 5 from both sides, then divide by 3.",
         "equation": "3x + 5 = 20  →  3x = 15  →  x = 5",
         "source": "Unit 3 · p. 12"
+      },
+      "rateLimited": "Too many tries in a row. Wait a few minutes and try again.",
+      "codeHelp": "If you sign in with a code, we can't email you: ask your teacher for a new password.",
+      "recoveryDemo": "The demo doesn't send emails. Sign in with one of the sample accounts.",
+      "newPassword": {
+        "pageTitle": "New password",
+        "title": "Set a new password",
+        "password": "New password",
+        "hint": "Between 12 and 128 characters. Several words in a row work well.",
+        "confirm": "Repeat the new password",
+        "save": "Save password",
+        "saving": "Saving…",
+        "length": "The password must have between 12 and 128 characters.",
+        "mismatch": "The two passwords don't match.",
+        "same": "That is already your password. Choose a different one.",
+        "rejected": "We can't accept that password. Try another one that is harder to guess and shorter than 72 characters.",
+        "expiredTitle": "This link no longer works",
+        "expiredBody": "It has expired, was already used, or was opened in a different browser from the one that asked for it. Ask for another one and open it in this same browser.",
+        "askAgain": "Ask for another link",
+        "done": "Your new password is saved.",
+        "unavailableTitle": "We couldn't open the link"
       }
     },
     "brand": {
@@ -277,7 +298,9 @@
       "network": "Looks like you're offline. Check your connection and try again.",
       "notFoundBody": "The link may have a typo, or the page may no longer exist.",
       "notFoundTitle": "We can't find this page",
-      "sessionExpired": "Your session has expired. Sign in again to continue."
+      "sessionExpired": "Your session has expired. Sign in again to continue.",
+      "unexpectedTitle": "This page couldn't load",
+      "unexpectedBody": "The connection may have failed. Try again; if nothing changes, go back to your home page."
     },
     "imfahe": {
       "aboutLink": "About DocentAI",

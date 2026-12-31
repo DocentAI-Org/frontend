@@ -245,7 +245,7 @@
       "recoveryTitle": "Recuperar la contraseña",
       "sendLink": "Enviar enlace",
       "sending": "Enviando…",
-      "sent": "Si existe una cuenta con ese correo, te hemos enviado un enlace. Mira también en la carpeta de correo no deseado.",
+      "sent": "Si existe una cuenta con ese correo, recibirás un enlace para crear una contraseña nueva. Ábrelo en este mismo navegador. Si no llega en unos minutos, mira en el correo no deseado o vuelve a pedirlo.",
       "signIn": "Entrar",
       "signInLead": "El tutor de tu curso, guiado por tu profesor/a.",
       "signInPageTitle": "Iniciar sesión",
@@ -260,6 +260,27 @@
         "answer": "Deja la x sola: resta 5 en los dos lados y divide entre 3.",
         "equation": "3x + 5 = 20  →  3x = 15  →  x = 5",
         "source": "Tema 3 · p. 12"
+      },
+      "rateLimited": "Has hecho demasiados intentos seguidos. Espera unos minutos y vuelve a probar.",
+      "codeHelp": "Si entras con un código, no podemos enviarte un correo: pide una contraseña nueva a tu profesor/a.",
+      "recoveryDemo": "La demo no envía correos. Entra con una de las cuentas de ejemplo.",
+      "newPassword": {
+        "pageTitle": "Contraseña nueva",
+        "title": "Crea una contraseña nueva",
+        "password": "Contraseña nueva",
+        "hint": "Entre 12 y 128 caracteres. Puedes usar varias palabras seguidas.",
+        "confirm": "Repite la contraseña nueva",
+        "save": "Guardar contraseña",
+        "saving": "Guardando…",
+        "length": "La contraseña debe tener entre 12 y 128 caracteres.",
+        "mismatch": "Las dos contraseñas no coinciden.",
+        "same": "Esa ya es tu contraseña. Elige una distinta.",
+        "rejected": "No podemos aceptar esa contraseña. Prueba con otra más difícil de adivinar y de menos de 72 caracteres.",
+        "expiredTitle": "Este enlace ya no sirve",
+        "expiredBody": "Ha caducado, ya se ha usado o se ha abierto en un navegador distinto del que lo pidió. Pide otro y ábrelo en este mismo navegador.",
+        "askAgain": "Pedir otro enlace",
+        "done": "Tu contraseña nueva está guardada.",
+        "unavailableTitle": "No hemos podido abrir el enlace"
       }
     },
     "brand": {
@@ -277,7 +298,9 @@
       "network": "Parece que no hay conexión. Revisa tu internet e inténtalo de nuevo.",
       "notFoundBody": "Puede que el enlace tenga un error o que la página ya no exista.",
       "notFoundTitle": "No encontramos esta página",
-      "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión para continuar."
+      "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión para continuar.",
+      "unexpectedTitle": "Esta página no ha podido cargarse",
+      "unexpectedBody": "Puede que haya fallado la conexión. Inténtalo de nuevo; si sigue igual, vuelve a tu inicio."
     },
     "imfahe": {
       "aboutLink": "Acerca de DocentAI",
