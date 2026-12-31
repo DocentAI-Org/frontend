@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import { type ApiResult, type Schemas, request } from "./client";
+import { upTo } from "./paging";
 
 export const submitExercise = (course_id: string, problem_statement: string, worked_answer: string) =>
   request((api) =>
@@ -10,6 +11,14 @@ export const submitExercise = (course_id: string, problem_statement: string, wor
       params: { path: { course_id } },
       body: { problem_statement, worked_answer }
     })
+  );
+
+/** The student's own exercises, latest first. */
+export const listSubmissions = (course_id: string, shown: number) =>
+  upTo(shown, (limit, offset) =>
+    request((api) =>
+      api.GET("/v1/student/courses/{course_id}/submissions", { params: { path: { course_id }, query: { limit, offset } } })
+    )
   );
 
 export const getSubmission = (course_id: string, submission_id: string) =>

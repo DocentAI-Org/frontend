@@ -473,7 +473,9 @@
         "favorites": "Favoritos"
       },
       "noFavorites": "Aún no tienes cursos favoritos",
-      "noFavoritesBody": "Pulsa la estrella de un curso para tenerlo siempre a mano aquí."
+      "noFavoritesBody": "Pulsa la estrella de un curso para tenerlo siempre a mano aquí.",
+      "noFilterMatches": "No hay nada con estos filtros",
+      "noFilterMatchesBody": "Quita los filtros para verlo todo."
     },
     "tags": {
       "title": "Etiquetas",
@@ -767,8 +769,8 @@
         "title": "Antes de empezar"
       },
       "failed": {
-        "body": "Se ha cortado la conexión y la respuesta no ha llegado. Este intento no cuenta para tu límite.",
-        "title": "No se ha podido enviar"
+        "body": "Ha habido un problema mientras el tutor respondía. Volver a intentarlo no gasta otro mensaje.",
+        "title": "La respuesta no ha llegado"
       },
       "followUp": "También puedes preguntar:",
       "limit": {
@@ -816,11 +818,7 @@
       "failedMessage": "No enviado",
       "aiNotice": "Hablas con una IA, no con una persona. Tu profesor/a puede revisar esta conversación.",
       "answerArrived": "Ha llegado la respuesta del tutor.",
-      "unanswered": {
-        "title": "La respuesta no ha llegado",
-        "body": "Está tardando demasiado. Vuelve a pedirla: tu pregunta sigue aquí.",
-        "gone": "No hemos podido volver a pedir esa respuesta. Tienes tu pregunta en el cuadro de abajo para enviarla de nuevo."
-      }
+      "slow": "Está tardando más de lo normal. Puedes esperar o salir y volver más tarde a esta conversación."
     },
     "consent": {
       "accept": "He leído esta información y acepto participar",
@@ -846,7 +844,8 @@
       "title": "Antes de usar el tutor",
       "understood": "Entendido, continuar",
       "whoBody": "Tu profesor/a puede revisar tus conversaciones. El equipo de investigación solo ve datos sin tu nombre.",
-      "whoTitle": "Quién lo ve"
+      "whoTitle": "Quién lo ve",
+      "viewTitle": "Lo que aceptaste"
     },
     "courses": {
       "actionsLabel": "Acciones del curso {course}",
@@ -889,11 +888,15 @@
       "teacherBasisNoTopic": "Este error se ha repetido {count} veces en los últimos {days} días ({type}).",
       "teacherReviewTitle": "Repaso que recibió",
       "teacherNoReview": "El estudiante todavía no ha abierto el repaso.",
-      "limit": "Has llegado al límite de mensajes de hoy. Podrás pedir el repaso a las {time}."
+      "limits": {
+        "day": "Has llegado al límite de mensajes de hoy. Podrás pedir el repaso a las {time}.",
+        "week": "Has llegado al límite de mensajes de esta semana en este curso. Podrás pedir el repaso el {date}.",
+        "course": "Has llegado al límite de mensajes de este curso. Si necesitas más, habla con tu profesor/a."
+      }
     },
     "exercise": {
       "edit": "Editar",
-      "emptyError": "Escribe el enunciado y tu solución, o adjunta una foto de tu trabajo.",
+      "emptyError": "Escribe el enunciado y tu solución.",
       "lead": "Escribe el ejercicio y cómo lo has resuelto. El tutor te dirá en qué paso hay un error y por qué, citando el material.",
       "loadError": "No hemos podido cargar la página",
       "noPhoto": "Sin foto",
@@ -911,7 +914,11 @@
       "steps": "Tu solución, paso a paso",
       "stepsHelp": "Escribe cada paso en una línea.",
       "title": "Enviar un ejercicio",
-      "checking": "Revisando tu ejercicio…"
+      "checking": "Revisando tu ejercicio…",
+      "past": {
+        "title": "Tus ejercicios",
+        "empty": "Todavía no has enviado ningún ejercicio en este curso. Aquí encontrarás tus correcciones."
+      }
     },
     "feedback": {
       "askTutor": "Preguntar al tutor",

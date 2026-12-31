@@ -63,11 +63,18 @@ function conversationView(state: State, conversation: Conversation): S["Conversa
   };
 }
 
+/** A question left without an answer for 9 minutes reads as failed, and can be retried for free. */
+function giveUpAbandoned(state: State, conversation: Conversation) {
+  const last = state.messages.filter((m) => m.conversation_id === conversation.id).at(-1);
+  if (last?.author === "student" && last.status === "sent" && Date.now() - Date.parse(last.created_at) > 9 * 60_000) last.status = "failed";
+}
+
 function ownConversation(state: State, courseId: string, studentId: string, conversationId: string): Conversation {
   const conversation = state.conversations.find(
     (c) => c.id === conversationId && c.course_id === courseId && c.student_id === studentId
   );
   if (!conversation) throw new HttpError(404, "not_found");
+  giveUpAbandoned(state, conversation);
   return conversation;
 }
 
@@ -108,7 +115,8 @@ function exchange(state: State, conversation: Conversation, question: Msg, stude
   if (question.request_solution && course.settings.solution_policy === "hints_only") {
     throw new HttpError(409, "solution_not_allowed");
   }
-  const giveBack = reserveMessage(state, studentId, conversation.course_id, "tutor");
+  // An abandoned question was already charged.
+  const giveBack = question.counts_toward_limit ? () => {} : reserveMessage(state, studentId, conversation.course_id, "tutor");
   if (!state.messages.includes(question)) state.messages.push(question);
   if (state.faults.has("tutor_unavailable")) {
     giveBack();

@@ -104,8 +104,8 @@ test.describe("US6 student chat", () => {
 
     await ask(page, COVERED);
 
-    await expect(page.getByRole("alert").filter({ hasText: /no se ha podido enviar/i })).toBeVisible();
-    await expect(page.getByText(/este intento no cuenta para tu límite/i)).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: /la respuesta no ha llegado/i })).toBeVisible();
+    await expect(page.getByText(/no gasta otro mensaje/i)).toBeVisible();
     await expect(page.getByText(/te quedan 30 mensajes hoy/i)).toBeVisible();
     await expectAccessible(page);
 
@@ -142,14 +142,20 @@ test.describe("US6 student chat", () => {
 
   scenario("001-US1-AS7d", "a question that never got its answer can be asked again", async ({ page, request }) => {
     const courseId = await classroom(request, page);
-    await request.post(`${MOCK}/__test/unanswered`, { data: { course_id: courseId, text: COVERED, minutes_ago: 5 } });
-    await page.goto(`/student/courses/${courseId}`);
-
-    await expect(page.getByRole("alert").filter({ hasText: /la respuesta no ha llegado/i })).toBeVisible();
+    const openUnanswered = async (minutes_ago: number) => {
+      const seeded = await request.post(`${MOCK}/__test/unanswered`, { data: { course_id: courseId, text: COVERED, minutes_ago } });
+      const { conversation_id } = (await seeded.json()) as { conversation_id: string };
+      await page.goto(`/student/courses/${courseId}/conversations/${conversation_id}`);
+    };
+    await openUnanswered(5);
+    await expect(page.getByRole("status").filter({ hasText: /está tardando más de lo normal/i })).toBeAttached();
+    await expect(page.getByRole("button", { name: /reintentar/i })).toHaveCount(0);
     await expectAccessible(page);
+
+    await openUnanswered(10);
+    await expect(page.getByRole("alert").filter({ hasText: /la respuesta no ha llegado/i })).toBeVisible();
     await page.getByRole("button", { name: /reintentar/i }).click();
-    // The API only retries failed messages: the question goes back to the composer.
-    await expect(page.getByLabel(/escribe tu pregunta/i)).toHaveValue(COVERED);
+    await expect(tutorMessages(page).last()).toContainText(/según el material/i);
   });
 
   scenario("001-US1-AS1b", "the chat always says it is an AI and that the teacher may review it", async ({ page, request }) => {

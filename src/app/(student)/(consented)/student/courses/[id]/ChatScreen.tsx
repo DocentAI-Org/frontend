@@ -15,7 +15,7 @@ import { StatusPoller } from "@/components/StatusPoller";
 import { reachedAllowance } from "@/lib/allowance";
 import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
-import { GIVE_UP_MS, isUnanswered } from "@/lib/chat";
+import { SLOW_MS, isUnanswered } from "@/lib/chat";
 import { routes } from "@/lib/routes";
 import { UNREACHABLE, orUnreachable } from "@/lib/unreachable";
 
@@ -30,8 +30,8 @@ const POLICY_HELP = {
   hints_only: "policy.hintsOnlyHelp"
 } as const;
 const LEVEL = { basic: "level.basic", intermediate: "level.intermediate", advanced: "level.advanced" } as const;
-const RETRY_GONE = "retry_gone";
 const POLL_MS = 5000;
+const SLOW_POLL_MS = 15_000;
 const TONE = { friendly: "tone.friendly", neutral: "tone.neutral", formal: "tone.formal" } as const;
 
 const DIALOG =
@@ -203,16 +203,13 @@ export function ChatScreen({
     startTransition(async () => {
       const result = await orUnreachable(retryAction(courseId, conversationId, message.id), lost);
       if (settle(result, message.id) || result.ok) return;
+      setMessages((current) => current.map((m) => (m.id === message.id ? { ...m, status: message.status } : m)));
       if (result.code === "not_found") {
-        // It is not a failed message for the API: it was answered meanwhile, or it still waits.
-        if (message.status === "sent") {
-          giveBack(message.text);
-          setError(RETRY_GONE);
-        }
+        // No longer a failed message for the API: it was answered, or is being answered, elsewhere.
+        setStale(true);
         router.refresh();
         return;
       }
-      setMessages((current) => current.map((m) => (m.id === message.id ? { ...m, status: message.status } : m)));
       showProblem(result.code, result.details ?? {});
     });
   }
@@ -220,13 +217,16 @@ export function ChatScreen({
   const last = messages.at(-1);
   const list = useLastMessageInView(messages.length, last?.id);
   const waiting = !pending && isUnanswered(messages);
-  const overdue = waiting && waitedMs >= GIVE_UP_MS;
-  const writing = pending || (waiting && !overdue);
+  const slow = waiting && waitedMs >= SLOW_MS;
+  const progress = slow ? t("chat.slow") : pending || waiting ? t("chat.writing") : null;
 
+  // Set when the API knows more about the conversation than this screen.
+  const [stale, setStale] = useState(false);
   /** While a question waits, each refresh of the page may bring its answer. */
   function takeRefresh() {
     setLoaded(initialMessages);
-    if (!waiting || initialMessages.length === 0) return;
+    if (!(waiting || stale) || initialMessages.length === 0) return;
+    setStale(false);
     setMessages(initialMessages);
     setAllowance(initialAllowance);
     if (initialMessages.at(-1)?.author !== "tutor") return;
@@ -261,9 +261,9 @@ export function ChatScreen({
         </Button>
       </div>
 
-      <StatusPoller active={waiting && !overdue} interval={POLL_MS} />
+      <StatusPoller active={waiting} interval={slow ? SLOW_POLL_MS : POLL_MS} />
       <p role="status" className="sr-only">
-        {writing ? t("chat.writing") : answered ? t("chat.answerArrived") : ""}
+        {progress ?? (answered ? t("chat.answerArrived") : "")}
       </p>
       <ol ref={list} aria-label={t("chat.conversation")} className="flex flex-col gap-8">
         <li className="grid gap-x-6 lg:grid-cols-12" data-component="ChatMessage" data-variant="tutor-welcome">
@@ -275,7 +275,7 @@ export function ChatScreen({
 
         {messages.map((message) =>
           message.author === "student" ? (
-            <StudentLine key={message.id} message={message} overdue={overdue && message === last} onRetry={() => retry(message)} />
+            <StudentLine key={message.id} message={message} onRetry={() => retry(message)} />
           ) : message.kind === "no_source" ? (
             <li key={message.id} className="grid gap-x-6 lg:grid-cols-12" data-component="ChatMessage" data-variant="tutor-no-source">
               <div className="min-w-0 rounded-lg border border-info-200 bg-info-50 px-4 py-4 lg:col-span-9" data-component="NoSourceNotice">
@@ -344,7 +344,7 @@ export function ChatScreen({
           )
         )}
 
-        {writing && (
+        {progress && (
           <li className="grid lg:grid-cols-12" aria-hidden="true">
             <div className="flex items-center gap-4 rounded-lg bg-surface px-4 py-4 text-fg-muted lg:col-span-9">
               <span className="flex gap-1">
@@ -352,7 +352,7 @@ export function ChatScreen({
                 <span className="size-2 rounded-full bg-neutral-400 motion-safe:animate-bounce" />
                 <span className="size-2 rounded-full bg-neutral-400 motion-safe:animate-bounce" />
               </span>
-              <span>{t("chat.writing")}</span>
+              <span>{progress}</span>
             </div>
           </li>
         )}
@@ -366,7 +366,7 @@ export function ChatScreen({
         />
       )}
 
-      {error && <Alert tone="danger">{tAll(error === RETRY_GONE ? "student.chat.unanswered.gone" : errorMessageKey(error))}</Alert>}
+      {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
 
       {reached ? <LimitReachedBanner allowance={allowance} variant="chat" /> : <AllowanceLine allowance={allowance} />}
 
@@ -452,11 +452,10 @@ function TutorLabel({ name, tag, tagLabel, corrected }: { name: string; tag: str
   );
 }
 
-/** The student's message and, if it has no answer, why and a way to ask for it again. */
-function StudentLine({ message, overdue, onRetry }: { message: Message; overdue: boolean; onRetry: () => void }) {
+/** The student's message and, if it failed, why and a way to ask for it again. */
+function StudentLine({ message, onRetry }: { message: Message; onRetry: () => void }) {
   const t = useTranslations("student.chat");
   const tActions = useTranslations("common.actions");
-  const problem = message.status === "failed" ? "failed" : overdue ? "unanswered" : null;
   return (
     <li className="grid lg:grid-cols-12" data-component="ChatMessage" data-variant="student">
       <div className="flex flex-col items-end gap-2 lg:col-span-9">
@@ -464,10 +463,10 @@ function StudentLine({ message, overdue, onRetry }: { message: Message; overdue:
         <p className="max-w-md rounded-r-md border-l-4 border-primary-600 bg-surface-raised px-4 py-2 wrap-anywhere whitespace-pre-line text-fg shadow-sm">
           {message.text}
         </p>
-        {problem && (
+        {message.status === "failed" && (
           <div role="alert" className="flex max-w-md flex-col gap-2 rounded-lg border border-danger-200 bg-danger-50 p-4">
-            <p className="font-semibold text-danger-700">{t(`${problem}.title`)}</p>
-            <p className="text-fg">{t(`${problem}.body`)}</p>
+            <p className="font-semibold text-danger-700">{t("failed.title")}</p>
+            <p className="text-fg">{t("failed.body")}</p>
             <Button type="button" variant="secondary" icon="refresh-cw" onClick={onRetry} className="self-start">
               {tActions("retry")}
             </Button>

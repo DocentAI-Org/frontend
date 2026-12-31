@@ -2,8 +2,11 @@ import type { Schemas } from "@/lib/api/client";
 
 type Message = Schemas["StudentMessage"];
 
-/** How long an answer can take before the student is offered to ask for it again. */
-export const GIVE_UP_MS = 3 * 60_000;
+/**
+ * How long before the student is told that an answer is slow. The API gives an unanswered question
+ * up later, as `failed`: only then can it be retried.
+ */
+export const SLOW_MS = 3 * 60_000;
 
 /** Whether the conversation ends in a question that was sent and has no answer yet. */
 export function isUnanswered(messages: Message[]): boolean {

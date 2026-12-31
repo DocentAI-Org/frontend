@@ -473,7 +473,9 @@
         "favorites": "Favourites"
       },
       "noFavorites": "No favourite courses yet",
-      "noFavoritesBody": "Press a course’s star to keep it at hand here."
+      "noFavoritesBody": "Press a course’s star to keep it at hand here.",
+      "noFilterMatches": "Nothing matches these filters",
+      "noFilterMatchesBody": "Remove the filters to see everything."
     },
     "tags": {
       "title": "Tags",
@@ -767,8 +769,8 @@
         "title": "Before you start"
       },
       "failed": {
-        "body": "The connection dropped and the answer didn't arrive. This try doesn't count toward your limit.",
-        "title": "Couldn't send"
+        "body": "There was a problem while the tutor was answering. Trying again does not use another message.",
+        "title": "The answer didn't arrive"
       },
       "followUp": "You could also ask:",
       "limit": {
@@ -816,11 +818,7 @@
       "failedMessage": "Not sent",
       "aiNotice": "You're talking to an AI, not a person. Your teacher may review this conversation.",
       "answerArrived": "The tutor's answer has arrived.",
-      "unanswered": {
-        "title": "The answer hasn't arrived",
-        "body": "It's taking too long. Ask for it again: your question is still here.",
-        "gone": "We couldn't ask for that answer again. Your question is in the box below, ready to send again."
-      }
+      "slow": "This is taking longer than usual. You can wait, or leave and come back to this conversation later."
     },
     "consent": {
       "accept": "I've read this information and agree to take part",
@@ -846,7 +844,8 @@
       "title": "Before you use the tutor",
       "understood": "Got it, continue",
       "whoBody": "Your teacher may review your conversations. The research team only sees data without your name.",
-      "whoTitle": "Who sees it"
+      "whoTitle": "Who sees it",
+      "viewTitle": "What you agreed to"
     },
     "courses": {
       "actionsLabel": "Actions for {course}",
@@ -889,11 +888,15 @@
       "teacherBasisNoTopic": "This mistake has repeated {count} times in the last {days} days ({type}).",
       "teacherReviewTitle": "Review they got",
       "teacherNoReview": "The student hasn't opened the review yet.",
-      "limit": "You've reached today's message limit. You can ask for the review at {time}."
+      "limits": {
+        "day": "You've reached today's message limit. You can ask for the review at {time}.",
+        "week": "You've reached this week's message limit in this course. You can ask for the review on {date}.",
+        "course": "You've reached this course's message limit. If you need more, talk to your teacher."
+      }
     },
     "exercise": {
       "edit": "Edit",
-      "emptyError": "Write the statement and your solution, or attach a photo of your work.",
+      "emptyError": "Write the problem and your solution.",
       "lead": "Write the exercise and how you solved it. The tutor will tell you which step has a mistake and why, citing the material.",
       "loadError": "We couldn't load the page",
       "noPhoto": "No photo",
@@ -911,7 +914,11 @@
       "steps": "Your solution, step by step",
       "stepsHelp": "Write each step on its own line.",
       "title": "Submit an exercise",
-      "checking": "Checking your exercise…"
+      "checking": "Checking your exercise…",
+      "past": {
+        "title": "Your exercises",
+        "empty": "You haven't sent any exercises in this course yet. You'll find your feedback here."
+      }
     },
     "feedback": {
       "askTutor": "Ask the tutor",

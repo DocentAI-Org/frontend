@@ -10,6 +10,7 @@ describe("API error mapping", () => {
   });
 
   it("falls back to a generic message for unknown codes", () => {
+    expect(errorMessageKey("internal_error")).toBe("errors.unknown");
     expect(errorMessageKey("brand_new_code")).toBe("errors.unknown");
     expect(errorMessageKey(undefined)).toBe("errors.unknown");
   });

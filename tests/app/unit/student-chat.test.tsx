@@ -16,7 +16,7 @@ vi.mock("next/navigation", async (original) => {
 });
 
 import { ChatScreen } from "@/app/(student)/(consented)/student/courses/[id]/ChatScreen";
-import { GIVE_UP_MS, waitedFor } from "@/lib/chat";
+import { SLOW_MS, waitedFor } from "@/lib/chat";
 
 import { ALLOWANCE, CHAT, QUESTION, renderApp } from "./render-app";
 
@@ -99,27 +99,32 @@ describe("a question left without an answer", () => {
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
-  it("offers a retry after three minutes", async () => {
-    actions.retryAction.mockResolvedValue({
-      ok: true,
-      conversationId: "v1",
-      exchange: { student_message: QUESTION, tutor_message: ANSWER, allowance: ALLOWANCE }
-    });
-    renderApp(<ChatScreen {...CHAT} initialMessages={[QUESTION]} waitedMs={GIVE_UP_MS} />);
-    expect(screen.getByText("La respuesta no ha llegado")).toBeTruthy();
-    await userEvent.setup().click(screen.getByRole("button", { name: "Reintentar" }));
-
-    expect(await screen.findByText(ANSWER.text)).toBeTruthy();
+  it("says after three minutes that it takes longer, and keeps looking for the answer", () => {
+    vi.useFakeTimers();
+    renderApp(<ChatScreen {...CHAT} initialMessages={[QUESTION]} waitedMs={SLOW_MS} />);
+    expect(screen.getByRole("status").textContent).toMatch(/está tardando más de lo normal/i);
+    expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
+    act(() => void vi.advanceTimersByTime(15_000));
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
-  it("gives the question back when it can no longer be retried", async () => {
-    actions.retryAction.mockResolvedValue({ ok: false, conversationId: "v1", code: "not_found" });
-    renderApp(<ChatScreen {...CHAT} initialMessages={[QUESTION]} waitedMs={GIVE_UP_MS} />);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Reintentar" }));
+  it("offers a retry once the tutor gives it up", () => {
+    const { rerender } = renderApp(<ChatScreen {...CHAT} initialMessages={[QUESTION]} waitedMs={SLOW_MS} />);
+    rerender(<ChatScreen {...CHAT} initialMessages={[{ ...QUESTION, status: "failed" }]} />);
+    expect(screen.getByRole("alert").textContent).toMatch(/la respuesta no ha llegado.*no gasta otro mensaje/i);
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("");
+  });
 
-    expect(await screen.findByText(/tienes tu pregunta en el cuadro/i)).toBeTruthy();
-    expect(composer().value).toBe(QUESTION.text);
-    expect(refresh).toHaveBeenCalled();
+  it("shows the conversation as it is now when a retry is no longer possible", async () => {
+    actions.retryAction.mockResolvedValue({ ok: false, conversationId: "v1", code: "not_found" });
+    const { rerender } = renderApp(<ChatScreen {...CHAT} initialMessages={[{ ...QUESTION, status: "failed" }]} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Reintentar" }));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+
+    rerender(<ChatScreen {...CHAT} initialMessages={[QUESTION, ANSWER]} />);
+    expect(screen.getByText(ANSWER.text)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
   });
 
   it("knows how long the last question has waited", () => {

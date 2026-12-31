@@ -9,6 +9,7 @@ import { getStudentCourse } from "@/lib/api/courses";
 import { routes } from "@/lib/routes";
 
 import { ExerciseForm } from "./ExerciseForm";
+import { PastExercises } from "./PastExercises";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("student.exercise");
@@ -20,10 +21,11 @@ export default async function ExercisePage({
   searchParams
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ problem?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
-  const { problem } = await searchParams;
+  const query = await searchParams;
+  const problem = typeof query.problem === "string" ? query.problem : undefined;
   const t = await getTranslations("student");
   const [course, allowance] = await Promise.all([getStudentCourse(id), getCourseAllowance(id, "feedback")]);
   if (!course.ok) {
@@ -47,6 +49,7 @@ export default async function ExercisePage({
         allowance={allowance.data}
         initialProblem={problem?.slice(0, 2000)}
       />
+      <PastExercises courseId={id} params={query} />
     </div>
   );
 }
