@@ -19,7 +19,12 @@ export function StatusPoller({ active, interval = 3000, probe }: { active: boole
       );
       if (answered && !stopped) router.refresh();
     }
-    const timer = setInterval(() => (probe ? void refreshIfAnswering(probe) : router.refresh()), interval);
+    const timer = setInterval(() => {
+      // A refresh without a connection would swap the page for the browser's own error page.
+      if (!navigator.onLine) return;
+      if (probe) void refreshIfAnswering(probe);
+      else router.refresh();
+    }, interval);
     return () => {
       stopped = true;
       clearInterval(timer);

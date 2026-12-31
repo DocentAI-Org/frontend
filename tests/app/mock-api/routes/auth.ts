@@ -58,7 +58,14 @@ export const authRoutes: Route[] = [
     method: "POST",
     path: "/auth/v1/token",
     handler: ({ url, body, state }) => {
-      const input = body as { email?: string; password?: string; refresh_token?: string };
+      const input = body as { email?: string; password?: string; refresh_token?: string; auth_code?: string };
+      if (state.faults.has("auth_rate_limited")) throw new HttpError(429, "over_request_rate_limit");
+      if (url.searchParams.get("grant_type") === "pkce") {
+        const user = state.users.find((u) => `recovery-${u.email}` === input.auth_code);
+        // One use, like the real codes.
+        if (!user || !state.recoveries.delete(user.email)) throw new HttpError(404, "flow_state_not_found");
+        return session(user);
+      }
       if (url.searchParams.get("grant_type") === "refresh_token") {
         const user = state.users.find((u) => `refresh-${u.id}` === input.refresh_token);
         if (!user) throw new HttpError(400, "invalid_grant");
@@ -82,7 +89,27 @@ export const authRoutes: Route[] = [
     }
   },
   { method: "POST", path: "/auth/v1/logout", handler: () => noContent() },
-  { method: "POST", path: "/auth/v1/recover", handler: () => ({}) },
+  {
+    method: "PUT",
+    path: "/auth/v1/user",
+    handler: ({ user, body }) => {
+      if (!user) throw new HttpError(401, "bad_jwt");
+      const { password } = body as { password: string };
+      if (password === user.password) throw new HttpError(422, "same_password");
+      user.password = password;
+      return authUser(user);
+    }
+  },
+  {
+    method: "POST",
+    path: "/auth/v1/recover",
+    handler: ({ body, state }) => {
+      if (state.faults.has("auth_rate_limited")) throw new HttpError(429, "over_request_rate_limit");
+      const { email } = body as { email: string };
+      if (state.users.some((u) => u.email === email)) state.recoveries.add(email);
+      return {};
+    }
+  },
   // Supabase Auth's health, probed by the frontend's /health (spec 027).
   { method: "GET", path: "/auth/v1/health", handler: () => ({ name: "GoTrue", version: "mock" }) }
 ];

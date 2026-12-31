@@ -7,11 +7,14 @@ import { useId, useRef, useState, useTransition } from "react";
 import { Alert } from "@/components/Alert";
 import { LimitReachedBanner } from "@/components/AllowanceNotice";
 import { Button } from "@/components/Button";
+import { FocusedHeading } from "@/components/FocusedHeading";
 import { reachedAllowance } from "@/lib/allowance";
 import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
 import { routes } from "@/lib/routes";
+import { UNREACHABLE, orUnreachable } from "@/lib/unreachable";
 
+import { DisclosureGate } from "../DisclosureGate";
 import { submitAction } from "./actions";
 
 const FIELD =
@@ -20,10 +23,13 @@ const FIELD =
 /** Submit a worked exercise (#11, 001 US6 AS1, AS5, AS6): write, review, send. */
 export function ExerciseForm({
   courseId,
+  acknowledged: initiallyAcknowledged,
   allowance,
   initialProblem = ""
 }: {
   courseId: string;
+  /** Whether the student accepted the tutor's notice in this course; without it nothing can be sent. */
+  acknowledged: boolean;
   /** Messages left for exercise feedback in the course (backend specs/019). */
   allowance: Schemas["Allowance"];
   /** A practice statement from a mistake review (spec 007 US2 AS3). */
@@ -37,11 +43,32 @@ export function ExerciseForm({
   const stepsRef = useRef<HTMLTextAreaElement>(null);
   // Kept after "Editar" so nothing typed is lost; `reviewing` switches to the review step.
   const [values, setValues] = useState({ problem: initialProblem, steps: "" });
+  const [acknowledged, setAcknowledged] = useState(initiallyAcknowledged);
   const [reviewing, setReviewing] = useState(false);
   const [empty, setEmpty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reached, setReached] = useState(allowance.remaining === 0 ? allowance : null);
   const [pending, startTransition] = useTransition();
+
+  const submit = () =>
+    startTransition(async () => {
+      const result = await orUnreachable(submitAction(courseId, values.problem, values.steps), { code: UNREACHABLE, details: {} });
+      const reachedNow = reachedAllowance(allowance, result.code, result.details ?? {});
+      if (reachedNow) setReached(reachedNow);
+      else if (result.code === "consent_required") {
+        router.push(`/student/consent?next=${encodeURIComponent(routes.studentExercise(courseId))}` as never);
+      } else if (result.code === "disclosure_not_acknowledged") setAcknowledged(false);
+      else setError(result.code);
+    });
+
+  const edit = () => {
+    setReviewing(false);
+    requestAnimationFrame(() => problemRef.current?.focus());
+  };
+
+  if (!acknowledged) {
+    return <DisclosureGate courseId={courseId} allowance={allowance} onAccepted={() => setAcknowledged(true)} />;
+  }
 
   if (reached) {
     return (
@@ -56,9 +83,9 @@ export function ExerciseForm({
     return (
       <section aria-labelledby={`${ids}-review`} className="flex flex-col gap-4 rounded-xl border border-border bg-surface-raised p-6">
         <div>
-          <h2 id={`${ids}-review`} className="text-xl font-semibold text-fg">
+          <FocusedHeading id={`${ids}-review`} className="text-xl font-semibold text-fg">
             {t("exercise.reviewTitle")}
-          </h2>
+          </FocusedHeading>
           <p className="text-fg-muted">{t("exercise.reviewLead")}</p>
         </div>
         <dl className="flex flex-col gap-4">
@@ -71,18 +98,9 @@ export function ExerciseForm({
             <dd className="font-serif whitespace-pre-line text-fg">{values.steps}</dd>
           </div>
         </dl>
-        {error && (
-          <Alert tone="danger">
-            {tAll(errorMessageKey(error))}
-            {error === "disclosure_not_acknowledged" && (
-              <a href={routes.studentCourse(courseId)} className="ml-1 underline">
-                {t("feedback.askTutor")}
-              </a>
-            )}
-          </Alert>
-        )}
+        {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button type="button" variant="ghost" icon="chevron-left" onClick={() => setReviewing(false)}>
+          <Button type="button" variant="ghost" icon="chevron-left" onClick={edit}>
             {t("exercise.edit")}
           </Button>
           <Button
@@ -90,15 +108,7 @@ export function ExerciseForm({
             icon="send"
             pending={pending}
             pendingLabel={t("exercise.checking")}
-            onClick={() =>
-              startTransition(async () => {
-                const result = await submitAction(courseId, values.problem, values.steps);
-                const reachedNow = reachedAllowance(allowance, result.code, result.details ?? {});
-                if (reachedNow) setReached(reachedNow);
-                else if (result.code === "consent_required") router.push("/student/consent");
-                else setError(result.code);
-              })
-            }
+            onClick={submit}
           >
             {t("exercise.send")}
           </Button>
@@ -117,6 +127,7 @@ export function ExerciseForm({
         const steps = stepsRef.current?.value.trim() ?? "";
         if (!problem || !steps) return setEmpty(true);
         setEmpty(false);
+        setError(null);
         setValues({ problem, steps });
         setReviewing(true);
       }}
@@ -128,7 +139,6 @@ export function ExerciseForm({
       </Button>
     </form>
   );
-
 }
 
 type FieldsProps = {

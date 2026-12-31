@@ -245,7 +245,7 @@
       "recoveryTitle": "Recuperar la contraseña",
       "sendLink": "Enviar enlace",
       "sending": "Enviando…",
-      "sent": "Si existe una cuenta con ese correo, te hemos enviado un enlace. Mira también en la carpeta de correo no deseado.",
+      "sent": "Si existe una cuenta con ese correo, recibirás un enlace para crear una contraseña nueva. Ábrelo en este mismo navegador. Si no llega en unos minutos, mira en el correo no deseado o vuelve a pedirlo.",
       "signIn": "Entrar",
       "signInLead": "El tutor de tu curso, guiado por tu profesor/a.",
       "signInPageTitle": "Iniciar sesión",
@@ -260,6 +260,27 @@
         "answer": "Deja la x sola: resta 5 en los dos lados y divide entre 3.",
         "equation": "3x + 5 = 20  →  3x = 15  →  x = 5",
         "source": "Tema 3 · p. 12"
+      },
+      "rateLimited": "Has hecho demasiados intentos seguidos. Espera unos minutos y vuelve a probar.",
+      "codeHelp": "Si entras con un código, no podemos enviarte un correo: pide una contraseña nueva a tu profesor/a.",
+      "recoveryDemo": "La demo no envía correos. Entra con una de las cuentas de ejemplo.",
+      "newPassword": {
+        "pageTitle": "Contraseña nueva",
+        "title": "Crea una contraseña nueva",
+        "password": "Contraseña nueva",
+        "hint": "Entre 12 y 128 caracteres. Puedes usar varias palabras seguidas.",
+        "confirm": "Repite la contraseña nueva",
+        "save": "Guardar contraseña",
+        "saving": "Guardando…",
+        "length": "La contraseña debe tener entre 12 y 128 caracteres.",
+        "mismatch": "Las dos contraseñas no coinciden.",
+        "same": "Esa ya es tu contraseña. Elige una distinta.",
+        "rejected": "No podemos aceptar esa contraseña. Prueba con otra más difícil de adivinar y de menos de 72 caracteres.",
+        "expiredTitle": "Este enlace ya no sirve",
+        "expiredBody": "Ha caducado, ya se ha usado o se ha abierto en un navegador distinto del que lo pidió. Pide otro y ábrelo en este mismo navegador.",
+        "askAgain": "Pedir otro enlace",
+        "done": "Tu contraseña nueva está guardada.",
+        "unavailableTitle": "No hemos podido abrir el enlace"
       }
     },
     "brand": {
@@ -274,7 +295,9 @@
       "deniedTitle": "No tienes acceso a esta página",
       "goHome": "Ir a mi inicio",
       "notFoundBody": "Puede que el enlace tenga un error o que la página ya no exista.",
-      "notFoundTitle": "No encontramos esta página"
+      "notFoundTitle": "No encontramos esta página",
+      "unexpectedTitle": "Esta página no ha podido cargarse",
+      "unexpectedBody": "Puede que haya fallado la conexión. Inténtalo de nuevo; si sigue igual, vuelve a tu inicio."
     },
     "imfahe": {
       "aboutLink": "Acerca de DocentAI",
@@ -440,7 +463,9 @@
         "favorites": "Favoritos"
       },
       "noFavorites": "Aún no tienes cursos favoritos",
-      "noFavoritesBody": "Pulsa la estrella de un curso para tenerlo siempre a mano aquí."
+      "noFavoritesBody": "Pulsa la estrella de un curso para tenerlo siempre a mano aquí.",
+      "noFilterMatches": "No hay nada con estos filtros",
+      "noFilterMatchesBody": "Quita los filtros para verlo todo."
     },
     "tags": {
       "title": "Etiquetas",
@@ -741,8 +766,8 @@
         "title": "Antes de empezar"
       },
       "failed": {
-        "body": "Se ha cortado la conexión y la respuesta no ha llegado. Este intento no cuenta para tu límite.",
-        "title": "No se ha podido enviar"
+        "body": "Ha habido un problema mientras el tutor respondía. Volver a intentarlo no gasta otro mensaje.",
+        "title": "La respuesta no ha llegado"
       },
       "followUp": "También puedes preguntar:",
       "limit": {
@@ -787,7 +812,10 @@
         "teacherSees": "Tu profesor/a ve la misma explicación."
       },
       "hint": "Pista {n}",
-      "failedMessage": "No enviado"
+      "failedMessage": "No enviado",
+      "aiNotice": "Hablas con una IA, no con una persona. Tu profesor/a puede revisar esta conversación.",
+      "answerArrived": "Ha llegado la respuesta del tutor.",
+      "slow": "Está tardando más de lo normal. Puedes esperar o salir y volver más tarde a esta conversación."
     },
     "consent": {
       "accept": "He leído esta información y acepto participar",
@@ -813,7 +841,8 @@
       "title": "Antes de usar el tutor",
       "understood": "Entendido, continuar",
       "whoBody": "Tu profesor/a puede revisar tus conversaciones. El equipo de investigación solo ve datos sin tu nombre.",
-      "whoTitle": "Quién lo ve"
+      "whoTitle": "Quién lo ve",
+      "viewTitle": "Lo que aceptaste"
     },
     "courses": {
       "actionsLabel": "Acciones del curso {course}",
@@ -856,11 +885,15 @@
       "teacherBasisNoTopic": "Este error se ha repetido {count} veces en los últimos {days} días ({type}).",
       "teacherReviewTitle": "Repaso que recibió",
       "teacherNoReview": "El estudiante todavía no ha abierto el repaso.",
-      "limit": "Has llegado al límite de mensajes de hoy. Podrás pedir el repaso a las {time}."
+      "limits": {
+        "day": "Has llegado al límite de mensajes de hoy. Podrás pedir el repaso a las {time}.",
+        "week": "Has llegado al límite de mensajes de esta semana en este curso. Podrás pedir el repaso el {date}.",
+        "course": "Has llegado al límite de mensajes de este curso. Si necesitas más, habla con tu profesor/a."
+      }
     },
     "exercise": {
       "edit": "Editar",
-      "emptyError": "Escribe el enunciado y tu solución, o adjunta una foto de tu trabajo.",
+      "emptyError": "Escribe el enunciado y tu solución.",
       "lead": "Escribe el ejercicio y cómo lo has resuelto. El tutor te dirá en qué paso hay un error y por qué, citando el material.",
       "loadError": "No hemos podido cargar la página",
       "noPhoto": "Sin foto",
@@ -878,7 +911,11 @@
       "steps": "Tu solución, paso a paso",
       "stepsHelp": "Escribe cada paso en una línea.",
       "title": "Enviar un ejercicio",
-      "checking": "Revisando tu ejercicio…"
+      "checking": "Revisando tu ejercicio…",
+      "past": {
+        "title": "Tus ejercicios",
+        "empty": "Todavía no has enviado ningún ejercicio en este curso. Aquí encontrarás tus correcciones."
+      }
     },
     "feedback": {
       "askTutor": "Preguntar al tutor",
@@ -912,7 +949,7 @@
     "guided": {
       "anotherHint": "Otra pista",
       "counter": "Pista {n} de {total}",
-      "hintsOnly": "Era la última pista. Tu profesor/a ha elegido que el tutor solo dé pistas en este curso, así que no verás la solución completa. ¡Inténtalo con lo que tienes!",
+      "hintsOnly": "Tu profesor/a ha elegido que el tutor solo dé pistas en este curso, así que no verás la solución completa. ¡Inténtalo con lo que tienes!",
       "indicator": "Modo guiado",
       "indicatorBody": "El tutor te dará pistas antes que la solución.",
       "lastHint": "Era la última pista. Puedes intentarlo tú o ver la solución.",

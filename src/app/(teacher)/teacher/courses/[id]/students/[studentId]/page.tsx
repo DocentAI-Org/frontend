@@ -155,7 +155,14 @@ export default async function StudentRecordPage({
           <ActivityTable risk={risk.data} headingLevel={2} />
         </section>
       )}
-      {nextSteps.ok && <NextStepsList nextSteps={nextSteps.data} taxonomy={taxonomy.ok ? taxonomy.data : null} audience="teacher" />}
+      {nextSteps.ok && (
+        <NextStepsList
+          nextSteps={nextSteps.data}
+          taxonomy={taxonomy.ok ? taxonomy.data : null}
+          audience="teacher"
+          hasTopics={!progress.ok || progress.data.topics.length > 0}
+        />
+      )}
       <section aria-labelledby="progress-title" className="flex flex-col gap-4">
         <h2 id="progress-title" className="text-xl font-semibold text-fg">
           {t("progressTitle")}

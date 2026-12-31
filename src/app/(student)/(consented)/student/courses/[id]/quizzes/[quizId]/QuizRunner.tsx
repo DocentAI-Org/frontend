@@ -6,12 +6,14 @@ import { useId, useRef, useState, useTransition } from "react";
 import { Alert } from "@/components/Alert";
 import { Button, LinkButton } from "@/components/Button";
 import { CitationNotes } from "@/components/CitationNotes";
+import { FocusedHeading } from "@/components/FocusedHeading";
 import { Icon } from "@/components/Icon";
 import { MathText } from "@/components/MathText";
 import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
 import { levelKey, weakestFirst } from "@/lib/quiz/levels";
 import { routes } from "@/lib/routes";
+import { UNREACHABLE, orUnreachable } from "@/lib/unreachable";
 
 import { answerAction } from "../../quiz/actions";
 import { StartQuiz } from "../../quiz/StartQuiz";
@@ -39,7 +41,10 @@ export function QuizRunner({ courseId, initial }: { courseId: string; initial: Q
     if (!question) return;
     setError(null);
     startTransition(async () => {
-      const outcome = await answerAction(courseId, quiz.id, question.id, choice);
+      const outcome = await orUnreachable(answerAction(courseId, quiz.id, question.id, choice), {
+        ok: false as const,
+        code: UNREACHABLE
+      });
       if (!outcome.ok) {
         setError(outcome.code);
         return;
@@ -56,7 +61,7 @@ export function QuizRunner({ courseId, initial }: { courseId: string; initial: Q
     top.current?.focus();
   };
 
-  if (summary && quiz.summary) return <Summary courseId={courseId} quiz={quiz} />;
+  if (summary && quiz.summary) return <Summary courseId={courseId} quiz={quiz} finished={initial.status !== "completed"} />;
 
   return (
     <div ref={top} tabIndex={-1} className="flex flex-col gap-4 outline-none">
@@ -223,10 +228,10 @@ function Feedback({ answered, last, onNext }: { answered: Answered; last: boolea
         aria-labelledby={`${ids}-title`}
         className={`flex flex-col gap-4 rounded-xl border p-6 ${right ? "border-success-300 bg-success-50" : "border-danger-200 bg-danger-50"}`}
       >
-        <h2 id={`${ids}-title`} className={`flex items-center gap-2 text-lg font-semibold ${right ? "text-success-800" : "text-danger-700"}`}>
+        <FocusedHeading id={`${ids}-title`} className={`flex items-center gap-2 text-lg font-semibold ${right ? "text-success-800" : "text-danger-700"}`}>
           <Icon name={right ? "check" : "x"} className="size-5 shrink-0" />
           {right ? t("correct") : t("incorrect")}
-        </h2>
+        </FocusedHeading>
         <p className="text-fg"><MathText text={result.explanation} /></p>
         {result.citations.length > 0 && (
           <div className="flex flex-wrap gap-2 border-t border-border pt-4">
@@ -243,16 +248,18 @@ function Feedback({ answered, last, onNext }: { answered: Answered; last: boolea
   );
 }
 
-function Summary({ courseId, quiz }: { courseId: string; quiz: Quiz }) {
+/** `finished`: just now, on this screen, so its heading takes the focus. */
+function Summary({ courseId, quiz, finished }: { courseId: string; quiz: Quiz; finished: boolean }) {
   const t = useTranslations("student.quiz");
   const tQuiz = useTranslations("common.quiz");
   const s = quiz.summary!;
+  const Heading = finished ? FocusedHeading : "h2";
   return (
     <section aria-labelledby="summary-title" className="flex flex-col gap-6 rounded-xl border border-border bg-surface-raised p-6">
       <div className="flex flex-col gap-1">
-        <h2 id="summary-title" className="text-2xl font-semibold text-fg">
+        <Heading id="summary-title" className="text-2xl font-semibold text-fg">
           {t("summaryTitle")}
-        </h2>
+        </Heading>
         <p className="font-serif text-3xl font-semibold text-fg tabular-nums">{t("score", { right: s.score, total: s.total })}</p>
         <p className="text-fg-muted">{t("finalLevel", { level: tQuiz(levelKey(s.final_level)) })}</p>
       </div>

@@ -51,6 +51,12 @@ describe("demo backend", () => {
     expect(items.map((c) => c.name)).toContain("Álgebra");
   });
 
+  it("does not let anyone change the password of a shared account", async () => {
+    const headers = { authorization: `Bearer ${await tokenOf("alumno@docentai.local")}`, "content-type": "application/json" };
+    const response = await call("/auth/v1/user", { method: "PUT", headers, body: JSON.stringify({ password: "another-password" }) });
+    expect(response.status).toBe(404);
+  });
+
   it("keeps the test helpers out of reach", async () => {
     const response = await call("/__test/reset", { method: "POST" });
     expect(response.status).toBe(404);

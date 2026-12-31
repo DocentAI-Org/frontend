@@ -120,3 +120,9 @@ export async function signOut(page: Page) {
   await page.getByRole("button", { name: /cerrar sesión|sign out/i }).filter({ visible: true }).click();
   await page.waitForURL(/\/sign-in/);
 }
+
+/** Waits until React has taken over the element: after a page load, an earlier click is lost. */
+export async function hydrated(element: Locator): Promise<Locator> {
+  await expect.poll(() => element.evaluate((node) => Object.keys(node).some((key) => key.startsWith("__reactProps")))).toBe(true);
+  return element;
+}

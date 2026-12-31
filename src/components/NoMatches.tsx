@@ -21,8 +21,8 @@ export function NoMatches({ q }: { q: string }) {
       data-variant="no-matches"
     >
       <Icon name="search" className="size-6 shrink-0 text-fg-muted" />
-      <p className="font-semibold text-fg">{t("noMatches", { q })}</p>
-      <p className="text-sm text-fg-muted">{t("noMatchesBody")}</p>
+      <p className="font-semibold text-fg">{q ? t("noMatches", { q }) : t("noFilterMatches")}</p>
+      <p className="text-sm text-fg-muted">{t(q ? "noMatchesBody" : "noFilterMatchesBody")}</p>
       {q && (
         <button
           type="button"

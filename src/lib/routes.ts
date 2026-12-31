@@ -31,6 +31,9 @@ export const routes = {
     `/teacher/courses/${id}/students/${studentId}${query}` as Route,
   studentExercise: (id: string) => `/student/courses/${id}/exercise` as Route,
   studentSubmission: (id: string, submissionId: string) => `/student/courses/${id}/exercises/${submissionId}` as Route,
+  /** The feedback with the notice that offers the review, even if it was dismissed. */
+  studentSubmissionToReview: (id: string, submissionId: string) =>
+    `/student/courses/${id}/exercises/${submissionId}?review=1` as Route,
   studentReview: (id: string, submissionId: string) => `/student/courses/${id}/exercises/${submissionId}/review` as Route,
   studentQuizStart: (id: string) => `/student/courses/${id}/quiz` as Route,
   studentTest: (id: string, phase: "pre" | "post") => `/student/courses/${id}/test/${phase}` as Route,

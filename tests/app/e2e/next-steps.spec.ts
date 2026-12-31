@@ -90,6 +90,13 @@ test.describe("020 US1 the student's next steps", () => {
     await expect(nextSteps(page).getByRole("list")).toHaveCount(0);
   });
 
+  scenario("020-US1-AS5b", "a course without topics does not say that they are mastered", async ({ page, request }) => {
+    const { courseId } = await classroom(request, page);
+    await openProgress(page, courseId);
+
+    await expect(page.getByText(/dominas todos los temas/i)).toHaveCount(0);
+  });
+
   scenario("020-US1-AS6", "each topic with questions can be practised from its card", async ({ page, request }) => {
     const { courseId } = await room(request, page, WEAK_PARENS);
     await request.post(`${MOCK}/__test/questions`, { data: { course_id: courseId, topic: "Transponer términos" } });

@@ -10,6 +10,12 @@ import { TextField } from "@/components/TextField";
 
 export function RecoveryForm() {
   const t = useTranslations("common.auth");
+  const messages = {
+    missing: t("emailError"),
+    code: t("codeHelp"),
+    rate_limited: t("rateLimited"),
+    unavailable: t("recoveryError")
+  };
   const [state, action, pending] = useActionState<RecoveryState, FormData>(requestPasswordReset, {});
   if (state.sent) {
     return (
@@ -23,7 +29,7 @@ export function RecoveryForm() {
   }
   return (
     <>
-      {state.error && <Alert tone="danger">{t("recoveryError")}</Alert>}
+      {state.error && <Alert tone={state.error === "code" ? "info" : "danger"}>{messages[state.error]}</Alert>}
       <form action={action} noValidate className="flex flex-col gap-4">
         <TextField name="email" type="email" label={t("email")} autoComplete="username" required />
         <Button type="submit" pending={pending} pendingLabel={t("sending")} className="w-full">
