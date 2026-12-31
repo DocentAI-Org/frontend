@@ -56,7 +56,7 @@ test.describe("020 US1 the student's next steps", () => {
     await expect(steps(page).nth(1)).toContainText(/empieza con «despejar la incógnita»/i);
     await expectAccessible(page);
 
-    await practice.getByRole("button", { name: /hacer un cuestionario/i }).click();
+    await practice.getByRole("button", { name: /hacer un quiz/i }).click();
     await expect(page).toHaveURL(/\/quizzes\//);
     await expect(page.getByText(/preguntas sobre paréntesis/i)).toBeVisible();
   });
@@ -96,10 +96,10 @@ test.describe("020 US1 the student's next steps", () => {
     await openProgress(page, courseId);
 
     const topics = page.getByRole("list", { name: /progreso por tema/i });
-    await expect(topics.getByRole("button", { name: /practicar «transponer términos» con un cuestionario/i })).toBeVisible();
+    await expect(topics.getByRole("button", { name: /practicar «transponer términos» con un quiz/i })).toBeVisible();
     await expect(topics.getByRole("button", { name: /practicar «paréntesis»/i })).toHaveCount(0);
 
-    await topics.getByRole("button", { name: /practicar «transponer términos» con un cuestionario/i }).click();
+    await topics.getByRole("button", { name: /practicar «transponer términos» con un quiz/i }).click();
     await expect(page.getByText(/preguntas sobre transponer términos/i)).toBeVisible();
   });
 });

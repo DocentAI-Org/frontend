@@ -148,8 +148,8 @@ test.describe("010 US3 the student takes each phase once", () => {
     await seedTest(request, courseId, { open: ["pre"] });
     await page.goto("/student/courses");
 
-    await page.getByRole("link", { name: /hacer el pre-test/i }).click();
-    await expect(page.getByRole("heading", { level: 1, name: /^pre-test$/i })).toBeVisible();
+    await page.getByRole("link", { name: /hacer el test inicial/i }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /^test inicial$/i })).toBeVisible();
     await expectAccessible(page);
   });
 
@@ -186,9 +186,9 @@ test.describe("010 US3 the student takes each phase once", () => {
     await seedTest(request, courseId, { open: ["pre"], answered: { pre: [true, true, false] } });
 
     await page.goto(`/student/courses/${courseId}/test/pre`);
-    await expect(page.getByText(/ya has hecho el pre-test/i)).toBeVisible();
+    await expect(page.getByText(/ya has hecho el test inicial/i)).toBeVisible();
     await page.goto(`/student/courses/${courseId}/test/post`);
-    await expect(page.getByText(/el post-test todavía no está abierto/i)).toBeVisible();
+    await expect(page.getByText(/el test final todavía no está abierto/i)).toBeVisible();
   });
 });
 

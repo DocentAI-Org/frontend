@@ -153,7 +153,7 @@ test.describe("008 US1 question review", () => {
     await signOut(page);
     await signIn(page, USERS.student);
     await page.goto(`/student/courses/${courseId}/quiz`);
-    await page.getByRole("button", { name: /empezar cuestionario/i }).click();
+    await page.getByRole("button", { name: /empezar quiz/i }).click();
     await answer(page, questions, true);
     await signOut(page);
     await signIn(page, USERS.teacher);
@@ -192,17 +192,17 @@ async function next(page: Page) {
   await page.getByRole("button", { name: /siguiente pregunta/i }).click();
 }
 
-/** The student on "Cuestionario" with approved questions at levels 1–3, two of each. */
+/** The student on "Quiz" with approved questions at levels 1–3, two of each. */
 async function quizRoom(request: APIRequestContext, page: Page, levels?: number[]) {
   const { courseId } = await classroom(request, page);
   const seeded = await seedQuestions(request, courseId, levels ? { levels } : {});
   await page.goto(`/student/courses/${courseId}/quiz`);
-  await expect(page.getByRole("heading", { level: 1, name: /^cuestionario$/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^quiz$/i })).toBeVisible();
   return { courseId, ...seeded };
 }
 
 async function start(page: Page) {
-  await page.getByRole("button", { name: /empezar cuestionario/i }).click();
+  await page.getByRole("button", { name: /empezar quiz/i }).click();
   await expect(page.getByText(/pregunta 1 de/i)).toBeVisible();
 }
 
@@ -230,8 +230,8 @@ test.describe("008 US2 adaptive quiz", () => {
     await page.goto("/student/courses");
     // Exercise, quiz and progress are in each course row's "More actions" menu (spec 016).
     await page.locator('summary[aria-label^="Más acciones"]').first().click();
-    await page.getByRole("link", { name: /hacer un cuestionario/i }).click();
-    await expect(page.getByRole("heading", { level: 1, name: /^cuestionario$/i })).toBeVisible();
+    await page.getByRole("link", { name: /hacer un quiz/i }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /^quiz$/i })).toBeVisible();
     await start(page);
 
     await expect(page.getByText(/5 preguntas de todos los temas/i)).toBeVisible();
@@ -285,12 +285,12 @@ test.describe("008 US2 adaptive quiz", () => {
     }
     await page.getByRole("button", { name: /ver resumen/i }).click();
 
-    await expect(page.getByRole("heading", { name: /resumen del cuestionario/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /resumen del quiz/i })).toBeVisible();
     await expect(page.getByText(/3 de 5 correctas/i)).toBeVisible();
     const byTopic = page.getByRole("list", { name: /resultado por tema/i });
     await expect(byTopic.getByRole("listitem")).toContainText(/paréntesis.*3 de 5/i);
     await expect(page.getByText(/nivel final: /i)).toBeVisible();
-    await expect(page.getByRole("button", { name: /hacer otro cuestionario/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /hacer otro quiz/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /preguntar al tutor/i })).toBeVisible();
     await expectAccessible(page);
 
@@ -302,7 +302,7 @@ test.describe("008 US2 adaptive quiz", () => {
     const { courseId } = await classroom(request, page);
     await seedQuestions(request, courseId, { levels: [1], status: "pending" });
     await page.goto(`/student/courses/${courseId}/quiz`);
-    await page.getByRole("button", { name: /empezar cuestionario/i }).click();
+    await page.getByRole("button", { name: /empezar quiz/i }).click();
 
     await expect(page.getByRole("heading", { name: /tu profesor\/a todavía no ha publicado preguntas/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /preguntar al tutor/i })).toBeVisible();

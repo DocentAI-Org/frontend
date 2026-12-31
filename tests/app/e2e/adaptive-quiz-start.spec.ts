@@ -17,7 +17,7 @@ async function room(request: APIRequestContext, page: Page, items: Seed[]) {
 /** Starts a quiz on "Paréntesis" from its progress card (spec 020). */
 async function startOnTopic(page: Page, courseId: string) {
   await page.goto(`/student/courses/${courseId}/progress`);
-  await page.getByRole("button", { name: /practicar «paréntesis» con un cuestionario/i }).click();
+  await page.getByRole("button", { name: /practicar «paréntesis» con un quiz/i }).click();
   await expect(page.getByText(/pregunta 1 de/i)).toBeVisible();
 }
 

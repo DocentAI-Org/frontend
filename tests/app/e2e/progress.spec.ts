@@ -104,7 +104,7 @@ test.describe("009 US1 my progress", () => {
     await progressPage(request, page);
 
     await expect(page.getByText(/actualizado el/i)).toBeVisible();
-    await expect(page.getByText(/1 cuestionario hecho/i)).toBeVisible();
+    await expect(page.getByText(/1 quiz hecho/i)).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: /todos tus errores/i })).toBeVisible();
   });
 });
