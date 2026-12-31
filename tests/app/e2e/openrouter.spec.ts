@@ -260,6 +260,8 @@ test.describe("026 US3 the admin offers some of a key's many models", () => {
   scenario("026-US3-AS2", "models ticked and then hidden by the filter are still offered", async ({ page }) => {
     const key = await adminAddsKey(page);
     const filter = key.getByRole("searchbox", { name: /buscar un modelo/i });
+    await expect(key.getByRole("checkbox", { name: /gpt-4o-mini/i })).toBeDisabled();
+    await expect(key.getByText(/podrán usar todos los modelos/i)).toBeVisible();
     await key.getByRole("checkbox", { name: /todos/i }).uncheck();
     await filter.fill("gpt-4o");
     await key.getByRole("checkbox", { name: /gpt-4o-mini/i }).uncheck();

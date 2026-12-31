@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import { Button } from "@/components/Button";
+import { Alert } from "@/components/Alert";
 import { CredentialForm } from "@/components/CredentialForm";
 import { CredentialList } from "@/components/CredentialList";
 import { ErrorState } from "@/components/ErrorState";
-import { OfferedModelsChecklist } from "@/components/OfferedModelsChecklist";
+import { OfferedModelsForm } from "@/components/OfferedModelsForm";
 import { PageHeader } from "@/components/PageHeader";
 import { getCredentialModels, listStudyCredentials } from "@/lib/api/admin";
 import type { Schemas } from "@/lib/api/client";
+import { errorMessageKey } from "@/lib/api/errors";
 
 import { createStudyCredentialAction, deleteStudyCredentialAction, saveOfferedModelsAction } from "../actions";
 
@@ -22,35 +23,26 @@ async function OfferedModels({ credential }: { credential: Schemas["Credential"]
   const t = await getTranslations("admin.providers");
   const models = await getCredentialModels(credential.id);
   if (!models.ok || !models.data.reachable) return <p className="text-sm text-fg-muted">{t("modelsUnreachable")}</p>;
-  const offered = credential.offered_models;
   return (
-    <form action={saveOfferedModelsAction} className="flex flex-col gap-2">
-      <input type="hidden" name="id" value={credential.id} />
-      <fieldset className="flex flex-col gap-1">
-        <legend className="text-sm font-semibold text-fg">{t("offered", { label: credential.label })}</legend>
-        <label className="inline-flex min-h-11 items-center gap-2 text-fg">
-          <input type="checkbox" name="all" defaultChecked={offered === null} className="size-5 accent-primary-600" />
-          <span>{t("allModels")}</span>
-        </label>
-        <OfferedModelsChecklist models={models.data.models} offered={offered} />
-      </fieldset>
-      <p className="text-sm text-fg-muted">{t("offeredHelp")}</p>
-      <div>
-        <Button type="submit" variant="secondary">
-          {t("saveOffered")}
-        </Button>
-      </div>
-    </form>
+    <OfferedModelsForm
+      label={credential.label}
+      models={models.data.models}
+      offered={credential.offered_models}
+      save={saveOfferedModelsAction.bind(null, credential.id)}
+    />
   );
 }
 
 /** Keys for commercial models: the server's and the study's (019 US3). */
-export default async function AIProvidersPage() {
+export default async function AIProvidersPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
+  const tAll = await getTranslations();
   const t = await getTranslations("admin.providers");
   const credentials = await listStudyCredentials();
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <PageHeader title={t("title")} lead={t("lead")} />
+      {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
       {!credentials.ok ? (
         <ErrorState code={credentials.code} />
       ) : (

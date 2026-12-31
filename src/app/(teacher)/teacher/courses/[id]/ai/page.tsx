@@ -3,11 +3,13 @@ import { getTranslations } from "next-intl/server";
 
 import { AINotices } from "@/components/AINotices";
 import { AISettingsForm } from "@/components/AISettingsForm";
+import { Alert } from "@/components/Alert";
 import { CredentialForm } from "@/components/CredentialForm";
 import { CredentialList } from "@/components/CredentialList";
 import { ErrorState } from "@/components/ErrorState";
 import { AIUsagePanel } from "@/components/AIUsagePanel";
 import { getCourseAIModels, getCourseAISettings, getCourseAIUsage, listOwnCredentials } from "@/lib/api/ai";
+import { errorMessageKey } from "@/lib/api/errors";
 
 import { createOwnCredentialAction, deleteOwnCredentialAction, saveCourseAISettingsAction, testCourseAIAction } from "./actions";
 
@@ -17,9 +19,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** The course's AI: message limit, model per task and retrieval, inherited or its own (019 US1, US3). */
-export default async function CourseAIPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function CourseAIPage({
+  params,
+  searchParams
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
   const { id } = await params;
+  const { error } = await searchParams;
   const t = await getTranslations("teacher.ai");
+  const tAll = await getTranslations();
   const [settings, models, own, usage] = await Promise.all([
     getCourseAISettings(id),
     getCourseAIModels(id),
@@ -50,6 +60,7 @@ export default async function CourseAIPage({ params }: { params: Promise<{ id: s
             {t("ownKeys.title")}
           </h2>
           <p className="text-sm text-fg-muted">{t("ownKeys.help")}</p>
+          {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
           {own.ok ? (
             <CredentialList credentials={own.data} remove={deleteOwnCredentialAction.bind(null, id)} />
           ) : (

@@ -13,7 +13,7 @@ import { ErrorState } from "@/components/ErrorState";
 import type { Schemas } from "@/lib/api/client";
 import { type QuestionStatus, listQuestions } from "@/lib/api/quizzes";
 import { listTopics } from "@/lib/api/topics";
-import { apiQuery, listState } from "@/lib/list";
+import { STEP, apiQuery, listState } from "@/lib/list";
 import { routes } from "@/lib/routes";
 
 import { QuestionCard } from "./QuestionCard";
@@ -56,7 +56,8 @@ export default async function QuestionsPage({
   if (!questions.ok) return <ErrorState code={questions.code} />;
 
   const kept = { ...(topicFilter ? { topic: topicFilter } : {}), ...(list.q ? { q: list.q } : {}) };
-  const view = new URLSearchParams({ status, ...kept }).toString();
+  // After reviewing a question, back to this list at the length it was shown.
+  const view = new URLSearchParams({ status, ...kept, ...(list.shown > STEP ? { shown: String(list.shown) } : {}) }).toString();
   const hrefFor = (s: QuestionStatus) => routes.teacherQuestions(id, `?${new URLSearchParams({ status: s, ...kept }).toString()}`);
   const counts = questions.data.counts;
   const total = counts.pending + counts.approved + counts.rejected;

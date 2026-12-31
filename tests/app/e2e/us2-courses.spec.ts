@@ -47,6 +47,15 @@ test.describe("US2 courses and enrolment", () => {
 
     const link = page.getByLabel(/enlace de invitación/i);
     await expect(link).toHaveValue(new RegExp(`/join/${code}$`));
+    // Headless browsers may refuse the real clipboard, and the button now says so.
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new Error("blocked"));
+    });
+    await page.getByRole("button", { name: /copiar código/i }).click();
+    await expect(page.getByRole("status").filter({ hasText: /no se ha podido copiar/i })).toBeVisible();
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () => Promise.resolve();
+    });
     await page.getByRole("button", { name: /copiar código/i }).click();
     await expect(page.getByRole("status").filter({ hasText: /copiado/i })).toBeVisible();
     await expectAccessible(page);

@@ -168,7 +168,10 @@
       "close": "Close",
       "reopen": "Reopen",
       "delete": "Delete",
-      "actionsFor": "Actions for “{title}”"
+      "actionsFor": "Actions for “{title}”",
+      "deleteTitle": "Delete “{title}”?",
+      "deleteBody": "The link is deleted and no longer appears in “My courses”. The answers are not deleted: they stay in the external tool. This cannot be undone; to only stop showing it, close it.",
+      "deleteConfirm": "Delete questionnaire"
     },
     "criteria": {
       "pageTitle": "Pedagogical criteria",
@@ -194,7 +197,10 @@
       "saveOffered": "Save models",
       "modelsUnreachable": "The provider isn't answering now: its models can't be chosen.",
       "addTitle": "Add a key",
-      "addHelp": "Use a provider with a reviewed data processing agreement (DPA) that doesn't train on the data."
+      "addHelp": "Use a provider with a reviewed data processing agreement (DPA) that doesn't train on the data.",
+      "willOfferAll": "Once saved, courses can use every model. To choose, untick “All”.",
+      "willOffer": "Once saved, courses can use {count, plural, =0 {no models} one {# model} other {# models}} of {total}.",
+      "offeredSaved": "Models saved"
     }
   },
   "common": {
@@ -223,7 +229,8 @@
       "save": "Save",
       "search": "Search",
       "send": "Send",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "copyFailed": "It could not be copied. Select the text and copy it by hand."
     },
     "auth": {
       "asAdmin": "Sign in as admin",
@@ -482,7 +489,8 @@
       "none": "No tags yet. Create one with “New tag” in the filter panel.",
       "taken": "You already have a tag with that name.",
       "invalid": "Type a name of up to 40 characters.",
-      "failed": "It could not be saved. Try again."
+      "failed": "It could not be saved. Try again.",
+      "deleteFailed": "The tag could not be deleted. Try again."
     },
     "ai": {
       "study": "The study's",

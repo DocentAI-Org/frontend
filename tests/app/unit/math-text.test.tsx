@@ -1,7 +1,7 @@
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { MathText, splitMath } from "@/components/MathText";
+import { MathText, plainMath, splitMath } from "@/components/MathText";
 
 describe("splitMath", () => {
   it("finds inline and display formulas and leaves dollars alone (011-US1, FR-001)", () => {
@@ -15,6 +15,10 @@ describe("splitMath", () => {
 
   it("keeps an unclosed delimiter as text", () => {
     expect(splitMath("abre \\( y no cierra")).toEqual([{ kind: "text", value: "abre \\( y no cierra" }]);
+  });
+
+  it("gives plain text for a select, without delimiters", () => {
+    expect(plainMath("Resuelve \\(2x = 4\\) ya")).toBe("Resuelve 2x = 4 ya");
   });
 });
 

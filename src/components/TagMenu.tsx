@@ -17,6 +17,7 @@ const MENU_ROW =
 export function TagMenu({ tag }: { tag: { id: string; name: string; color: TagColor } }) {
   const t = useTranslations("common.tags");
   const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -42,7 +43,10 @@ export function TagMenu({ tag }: { tag: { id: string; name: string; color: TagCo
         aria-label={t("menu", { name: tag.name })}
         title={t("menu", { name: tag.name })}
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          setOpen(!open);
+          setFailed(false);
+        }}
         className="inline-flex size-8 items-center justify-center rounded-md text-fg-muted hover:bg-surface-sunken hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
       >
         <Icon name="ellipsis" />
@@ -65,9 +69,14 @@ export function TagMenu({ tag }: { tag: { id: string; name: string; color: TagCo
             confirmLabel={t("deleteConfirm")}
             cancelLabel={t("cancel")}
             confirmVariant="danger"
-            action={deleteTagAction}
+            action={async (form) => setFailed(!(await deleteTagAction(form)).ok)}
             fields={{ tag_id: tag.id }}
           />
+          {failed && (
+            <p role="alert" className="px-3 py-1 text-sm text-danger-700">
+              {t("deleteFailed")}
+            </p>
+          )}
         </div>
       )}
     </div>

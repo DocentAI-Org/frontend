@@ -111,6 +111,17 @@ test.describe("008 US1 question review", () => {
     await expect(card(page, questions[0].statement)).toBeVisible();
   });
 
+  scenario("008-US1-AS4b", "after reviewing a question the list keeps its length", async ({ page, request }) => {
+    const { courseId } = await teacherRoom(request, page);
+    const { questions } = await seedQuestions(request, courseId, { levels: Array.from({ length: 25 }, () => 1), status: "pending" });
+    await page.goto(`/teacher/courses/${courseId}/questions?shown=40`);
+
+    await card(page, questions[0].statement).getByRole("button", { name: /^aprobar$/i }).click();
+
+    await expect(page.getByRole("status").filter({ hasText: /tus estudiantes ya pueden verla/i })).toBeVisible();
+    await expect(page.getByText(/mostrando 24 de 24/i)).toBeVisible();
+  });
+
   scenario("008-US1-AS5", "editing explains invalid options and 'Guardar y aprobar' approves", async ({ page, request }) => {
     const { courseId } = await teacherRoom(request, page);
     const { questions } = await seedQuestions(request, courseId, { levels: [1], status: "pending" });
