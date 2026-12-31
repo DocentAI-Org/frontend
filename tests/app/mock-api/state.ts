@@ -234,6 +234,8 @@ export type State = {
   credentials: (S["Credential"] & { course_id: string | null })[];
   /** Tasks that went back to the inherited model, per course id or "study". */
   aiNotices: Map<string, S["Notice"][]>;
+  /** Emails with a recovery link asked for and not used yet; its code is `recovery-<email>`. */
+  recoveries: Set<string>;
   /** Named faults tests can switch on, e.g. "expire_sessions", "tutor_unavailable". */
   faults: Set<string>;
   /** The adaptation of the next tutor answers and feedback (backend specs/013), set by /__test/adaptation. */
@@ -338,6 +340,7 @@ export function seed(): State {
     aiCourses: new Map(),
     credentials: [],
     aiNotices: new Map(),
+    recoveries: new Set(),
     faults: new Set(),
     adaptation: null,
     feedback: { mode: "mistake", delay_ms: 0 },

@@ -152,7 +152,7 @@ test.describe("US6 student chat", () => {
     await expect(page.getByLabel(/escribe tu pregunta/i)).toHaveValue(COVERED);
   });
 
-  scenario("001-US1-AS8", "the chat always says it is an AI and that the teacher may review it", async ({ page, request }) => {
+  scenario("001-US1-AS1b", "the chat always says it is an AI and that the teacher may review it", async ({ page, request }) => {
     await classroom(request, page);
     await ask(page, COVERED);
     await expect(tutorMessages(page)).toHaveCount(1);

@@ -532,6 +532,9 @@ function current(): State {
 export async function handleDemo(request: Request): Promise<Response> {
   const state = current();
   // Visitors only reach the API and Auth endpoints, not the test helpers.
-  if (new URL(request.url).pathname.startsWith("/__test/")) return new Response(null, { status: 404 });
+  const { pathname } = new URL(request.url);
+  // Nor new passwords: the accounts are shared.
+  const changesPassword = pathname === "/auth/v1/recover" || (pathname === "/auth/v1/user" && request.method === "PUT");
+  if (pathname.startsWith("/__test/") || changesPassword) return new Response(null, { status: 404 });
   return createHandler(() => state)(request);
 }

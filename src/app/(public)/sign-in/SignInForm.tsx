@@ -12,6 +12,7 @@ import { TextField } from "@/components/TextField";
 const MESSAGES = {
   invalid: "common.auth.invalidIdentifier",
   missing: "common.auth.missing",
+  rate_limited: "common.auth.rateLimited",
   unavailable: "errors.auth_unavailable"
 } as const;
 

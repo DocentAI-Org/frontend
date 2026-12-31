@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import { Alert } from "@/components/Alert";
 import { Icon } from "@/components/Icon";
+import { isDemo } from "@/lib/demo";
 
 import { RecoveryForm } from "./RecoveryForm";
 
@@ -26,8 +28,9 @@ export default async function RecoveryPage() {
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-semibold text-fg">{t("recoveryTitle")}</h1>
           <p className="text-fg-muted">{t("recoveryLead")}</p>
+          <p className="text-fg-muted">{t("codeHelp")}</p>
         </div>
-        <RecoveryForm />
+        {isDemo() ? <Alert tone="info">{t("recoveryDemo")}</Alert> : <RecoveryForm />}
       </div>
     </div>
   );

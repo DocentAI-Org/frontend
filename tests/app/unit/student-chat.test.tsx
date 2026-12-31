@@ -1,6 +1,6 @@
 // The course chat: nothing the student wrote is lost, a question left without an answer is
 // followed, and the notices of 001 FR-010 and FR-011 stay in sight.
-import { act, cleanup, screen } from "@testing-library/react";
+import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -151,7 +151,7 @@ describe("the conversation", () => {
     expect(await screen.findByText("Divide.")).toBeTruthy();
     expect(scrolled).toHaveBeenLastCalledWith({ block: "start", behavior: "smooth" });
     expect(scrolled.mock.contexts.at(-1)).toHaveProperty("textContent", expect.stringContaining("Divide."));
-    expect(screen.getByRole("status").textContent).toMatch(/ha llegado la respuesta/i);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/ha llegado la respuesta/i));
   });
 
   it("does not animate the scroll with reduced motion", async () => {

@@ -86,7 +86,7 @@ export function createHandler(current: () => State) {
       } catch (error) {
         if (error instanceof HttpError) {
           const payload = url.pathname.startsWith("/auth/")
-            ? { error: error.code, error_description: error.code, msg: error.code }
+            ? { error: error.code, error_code: error.code, error_description: error.code, msg: error.code }
             : { error: { code: error.code, message: error.code, details: error.details } };
           return json(error.status, payload);
         }

@@ -33,6 +33,71 @@ test.describe("US1 sign-in and role areas", () => {
     await expectAccessible(page);
   });
 
+  scenario("001-US7-AS3b", "too many tries is not called a wrong password", async ({ page, mock }) => {
+    await mock.faults(["auth_rate_limited"]);
+    await signIn(page, USERS.teacher, undefined, { expectFailure: true });
+
+    await expect(page.getByRole("alert").filter({ hasText: /espera unos minutos/i })).toBeVisible();
+    await expect(page.getByText(/incorrectos/i)).toHaveCount(0);
+  });
+
+  scenario("001-FR-040a", "the link of the recovery email sets a new password, once", async ({ page }) => {
+    await page.goto("/sign-in");
+    await page.getByRole("link", { name: /has olvidado tu contraseña/i }).click();
+    await page.getByLabel(/^correo electrónico/i).fill(USERS.teacher);
+    await page.getByRole("button", { name: /enviar enlace/i }).click();
+    await expect(page.getByText(/si existe una cuenta con ese correo/i)).toBeVisible();
+
+    await page.goto(`/auth/recovery?code=recovery-${USERS.teacher}`);
+    await expect(page).toHaveURL(/\/new-password$/);
+    await expectAccessible(page);
+    await page.getByLabel(/^contraseña nueva/i).fill("una-clave-larga");
+    await page.getByLabel(/repite la contraseña/i).fill("otra-clave-larga");
+    await page.getByRole("button", { name: /guardar contraseña/i }).click();
+    await expect(page.getByText(/no coinciden/i)).toBeVisible();
+    await page.getByLabel(/^contraseña nueva/i).fill("una-clave-larga");
+    await page.getByLabel(/repite la contraseña/i).fill("una-clave-larga");
+    await page.getByRole("button", { name: /guardar contraseña/i }).click();
+    await expect(page.getByText(/tu contraseña nueva está guardada/i)).toBeVisible();
+    await page.getByRole("link", { name: /ir a mi inicio/i }).click();
+    await expect(page).toHaveURL(/\/teacher\/courses$/);
+
+    await page.goto(`/auth/recovery?code=recovery-${USERS.teacher}`);
+    await expect(page.getByRole("heading", { level: 1, name: /este enlace ya no sirve/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /pedir otro enlace/i })).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  scenario("001-FR-040b", "a student with a code is sent to their teacher", async ({ page }) => {
+    await page.goto("/forgot-password");
+    await page.getByLabel(/^correo electrónico/i).fill(USERS.pseudonymous);
+    await page.getByRole("button", { name: /enviar enlace/i }).click();
+
+    await expect(page.getByRole("status").filter({ hasText: /pide una contraseña nueva a tu profesor/i })).toBeVisible();
+    await expect(page.getByText(/si existe una cuenta/i)).toHaveCount(0);
+  });
+
+  scenario("001-FR-001", "with the API down, the home page says so instead of redirecting forever", async ({ page, mock }) => {
+    await signIn(page, USERS.teacher);
+    await expect(page).toHaveURL(/\/teacher\/courses$/);
+    await mock.faults(["me_unavailable"]);
+
+    await page.goto("/sign-in");
+    await expect(page.getByRole("heading", { name: /no hemos podido cargar esto/i })).toBeVisible();
+    await expectAccessible(page);
+    await mock.faults([]);
+    await page.getByRole("button", { name: /reintentar/i }).click();
+    await expect(page).toHaveURL(/\/teacher\/courses$/);
+  });
+
+  scenario("001-US7-AS5b", "an address that does not exist is explained", async ({ page }) => {
+    await signIn(page, USERS.teacher);
+    await expect(page).toHaveURL(/\/teacher\/courses$/);
+    await page.goto("/no-existe");
+    await expect(page.getByRole("heading", { level: 1, name: /no encontramos esta página/i })).toBeVisible();
+    await expectAccessible(page);
+  });
+
   scenario("001-US7-AS4", "first sign-in of a student asks for study consent", async ({ page }) => {
     await signIn(page, USERS.student);
     await expect(page).toHaveURL(/\/student\/consent/);

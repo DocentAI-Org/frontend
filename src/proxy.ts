@@ -6,7 +6,7 @@ import { DEMO_ORIGIN, demoFetch, isDemo } from "@/lib/demo";
 import { PATHNAME_HEADER } from "@/lib/request-path";
 
 /** Routes reachable without a session; everything else needs one. */
-const PUBLIC_PATHS = ["/sign-in", "/forgot-password", "/about", "/access-denied"];
+const PUBLIC_PATHS = ["/sign-in", "/forgot-password", "/auth/recovery", "/new-password", "/about", "/access-denied"];
 
 
 function isPublic(pathname: string): boolean {
