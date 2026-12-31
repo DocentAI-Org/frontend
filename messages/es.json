@@ -1179,7 +1179,9 @@
       "corrected": "Corregida",
       "correctedLabel": "Incluye respuestas que has corregido",
       "messages": "{count, plural, one {# mensaje} other {# mensajes}}",
-      "search": "Buscar por estudiante o texto"
+      "search": "Buscar por estudiante o texto",
+      "problem": "Enunciado del ejercicio",
+      "workedAnswer": "Los pasos del estudiante"
     },
     "course": {
       "back": "Volver a mis cursos",
@@ -1333,7 +1335,7 @@
       "saved": "Corrección guardada. Tu estudiante ya la ve.",
       "title": "Respuestas marcadas",
       "correction": "Corrección para el estudiante",
-      "correctionHelp": "Obligatoria. Máximo 1000 caracteres. Tu estudiante la verá marcada como «Revisado por tu profesor/a».",
+      "correctionHelp": "Obligatoria. Máximo 4000 caracteres. Tu estudiante la verá marcada como «Revisado por tu profesor/a».",
       "preview": "Previsualizar",
       "previewTitle": "Así lo verá tu estudiante",
       "previewLead": "Tu estudiante verá la corrección debajo de la respuesta del tutor. No verá el motivo de la marca.",
@@ -1346,7 +1348,8 @@
       "removeBody": "Tu estudiante dejará de ver la corrección y la marca «Revisado por tu profesor/a».",
       "removeConfirm": "Quitar corrección",
       "correctionLabel": "Corrección:",
-      "back": "Volver a respuestas marcadas"
+      "back": "Volver a respuestas marcadas",
+      "removed": "Corrección quitada. Tu estudiante ya no la ve."
     },
     "fragments": {
       "backToMaterial": "Volver al material",
@@ -1355,7 +1358,7 @@
       "listLabel": "Fragmentos en orden",
       "loadError": "No hemos podido cargar los fragmentos",
       "matchLabel": "coincidencia",
-      "meta": "{fragments} fragmentos · {pages} páginas",
+      "meta": "{fragments, plural, one {# fragmento} other {# fragmentos}} · {pages, plural, one {# página} other {# páginas}}",
       "noResultsBody": "Prueba con otra palabra o revisa la ortografía.",
       "noResultsTitle": "Ningún fragmento contiene «{query}»",
       "number": "Fragmento {n}",
@@ -1367,7 +1370,8 @@
       "excludedTag": "Excluido: el tutor no usa este fragmento",
       "results": "{count, plural, one {# fragmento contiene «{query}»} other {# fragmentos contienen «{query}»}}",
       "excludedCount": "{count, plural, one {# fragmento excluido} other {# fragmentos excluidos}}",
-      "include": "Incluir fragmento"
+      "include": "Incluir fragmento",
+      "metaNoPages": "{fragments, plural, one {# fragmento} other {# fragmentos}}"
     },
     "material": {
       "backToCourse": "Volver al curso",

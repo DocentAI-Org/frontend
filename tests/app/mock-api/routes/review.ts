@@ -45,7 +45,7 @@ function teacherSubmission(state: State, submissionId: string): S["TeacherSubmis
 function upsertFlag(state: State, courseId: string, authorId: string, target: { message_id?: string; submission_id?: string }, body: S["FlagUpsert"]) {
   if (state.faults.has("save_flag_fails")) throw new HttpError(503, "api_unreachable");
   const correction = String(body.correction ?? "").trim();
-  if (!correction || !["incorrect", "poor"].includes(body.category)) throw new HttpError(422, "validation_error");
+  if (!correction || correction.length > 4000 || !["incorrect", "poor"].includes(body.category)) throw new HttpError(422, "validation_error");
   let flag = state.flags.find((f) => (target.message_id ? f.message_id === target.message_id : f.submission_id === target.submission_id));
   if (!flag) {
     flag = { id: id(), course_id: courseId, message_id: target.message_id ?? null, submission_id: target.submission_id ?? null, category: body.category, correction, author_id: authorId, created_at: now(), updated_at: now() };

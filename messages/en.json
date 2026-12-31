@@ -1179,7 +1179,9 @@
       "corrected": "Corrected",
       "correctedLabel": "Includes answers you corrected",
       "messages": "{count, plural, one {# message} other {# messages}}",
-      "search": "Search by student or text"
+      "search": "Search by student or text",
+      "problem": "Exercise",
+      "workedAnswer": "The student's steps"
     },
     "course": {
       "back": "Back to my courses",
@@ -1333,7 +1335,7 @@
       "saved": "Correction saved. Your student can see it now.",
       "title": "Flagged answers",
       "correction": "Correction for the student",
-      "correctionHelp": "Required. Up to 1000 characters. Your student will see it marked “Reviewed by your teacher”.",
+      "correctionHelp": "Required. Up to 4000 characters. Your student will see it marked “Reviewed by your teacher”.",
       "preview": "Preview",
       "previewTitle": "This is what your student will see",
       "previewLead": "Your student will see the correction under the tutor's answer. They won't see the reason for the flag.",
@@ -1346,7 +1348,8 @@
       "removeBody": "Your student will no longer see the correction or the “Reviewed by your teacher” mark.",
       "removeConfirm": "Remove correction",
       "correctionLabel": "Correction:",
-      "back": "Back to flagged answers"
+      "back": "Back to flagged answers",
+      "removed": "Correction removed. Your student no longer sees it."
     },
     "fragments": {
       "backToMaterial": "Back to the material",
@@ -1355,7 +1358,7 @@
       "listLabel": "Fragments in order",
       "loadError": "We couldn't load the fragments",
       "matchLabel": "match",
-      "meta": "{fragments} fragments · {pages} pages",
+      "meta": "{fragments, plural, one {# fragment} other {# fragments}} · {pages, plural, one {# page} other {# pages}}",
       "noResultsBody": "Try another word or check the spelling.",
       "noResultsTitle": "No fragment contains \"{query}\"",
       "number": "Fragment {n}",
@@ -1367,7 +1370,8 @@
       "excludedTag": "Excluded: the tutor doesn't use this fragment",
       "results": "{count, plural, one {# fragment contains \"{query}\"} other {# fragments contain \"{query}\"}}",
       "excludedCount": "{count, plural, one {# excluded fragment} other {# excluded fragments}}",
-      "include": "Include fragment"
+      "include": "Include fragment",
+      "metaNoPages": "{fragments, plural, one {# fragment} other {# fragments}}"
     },
     "material": {
       "backToCourse": "Back to the course",

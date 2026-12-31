@@ -7,7 +7,10 @@ import { useId, useRef, useState, useTransition } from "react";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
+import { MathText } from "@/components/MathText";
 import type { Schemas } from "@/lib/api/client";
+import { withParams } from "@/lib/list";
+import { reach } from "@/lib/reach";
 
 import { saveFlagAction } from "./actions";
 
@@ -47,14 +50,14 @@ export function FlagDialog({
   function save() {
     if (!correction.trim()) return setEmpty(true);
     startTransition(async () => {
-      const ok = await saveFlagAction(courseId, target, { category, correction: correction.trim() }, path);
+      const { ok } = await reach(saveFlagAction(courseId, target, { category, correction: correction.trim() }, path));
       setFailed(!ok);
       if (ok) {
         dialog.current?.close();
         // Keeps the rest of the query (where the back link goes).
         const query = new URLSearchParams(searchParams);
-        query.set("saved", "1");
-        router.replace(`${path}?${query}` as never, { scroll: false });
+        const outcome = { saved: "1", removed: undefined, error: undefined };
+        router.replace(withParams(path, query, outcome) as never, { scroll: false });
       }
     });
   }
@@ -95,7 +98,7 @@ export function FlagDialog({
                   {t("teacher.flags.previewTitle")}
                 </h3>
                 <p className="text-sm text-fg-muted">{t("teacher.flags.previewLead")}</p>
-                <p className="font-serif text-fg-muted line-through decoration-teacher-600 decoration-1">{answer}</p>
+                <p className="font-serif text-fg-muted line-through decoration-teacher-600 decoration-1"><MathText text={answer} /></p>
                 <div
                   className="flex flex-col gap-1 border-l-2 border-margin pl-4"
                   data-component="TeacherCorrection"
@@ -105,7 +108,7 @@ export function FlagDialog({
                     <Icon name="graduation-cap" />
                     <span>{t("common.correction.reviewed")}</span>
                   </p>
-                  <p className="font-serif text-fg">{correction}</p>
+                  <p className="font-serif text-fg"><MathText text={correction} /></p>
                 </div>
               </section>
             ) : (
@@ -144,7 +147,7 @@ export function FlagDialog({
                   <textarea
                     id={`${ids}-correction`}
                     rows={4}
-                    maxLength={1000}
+                    maxLength={4000}
                     value={correction}
                     aria-invalid={empty || undefined}
                     aria-describedby={`${ids}-help`}

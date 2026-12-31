@@ -4,14 +4,7 @@ import { formOf, redirectOf } from "./helpers";
 
 const api = vi.hoisted(() => ({ deleteDocument: vi.fn(), excludeDocument: vi.fn(), validateDocument: vi.fn() }));
 vi.mock("@/lib/api/documents", () => api);
-vi.mock("next/navigation", async () => {
-  const { Redirect } = await import("./helpers");
-  return {
-    redirect: (url: string) => {
-      throw new Redirect(url);
-    }
-  };
-});
+vi.mock("next/navigation", () => import("./redirect-mock"));
 
 import { deleteAction, deleteReplaced, excludeAction, validateAction } from "@/app/(teacher)/teacher/courses/[id]/material/actions";
 

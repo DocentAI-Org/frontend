@@ -130,7 +130,7 @@ export default async function StudentRecordPage({
   const t = await getTranslations("teacher.student");
   const tr = await getTranslations("teacher.risk");
   const [students, record, taxonomy, risk, progress, nextSteps] = await Promise.all([
-    listCourseStudents(id),
+    listCourseStudents(id, {}, Infinity),
     getStudentLearningRecord(id, studentId),
     getErrorTypes(),
     getStudentRisk(id, studentId),

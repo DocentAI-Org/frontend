@@ -5,8 +5,10 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { Icon } from "@/components/Icon";
+import { ListFooter } from "@/components/ListFooter";
 import { MathText } from "@/components/MathText";
 import { listCourseFlags } from "@/lib/api/review";
+import { listState } from "@/lib/list";
 import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,11 +17,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Flagged answers of a course with their corrections (#25, 001 US8 AS3). */
-export default async function FlagsPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function FlagsPage({
+  params,
+  searchParams
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { id } = await params;
+  const query = await searchParams;
+  const { shown } = listState(query, ["recent"]);
   const t = await getTranslations();
   const format = await getFormatter();
-  const flags = await listCourseFlags(id);
+  const flags = await listCourseFlags(id, shown);
   if (!flags.ok) return <ErrorState code={flags.code} />;
 
   return (
@@ -56,7 +66,7 @@ export default async function FlagsPage({ params }: { params: Promise<{ id: stri
                     })}
                   </span>
                 </p>
-                <p className="font-serif text-fg-muted line-through decoration-teacher-600 decoration-1">{flag.original_text}</p>
+                <p className="font-serif text-fg-muted line-through decoration-teacher-600 decoration-1"><MathText text={flag.original_text} /></p>
                 <p className="font-serif text-fg">
                   <span className="font-sans text-sm font-semibold text-teacher-700">{t("teacher.flags.correctionLabel")} </span>
                   <MathText text={flag.correction} />
@@ -72,6 +82,9 @@ export default async function FlagsPage({ params }: { params: Promise<{ id: stri
             );
           })}
         </ul>
+      )}
+      {flags.data.items.length > 0 && (
+        <ListFooter path={routes.teacherFlags(id)} params={query} shown={shown} total={flags.data.total} />
       )}
     </div>
   );
