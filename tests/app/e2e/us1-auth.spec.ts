@@ -44,6 +44,8 @@ test.describe("US1 sign-in and role areas", () => {
   scenario("001-FR-040a", "the link of the recovery email sets a new password, once", async ({ page }) => {
     await page.goto("/sign-in");
     await page.getByRole("link", { name: /has olvidado tu contraseña/i }).click();
+    // The sign-in field has a similar label: wait for the new page.
+    await expect(page).toHaveURL(/\/forgot-password$/);
     await page.getByLabel(/^correo electrónico/i).fill(USERS.teacher);
     await page.getByRole("button", { name: /enviar enlace/i }).click();
     await expect(page.getByText(/si existe una cuenta con ese correo/i)).toBeVisible();
