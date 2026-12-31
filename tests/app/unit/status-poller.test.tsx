@@ -33,4 +33,15 @@ describe("StatusPoller (spec FR-008)", () => {
     vi.advanceTimersByTime(9000);
     expect(refresh).toHaveBeenCalledTimes(1);
   });
+
+  it("with a probe, refreshes only when it answers", async () => {
+    const fetch = vi.fn().mockRejectedValueOnce(new TypeError("offline")).mockResolvedValueOnce({ ok: false }).mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", fetch);
+    render(<StatusPoller active probe="/status" />);
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(refresh).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
 });

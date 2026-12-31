@@ -23,6 +23,13 @@ export function splitMath(text: string): MathSegment[] {
   return segments;
 }
 
+/** A text for where formulas cannot be drawn, such as an option of a select: without their delimiters. */
+export function plainMath(text: string): string {
+  return splitMath(text)
+    .map((segment) => segment.value)
+    .join("");
+}
+
 let loaded: Katex | null = null;
 let loading: Promise<Katex> | null = null;
 

@@ -20,7 +20,16 @@ import {
 import type { Schemas } from "@/lib/api/client";
 import { isEmail } from "@/lib/auth/identifier";
 import { type CredentialState, credentialFromForm } from "@/lib/credentials";
+import { withParams } from "@/lib/list";
 import { samePhrase } from "@/lib/phrase";
+
+/** Back to an admin list as it was (`list`), with the outcome. */
+function back(path: string, outcome: Record<string, string | undefined>, list = new URLSearchParams()): never {
+  redirect(withParams(path, list, outcome) as Route);
+}
+
+/** `error` in the URL when the change was not made. */
+const failure = (result: { ok: true } | { ok: false; code: string }) => ({ error: result.ok ? undefined : result.code });
 
 export type TeacherState = {
   nameError?: boolean;
@@ -84,13 +93,11 @@ export async function createQuestionnaireAction(_: QuestionnaireState, form: For
 
 export async function setQuestionnaireStatusAction(form: FormData): Promise<void> {
   const status = form.get("status") === "closed" ? "closed" : "open";
-  await updateQuestionnaire(String(form.get("id")), { status });
-  revalidatePath("/admin/questionnaires");
+  back("/admin/questionnaires", failure(await updateQuestionnaire(String(form.get("id")), { status })));
 }
 
 export async function deleteQuestionnaireAction(form: FormData): Promise<void> {
-  await deleteQuestionnaire(String(form.get("id")));
-  revalidatePath("/admin/questionnaires");
+  back("/admin/questionnaires", failure(await deleteQuestionnaire(String(form.get("id")))));
 }
 
 export async function saveStudyCriteriaAction(body: Schemas["StudyCriteriaUpdate"]): Promise<{ ok: true } | { ok: false; code: string }> {
@@ -117,16 +124,16 @@ export async function createStudyCredentialAction(_: CredentialState, form: Form
   return { created: Date.now() };
 }
 
-/** The models courses may use from a study key; the others go back to the inherited ones. */
-export async function saveOfferedModelsAction(form: FormData): Promise<void> {
-  const offered = form.getAll("model").map(String);
-  await updateStudyCredential(String(form.get("id")), { offered_models: form.get("all") ? null : offered });
+/** The models courses may use from a study key (null: all of them); the others go back to the inherited ones. */
+export async function saveOfferedModelsAction(id: string, offered: string[] | null): Promise<{ ok: true } | { ok: false; code: string }> {
+  const result = await updateStudyCredential(id, { offered_models: offered });
+  if (!result.ok) return { ok: false, code: result.code };
   revalidatePath("/admin/ai-providers");
+  return { ok: true };
 }
 
 export async function deleteStudyCredentialAction(form: FormData): Promise<void> {
-  await deleteStudyCredential(String(form.get("id")));
-  revalidatePath("/admin/ai-providers");
+  back("/admin/ai-providers", failure(await deleteStudyCredential(String(form.get("id")))));
 }
 
 /**
@@ -135,11 +142,12 @@ export async function deleteStudyCredentialAction(form: FormData): Promise<void>
  */
 export async function eraseStudentAction(form: FormData): Promise<void> {
   const id = String(form.get("id") ?? "");
+  const list = new URLSearchParams(String(form.get("list") ?? ""));
   if (!samePhrase(String(form.get("confirm") ?? ""), String(form.get("name") ?? ""))) {
-    redirect("/admin/users?erase_error=mismatch" as Route);
+    back("/admin/users", { erase_error: "mismatch" }, list);
   }
   const result = await eraseStudent(id);
-  if (!result.ok) redirect(`/admin/users?erase_error=${result.code}` as Route);
+  if (!result.ok) back("/admin/users", { erase_error: result.code }, list);
   revalidatePath("/admin/users");
   const d = result.data;
   const counts = {
@@ -152,5 +160,7 @@ export async function eraseStudentAction(form: FormData): Promise<void> {
     tests: d.test_attempts,
     logs: d.interaction_logs
   };
-  redirect(`/admin/users?${new URLSearchParams(Object.entries(counts).map(([k, v]) => [k, String(v)]))}` as Route);
+  // The search that found the student is usually their name, so it does not go back.
+  list.delete("q");
+  back("/admin/users", Object.fromEntries(Object.entries(counts).map(([k, v]) => [k, String(v)])), list);
 }

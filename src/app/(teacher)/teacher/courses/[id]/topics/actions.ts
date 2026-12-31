@@ -33,8 +33,8 @@ export async function renameTopicAction(_: TopicFormState, form: FormData): Prom
 
 export async function deleteTopicAction(form: FormData) {
   const courseId = String(form.get("course_id"));
-  await deleteTopic(courseId, String(form.get("topic_id")));
-  back(courseId);
+  const result = await deleteTopic(courseId, String(form.get("topic_id")));
+  back(courseId, result.ok ? {} : { error: result.code });
 }
 
 /** Saves a new order from the sortable list (drag, arrow keys or its menu); the list refreshes. */

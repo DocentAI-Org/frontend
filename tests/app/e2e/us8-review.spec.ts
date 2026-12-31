@@ -108,6 +108,8 @@ test.describe("US8 review and corrections", () => {
     await page.goto(`/teacher/courses/${courseId}/conversations/${conversation_id}`);
     await page.getByRole("button", { name: /quitar corrección/i }).click();
     await page.getByRole("dialog").getByRole("button", { name: /quitar corrección/i }).click();
+    await expect(page.getByRole("status").filter({ hasText: /corrección quitada/i })).toBeVisible();
+    await expect(page.getByText(/corrección guardada/i)).toHaveCount(0);
     await expect(page.getByText("Divide entre 2.")).toHaveCount(0);
   });
 

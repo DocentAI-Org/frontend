@@ -13,7 +13,8 @@ import { Icon } from "@/components/Icon";
 import { StatusPoller } from "@/components/StatusPoller";
 import type { Schemas } from "@/lib/api/client";
 import { listDocuments } from "@/lib/api/documents";
-import { apiQuery, listState } from "@/lib/list";
+import { isStuck } from "@/lib/documents";
+import { apiQuery, listState, toSearch } from "@/lib/list";
 import { listTopics } from "@/lib/api/topics";
 import { UnassignedWarning } from "@/components/UnassignedWarning";
 import { errorMessageKey } from "@/lib/api/errors";
@@ -49,14 +50,14 @@ export default async function MaterialPage({
 }) {
   const { id } = await params;
   const query = await searchParams;
-  const { validated: validatedName, excluded: excludedName, error } = query as Record<string, string | undefined>;
+  const { validated: validatedName, excluded: excludedName, deleted, error } = query as Record<string, string | undefined>;
   const list = listState(query, SORTS);
   const t = await getTranslations("teacher.material");
   const tAll = await getTranslations();
   const format = await getFormatter();
   // Every document for the counts and the duplicate-name check; the list shows what matches (spec 016).
   const [documents, shownDocuments, topics] = await Promise.all([
-    listDocuments(id),
+    listDocuments(id, {}, Infinity),
     listDocuments(id, apiQuery(list, SORTS), list.shown),
     listTopics(id)
   ]);
@@ -68,7 +69,8 @@ export default async function MaterialPage({
   const ready = docs.filter((d) => d.processing_status === "ready");
   const validated = ready.filter((d) => d.validation_status === "validated");
   const processing = docs.some((d) => d.processing_status === "processing");
-  const fields = (doc: Schemas["Document"]) => ({ course_id: id, document_id: doc.id });
+  const kept = toSearch({ q: query.q, sort: query.sort, shown: query.shown }).toString();
+  const fields = (doc: Schemas["Document"]) => ({ course_id: id, document_id: doc.id, list: kept });
   const date = (value: string) => format.dateTime(new Date(value), { dateStyle: "long" });
 
   const status = (doc: Schemas["Document"]) => {
@@ -83,17 +85,18 @@ export default async function MaterialPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <StatusPoller active={processing} />
+      <StatusPoller active={processing} probe={`${routes.teacherMaterial(id)}/status`} />
       <p className="max-w-3xl text-fg-muted">{t("lead")}</p>
       {validatedName && <Alert tone="success">{t("validatedToast", { name: validatedName })}</Alert>}
       {excludedName && <Alert tone="info">{t("excludedToast", { name: excludedName })}</Alert>}
+      {deleted && <Alert tone="success">{t("deletedToast")}</Alert>}
       {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
 
       <UnassignedWarning courseId={id} hasTopics={topics.ok && topics.data.length > 0} />
       <Uploader
         courseId={id}
         uploadUrl={`${routes.teacherMaterial(id)}/upload`}
-        existing={docs.map((d) => ({ id: d.id, name: d.file_name }))}
+        existing={docs.map((d) => ({ id: d.id, name: d.file_name, status: d.processing_status }))}
       />
 
       {docs.length === 0 ? (
@@ -136,6 +139,7 @@ export default async function MaterialPage({
                     {doc.processing_status === "error" && (
                       <p className="text-sm text-danger-700">{t(ERROR_KEYS[doc.error_reason ?? ""] ?? "error.failed")}</p>
                     )}
+                    {isStuck(doc) && <p className="text-sm text-fg-muted">{t("stuckNote")}</p>}
                     {doc.validation_status === "validated" && doc.validated_by_name && doc.validated_at && (
                       <p className="text-sm text-fg-muted">{t("validatedBy", { name: doc.validated_by_name, date: date(doc.validated_at) })}</p>
                     )}
@@ -210,7 +214,7 @@ export default async function MaterialPage({
                         )}
                       </>
                     )}
-                    {doc.processing_status === "error" && (
+                    {(doc.processing_status === "error" || isStuck(doc)) && (
                       <ConfirmDialog
                         trigger={t("delete")}
                         triggerVariant="ghost"

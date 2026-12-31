@@ -3,7 +3,6 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { AccessDenied } from "@/components/AccessDenied";
-import { Alert } from "@/components/Alert";
 import { ErrorState } from "@/components/ErrorState";
 import { Icon } from "@/components/Icon";
 import { errorTypeLabel } from "@/components/LearningRecord";
@@ -12,6 +11,7 @@ import { getCourseConversation } from "@/lib/api/review";
 import { routes } from "@/lib/routes";
 
 import { backLink } from "../../backLink";
+import { FlagOutcome } from "../FlagOutcome";
 import { ReviewedAnswer } from "../ReviewedAnswer";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,10 +25,10 @@ export default async function ConversationReviewPage({
   searchParams
 }: {
   params: Promise<{ id: string; conversationId: string }>;
-  searchParams: Promise<{ saved?: string; back?: string }>;
+  searchParams: Promise<{ saved?: string; removed?: string; error?: string; back?: string }>;
 }) {
   const { id, conversationId } = await params;
-  const { saved, back } = await searchParams;
+  const { back, ...outcome } = await searchParams;
   const t = await getTranslations();
   const locale = await getLocale();
   const [conversation, taxonomy] = await Promise.all([getCourseConversation(id, conversationId), getErrorTypes()]);
@@ -53,7 +53,7 @@ export default async function ConversationReviewPage({
         </h2>
         <p className="text-sm text-fg-muted tabular-nums">{t("teacher.conversations.messages", { count: conversation.data.message_count })}</p>
       </div>
-      {saved && <Alert tone="success">{t("teacher.flags.saved")}</Alert>}
+      <FlagOutcome {...outcome} />
       <ol className="flex flex-col gap-6">
         {conversation.data.messages.map((message) =>
           message.author === "student" ? (
@@ -71,6 +71,7 @@ export default async function ConversationReviewPage({
                 courseId={id}
                 target={{ kind: "message", id: message.id }}
                 path={path}
+                back={back}
                 text={message.text}
                 kind={message.kind === "question" ? "answer" : message.kind}
                 citations={message.citations}

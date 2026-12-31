@@ -31,7 +31,7 @@ export default async function TestPage({ params, searchParams }: { params: Promi
   const { id } = await params;
   const { done = "" } = await searchParams;
   const t = await getTranslations();
-  const [test, topics, results, bank] = await Promise.all([getCourseTest(id), listTopics(id), getTestResults(id), listQuestions(id, "approved")]);
+  const [test, topics, results, bank] = await Promise.all([getCourseTest(id), listTopics(id), getTestResults(id), listQuestions(id, "approved", undefined, {}, Infinity)]);
   if (!test.ok) return <ErrorState code={test.code} />;
   if (!topics.ok) return <ErrorState code={topics.code} />;
   const topicList = topics.data.map((x) => ({ id: x.id, name: x.name }));

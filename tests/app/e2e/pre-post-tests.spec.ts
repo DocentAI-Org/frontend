@@ -11,7 +11,7 @@ async function seedTest(request: APIRequestContext, courseId: string, opts: { co
   return ((await response.json()) as { questions: { id: string; statement: string; options: string[]; correct_option: number }[] }).questions;
 }
 
-/** A classroom whose teacher is signed in on the "Pre/post-test" tab. */
+/** A classroom whose teacher is signed in on the "Test inicial/final" tab. */
 async function teacherRoom(request: APIRequestContext, page: Page, topics = true) {
   const response = await request.post(`${MOCK}/__test/classroom`, { data: { policy: "direct", disclosure: true } });
   const { course_id: courseId } = (await response.json()) as { course_id: string };
@@ -22,7 +22,7 @@ async function teacherRoom(request: APIRequestContext, page: Page, topics = true
 
 async function openTab(page: Page, courseId: string) {
   await page.goto(`/teacher/courses/${courseId}/test`);
-  await expect(page.getByRole("heading", { level: 2, name: /pre-test y post-test/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /test inicial y test final/i })).toBeVisible();
 }
 
 const phase = (page: Page, name: RegExp) => page.getByRole("region", { name });
@@ -43,9 +43,9 @@ test.describe("010 US1 the teacher prepares the test", () => {
     await seedTest(request, courseId, { count: 2 });
     await openTab(page, courseId);
 
-    await expect(await courseSection(page, /^pre\/post-test$/i)).toHaveAttribute("aria-current", "page");
-    await expect(phase(page, /^pre-test$/i).getByText(/sin abrir/i)).toBeVisible();
-    await expect(phase(page, /^post-test$/i).getByText(/sin abrir/i)).toBeVisible();
+    await expect(await courseSection(page, /^test inicial\/final$/i)).toHaveAttribute("aria-current", "page");
+    await expect(phase(page, /^test inicial$/i).getByText(/sin abrir/i)).toBeVisible();
+    await expect(phase(page, /^test final$/i).getByText(/sin abrir/i)).toBeVisible();
     const first = questionList(page).getByRole("listitem").filter({ hasText: /pregunta 1 del test/i });
     await expect(first.getByText(/respuesta correcta/i)).toBeVisible();
     await expect(first.getByText(/tema: paréntesis/i)).toBeVisible();
@@ -110,12 +110,12 @@ test.describe("010 US2 phases", () => {
     await seedTest(request, courseId, { count: 2 });
     await openTab(page, courseId);
 
-    await phase(page, /^pre-test$/i).getByRole("button", { name: /abrir el pre-test/i }).click();
-    const dialog = page.getByRole("dialog", { name: /abrir el pre-test/i });
+    await phase(page, /^test inicial$/i).getByRole("button", { name: /abrir el test inicial/i }).click();
+    const dialog = page.getByRole("dialog", { name: /abrir el test inicial/i });
     await expect(dialog.getByText(/las preguntas quedarán fijas/i)).toBeVisible();
     await dialog.getByRole("button", { name: /^abrir$/i }).click();
 
-    await expect(phase(page, /^pre-test$/i).getByText(/abierto desde/i)).toBeVisible();
+    await expect(phase(page, /^test inicial$/i).getByText(/abierto desde/i)).toBeVisible();
     await expect(page.getByText(/las preguntas ya no se pueden cambiar/i)).toBeVisible();
     await expect(questionList(page).getByRole("button", { name: /^editar$/i })).toHaveCount(0);
     await expect(page.getByRole("form", { name: /añadir una pregunta/i })).toHaveCount(0);
@@ -127,18 +127,18 @@ test.describe("010 US2 phases", () => {
     await seedTest(request, courseId, { count: 2, open: ["pre"] });
     await openTab(page, courseId);
 
-    await phase(page, /^pre-test$/i).getByRole("button", { name: /cerrar el pre-test/i }).click();
-    await expect(phase(page, /^pre-test$/i).getByText(/cerrado el/i)).toBeVisible();
-    await phase(page, /^pre-test$/i).getByRole("button", { name: /volver a abrir el pre-test/i }).click();
-    await expect(phase(page, /^pre-test$/i).getByText(/abierto desde/i)).toBeVisible();
+    await phase(page, /^test inicial$/i).getByRole("button", { name: /cerrar el test inicial/i }).click();
+    await expect(phase(page, /^test inicial$/i).getByText(/cerrado el/i)).toBeVisible();
+    await phase(page, /^test inicial$/i).getByRole("button", { name: /volver a abrir el test inicial/i }).click();
+    await expect(phase(page, /^test inicial$/i).getByText(/abierto desde/i)).toBeVisible();
   });
 
   scenario("010-US2-AS3", "without questions there is nothing to open", async ({ page, request }) => {
     const { courseId } = await teacherRoom(request, page);
     await openTab(page, courseId);
 
-    await expect(phase(page, /^pre-test$/i).getByRole("button", { name: /abrir/i })).toHaveCount(0);
-    await expect(phase(page, /^pre-test$/i).getByText(/añade preguntas para poder abrirlo/i)).toBeVisible();
+    await expect(phase(page, /^test inicial$/i).getByRole("button", { name: /abrir/i })).toHaveCount(0);
+    await expect(phase(page, /^test inicial$/i).getByText(/añade preguntas para poder abrirlo/i)).toBeVisible();
   });
 });
 
@@ -148,8 +148,8 @@ test.describe("010 US3 the student takes each phase once", () => {
     await seedTest(request, courseId, { open: ["pre"] });
     await page.goto("/student/courses");
 
-    await page.getByRole("link", { name: /hacer el pre-test/i }).click();
-    await expect(page.getByRole("heading", { level: 1, name: /^pre-test$/i })).toBeVisible();
+    await page.getByRole("link", { name: /hacer el test inicial/i }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /^test inicial$/i })).toBeVisible();
     await expectAccessible(page);
   });
 
@@ -186,9 +186,9 @@ test.describe("010 US3 the student takes each phase once", () => {
     await seedTest(request, courseId, { open: ["pre"], answered: { pre: [true, true, false] } });
 
     await page.goto(`/student/courses/${courseId}/test/pre`);
-    await expect(page.getByText(/ya has hecho el pre-test/i)).toBeVisible();
+    await expect(page.getByText(/ya has hecho el test inicial/i)).toBeVisible();
     await page.goto(`/student/courses/${courseId}/test/post`);
-    await expect(page.getByText(/el post-test todavía no está abierto/i)).toBeVisible();
+    await expect(page.getByText(/el test final todavía no está abierto/i)).toBeVisible();
   });
 });
 

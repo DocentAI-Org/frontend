@@ -87,8 +87,18 @@ export const topicRoutes: Route[] = [
     handler: (ctx) => {
       const course = ownedCourse(ctx);
       const topic = ownTopic(ctx.state, course.id, ctx.params.topic_id);
-      ctx.state.topics = ctx.state.topics.filter((t) => t !== topic);
-      ctx.state.assignments = ctx.state.assignments.filter((a) => a.topic_id !== topic.id);
+      const state = ctx.state;
+      // Like the database: assignments and quiz questions go with the topic; the rest only loses it.
+      state.topics = state.topics.filter((t) => t !== topic);
+      state.assignments = state.assignments.filter((a) => a.topic_id !== topic.id);
+      state.questions = state.questions.filter((q) => q.topic_id !== topic.id);
+      const kept: { topic_id: string | null }[] = [
+        ...state.submissions,
+        ...state.quizzes,
+        ...state.quizzes.flatMap((quiz) => quiz.items),
+        ...state.testQuestions
+      ];
+      for (const row of kept) if (row.topic_id === topic.id) row.topic_id = null;
       courseTopics(ctx.state, course.id).forEach((t, i) => (t.position = i + 1));
       return noContent();
     }

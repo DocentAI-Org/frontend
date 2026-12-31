@@ -168,8 +168,10 @@ export const documentRoutes: Route[] = [
     path: `${BASE}/{document_id}`,
     handler: (ctx) => {
       const doc = courseDocument(ctx.state, ownedCourse(ctx).id, ctx.params.document_id);
+      if (ctx.state.faults.has("document_delete_fails")) throw new HttpError(503, "api_unreachable");
       ctx.state.documents = ctx.state.documents.filter((d) => d !== doc);
       ctx.state.fragments = ctx.state.fragments.filter((f) => f.document_id !== doc.id);
+      ctx.state.assignments = ctx.state.assignments.filter((a) => a.document_id !== doc.id);
       return noContent();
     }
   },

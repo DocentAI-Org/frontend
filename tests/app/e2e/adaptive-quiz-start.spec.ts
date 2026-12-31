@@ -17,7 +17,7 @@ async function room(request: APIRequestContext, page: Page, items: Seed[]) {
 /** Starts a quiz on "Paréntesis" from its progress card (spec 020). */
 async function startOnTopic(page: Page, courseId: string) {
   await page.goto(`/student/courses/${courseId}/progress`);
-  await page.getByRole("button", { name: /practicar «paréntesis» con un cuestionario/i }).click();
+  await page.getByRole("button", { name: /practicar «paréntesis» con un quiz/i }).click();
   await expect(page.getByText(/pregunta 1 de/i)).toBeVisible();
 }
 
@@ -67,10 +67,10 @@ test.describe("021 US3 the quiz settings are course criteria", () => {
     await signOut(page);
     await signIn(page, USERS.teacher);
     await page.goto(`/teacher/courses/${courseId}/criteria`);
-    const quiz = group(page, /^cuestionarios/i);
-    await expect(quiz.getByLabel(/preguntas por cuestionario/i)).toHaveValue("5");
+    const quiz = group(page, /^quizzes/i);
+    await expect(quiz.getByLabel(/preguntas por quiz/i)).toHaveValue("5");
     await quiz.getByRole("radio", { name: /personalizar/i }).check();
-    await quiz.getByLabel(/preguntas por cuestionario/i).fill("3");
+    await quiz.getByLabel(/preguntas por quiz/i).fill("3");
     await quiz.getByRole("checkbox", { name: /según el dominio/i }).uncheck();
     await page.getByRole("button", { name: /guardar criterios/i }).click();
     await expect(page.getByRole("status").filter({ hasText: /guardado/i })).toBeVisible();

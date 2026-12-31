@@ -1,12 +1,14 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "./Button";
 
-/** Copies `value` and confirms with a polite status message. */
+/** Copies `value` and says, politely, whether it was copied: the value stays on the page to copy by hand. */
 export function CopyButton({ value, label, copiedLabel }: { value: string; label: string; copiedLabel: string }) {
-  const [copied, setCopied] = useState(false);
+  const t = useTranslations("common.actions");
+  const [outcome, setOutcome] = useState<"copied" | "failed" | null>(null);
   return (
     <span className="inline-flex items-center gap-2">
       <Button
@@ -17,16 +19,17 @@ export function CopyButton({ value, label, copiedLabel }: { value: string; label
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(value);
+            setOutcome("copied");
           } catch {
-            // Clipboard can be blocked; the value stays visible to copy by hand.
+            setOutcome("failed");
           }
-          setCopied(true);
         }}
       >
         {label}
       </Button>
-      <span role="status" className="text-sm font-semibold text-success-800">
-        {copied ? copiedLabel : ""}
+      <span role="status" className={`text-sm font-semibold ${outcome === "failed" ? "text-danger-700" : "text-success-800"}`}>
+        {outcome === "copied" && copiedLabel}
+        {outcome === "failed" && t("copyFailed")}
       </span>
     </span>
   );

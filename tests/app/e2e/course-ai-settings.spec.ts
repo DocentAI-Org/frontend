@@ -53,6 +53,18 @@ test.describe("019 US1 the teacher sets the message limit", () => {
     await expect(limits.getByRole("checkbox", { name: /chat con el tutor/i })).toBeChecked();
   });
 
+  scenario("019-US1-AS2b", "an emptied limit is refused, not saved as unlimited", async ({ page, request }) => {
+    const courseId = await teacherCourse(request, page);
+    await page.goto(`/teacher/courses/${courseId}/ai`);
+    const limits = group(page, /límite de mensajes/i);
+    await limits.getByRole("radio", { name: /personalizar/i }).check();
+    await limits.getByRole("radio", { name: /con límite/i }).check();
+    await limits.getByLabel(/mensajes por estudiante/i).fill("");
+    await save(page);
+
+    await expect(page.getByRole("alert").filter({ hasText: /no se ha guardado/i })).toBeVisible();
+  });
+
   scenario("019-US1-AS3", "with no limit, the study's daily maximum still applies", async ({ page, request }) => {
     const courseId = await teacherCourse(request, page);
     await page.goto(`/teacher/courses/${courseId}/ai`);

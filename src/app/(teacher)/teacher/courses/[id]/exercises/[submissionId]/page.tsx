@@ -3,7 +3,6 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { AccessDenied } from "@/components/AccessDenied";
-import { Alert } from "@/components/Alert";
 import { ErrorState } from "@/components/ErrorState";
 import { Icon } from "@/components/Icon";
 import { errorTypeLabel } from "@/components/LearningRecord";
@@ -16,6 +15,7 @@ import { routes } from "@/lib/routes";
 
 import { backLink } from "../../backLink";
 
+import { FlagOutcome } from "../../conversations/FlagOutcome";
 import { ReviewedAnswer } from "../../conversations/ReviewedAnswer";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -57,14 +57,14 @@ async function RepeatedMistake({
           {review.worked_example && (
             <div>
               <p className="text-sm font-semibold text-fg-muted">{t("exampleTitle")}</p>
-              <p className="font-mono whitespace-pre-line text-fg">{review.worked_example}</p>
+              <p className="font-mono whitespace-pre-line text-fg"><MathText text={review.worked_example} /></p>
             </div>
           )}
           <div>
             <p className="text-sm font-semibold text-fg-muted">{t("practiceTitle")}</p>
             <ol className="list-decimal pl-6 font-serif text-fg">
               {review.practice.map((statement, i) => (
-                <li key={i}>{statement}</li>
+                <li key={i}><MathText text={statement} /></li>
               ))}
             </ol>
           </div>
@@ -80,10 +80,10 @@ export default async function SubmissionReviewPage({
   searchParams
 }: {
   params: Promise<{ id: string; submissionId: string }>;
-  searchParams: Promise<{ saved?: string; back?: string }>;
+  searchParams: Promise<{ saved?: string; removed?: string; error?: string; back?: string }>;
 }) {
   const { id, submissionId } = await params;
-  const { saved, back } = await searchParams;
+  const { back, ...outcome } = await searchParams;
   const t = await getTranslations();
   const locale = await getLocale();
   const [submission, review, taxonomy] = await Promise.all([
@@ -111,7 +111,7 @@ export default async function SubmissionReviewPage({
           {t("teacher.conversations.exercise")} · {s.student_name}
         </h2>
       </div>
-      {saved && <Alert tone="success">{t("teacher.flags.saved")}</Alert>}
+      <FlagOutcome {...outcome} />
       <OvercomeNotice overcome={s.overcome ?? []} taxonomy={taxonomy.ok ? taxonomy.data : null} audience="teacher" />
       {repeated && (
         <RepeatedMistake
@@ -121,15 +121,16 @@ export default async function SubmissionReviewPage({
         />
       )}
       <section className="flex flex-col gap-2 rounded-xl border border-border bg-surface-raised p-6">
-        <h3 className="text-sm font-semibold text-fg-muted">{t("student.exercise.problem")}</h3>
+        <h3 className="text-sm font-semibold text-fg-muted">{t("teacher.conversations.problem")}</h3>
         <p className="font-serif text-lg text-fg"><MathText text={s.problem_statement} /></p>
-        <h3 className="mt-2 text-sm font-semibold text-fg-muted">{t("student.feedback.stepsTitle")}</h3>
-        <p className="font-mono whitespace-pre-line text-fg">{s.worked_answer}</p>
+        <h3 className="mt-2 text-sm font-semibold text-fg-muted">{t("teacher.conversations.workedAnswer")}</h3>
+        <p className="font-mono whitespace-pre-line text-fg"><MathText text={s.worked_answer} /></p>
       </section>
       <ReviewedAnswer
         courseId={id}
         target={{ kind: "submission", id: s.id }}
         path={routes.teacherSubmission(id, s.id)}
+        back={back}
         text={s.explanation}
         kind={s.explanation_kind}
         citations={s.citations}

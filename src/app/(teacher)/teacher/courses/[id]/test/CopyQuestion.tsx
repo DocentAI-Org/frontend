@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 
 import { Button } from "@/components/Button";
+import { MathText, plainMath, splitMath } from "@/components/MathText";
 import { Select } from "@/components/Select";
 
 import { copyQuestionAction } from "./actions";
@@ -13,6 +14,8 @@ export function CopyQuestion({ courseId, questions }: { courseId: string; questi
   const t = useTranslations("teacher.test");
   const ids = useId();
   const [question, setQuestion] = useState(questions[0]?.id ?? "");
+  // The select cannot draw its formulas, so the chosen question is also shown whole.
+  const chosen = questions.find((q) => q.id === question && splitMath(q.statement).some((segment) => segment.kind !== "text"));
   const [pending, startTransition] = useTransition();
 
   return (
@@ -24,7 +27,12 @@ export function CopyQuestion({ courseId, questions }: { courseId: string; questi
         <span id={`${ids}-label`} className="text-sm font-semibold text-fg">
           {t("copyLabel")}
         </span>
-        <Select labelId={`${ids}-label`} options={questions.map((q) => ({ value: q.id, label: q.statement }))} value={question} onValueChange={setQuestion} />
+        <Select labelId={`${ids}-label`} options={questions.map((q) => ({ value: q.id, label: plainMath(q.statement) }))} value={question} onValueChange={setQuestion} />
+        {chosen && (
+          <p className="font-serif text-fg">
+            <MathText text={chosen.statement} />
+          </p>
+        )}
       </div>
       <div>
         <Button

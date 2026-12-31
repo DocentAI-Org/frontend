@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import { Alert } from "@/components/Alert";
 import { Button, LinkButton } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { Icon } from "@/components/Icon";
 import { MathText } from "@/components/MathText";
 import { getDocument, listAllFragments } from "@/lib/api/documents";
+import { errorMessageKey } from "@/lib/api/errors";
+import { toSearch } from "@/lib/list";
 import { routes } from "@/lib/routes";
 
 import { toggleFragmentAction } from "./actions";
@@ -27,11 +30,12 @@ export default async function FragmentsPage({
   searchParams
 }: {
   params: Promise<{ id: string; documentId: string }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; error?: string }>;
 }) {
   const { id, documentId } = await params;
-  const { q = "" } = await searchParams;
+  const { q = "", error } = await searchParams;
   const t = await getTranslations("teacher.fragments");
+  const tAll = await getTranslations();
   const path = { course_id: id, document_id: documentId };
   const [document, fragments] = await Promise.all([getDocument(path), listAllFragments(path)]);
   if (!document.ok) return <ErrorState code={document.code} />;
@@ -58,10 +62,14 @@ export default async function FragmentsPage({
         <p className="font-medium text-fg">{document.data.file_name}</p>
         <p className="text-fg-muted">{t("lead")}</p>
         <p className="text-sm text-fg-muted tabular-nums">
-          {t("meta", { fragments: fragments.data.length, pages: document.data.page_count ?? 0 })}
+          {document.data.page_count
+            ? t("meta", { fragments: fragments.data.length, pages: document.data.page_count })
+            : t("metaNoPages", { fragments: fragments.data.length })}
           {excluded > 0 && <> · {t("excludedCount", { count: excluded })}</>}
         </p>
       </div>
+
+      {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
 
       <form role="search" className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="flex flex-1 flex-col gap-2">
@@ -115,6 +123,7 @@ export default async function FragmentsPage({
                 <form action={toggleFragmentAction}>
                   <input type="hidden" name="course_id" value={id} />
                   <input type="hidden" name="document_id" value={documentId} />
+                  <input type="hidden" name="list" value={toSearch({ q: query, error }).toString()} />
                   <input type="hidden" name="fragment_id" value={fragment.id} />
                   <input type="hidden" name="excluded" value={String(!fragment.excluded)} />
                   <Button type="submit" variant="ghost" icon={fragment.excluded ? "check" : "eye-off"}>

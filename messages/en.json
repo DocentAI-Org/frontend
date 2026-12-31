@@ -20,7 +20,6 @@
       "emptyBody": "Courses will appear here when teachers create them.",
       "emptyTitle": "No courses yet",
       "lead": "All courses on the platform. Only their teacher can see their content.",
-      "loadError": "We couldn't load the courses",
       "pageTitle": "Courses",
       "tableCaption": "Platform courses",
       "title": "Courses",
@@ -40,7 +39,6 @@
     },
     "teacherNew": {
       "back": "Back to users",
-      "createAnother": "Create another account",
       "createdBody": "The account of {name} ({email}) is active. Share this initial password through a secure channel.",
       "createdTitle": "Account created",
       "email": "Email",
@@ -65,8 +63,7 @@
       "create": "Create a teacher account",
       "emptyBody": "Start by creating the first teacher account. Students join later with their course code.",
       "emptyTitle": "No other users yet",
-      "lead": "Platform accounts. Only teacher accounts are created here; students join with their course code.",
-      "loadError": "We couldn't load the users",
+      "lead": "Platform accounts. Here you create teacher accounts and pseudonymous student accounts; students join each course with its code.",
       "pageTitle": "Users",
       "role": {
         "admin": "Administration",
@@ -116,15 +113,13 @@
       "errorSummary": "Check the highlighted field to create the accounts.",
       "submit": "Create accounts",
       "creating": "Creating accounts…",
-      "error": "The accounts could not be created. Please try again.",
       "createdTitle": "Accounts created",
       "warning": "Save or download these details now: the passwords will not be shown again.",
       "colCode": "Code",
       "colPassword": "Initial password",
       "tableCaption": "Accounts created",
       "copyAll": "Copy all",
-      "download": "Download CSV",
-      "createMore": "Create more accounts"
+      "download": "Download CSV"
     },
     "studyExport": {
       "pageTitle": "Study data",
@@ -168,7 +163,10 @@
       "close": "Close",
       "reopen": "Reopen",
       "delete": "Delete",
-      "actionsFor": "Actions for “{title}”"
+      "actionsFor": "Actions for “{title}”",
+      "deleteTitle": "Delete “{title}”?",
+      "deleteBody": "The link is deleted and no longer appears in “My courses”. The answers are not deleted: they stay in the external tool. This cannot be undone; to only stop showing it, close it.",
+      "deleteConfirm": "Delete questionnaire"
     },
     "criteria": {
       "pageTitle": "Pedagogical criteria",
@@ -194,16 +192,17 @@
       "saveOffered": "Save models",
       "modelsUnreachable": "The provider isn't answering now: its models can't be chosen.",
       "addTitle": "Add a key",
-      "addHelp": "Use a provider with a reviewed data processing agreement (DPA) that doesn't train on the data."
+      "addHelp": "Use a provider with a reviewed data processing agreement (DPA) that doesn't train on the data.",
+      "willOfferAll": "Once saved, courses can use every model. To choose, untick “All”.",
+      "willOffer": "Once saved, courses can use {count, plural, =0 {no models} one {# model} other {# models}} of {total}.",
+      "offeredSaved": "Models saved"
     }
   },
   "common": {
     "a11y": {
-      "closeMenu": "Close menu",
       "homeLink": "DocentAI, home",
       "language": "Language",
       "mainNav": "Main navigation",
-      "openMenu": "Open menu",
       "required": "required",
       "skipToContent": "Skip to content",
       "userMenu": "User menu"
@@ -223,7 +222,8 @@
       "save": "Save",
       "search": "Search",
       "send": "Send",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "copyFailed": "It could not be copied. Select the text and copy it by hand."
     },
     "auth": {
       "asAdmin": "Sign in as admin",
@@ -293,12 +293,9 @@
       "deniedBody": "This page belongs to another role or to a course you're not in. If you think this is a mistake, talk to your teacher or an administrator.",
       "deniedPageTitle": "Access denied",
       "deniedTitle": "You don't have access to this page",
-      "generic": "Something went wrong. Try again in a moment.",
       "goHome": "Go to my home",
-      "network": "Looks like you're offline. Check your connection and try again.",
       "notFoundBody": "The link may have a typo, or the page may no longer exist.",
       "notFoundTitle": "We can't find this page",
-      "sessionExpired": "Your session has expired. Sign in again to continue.",
       "unexpectedTitle": "This page couldn't load",
       "unexpectedBody": "The connection may have failed. Try again; if nothing changes, go back to your home page."
     },
@@ -326,7 +323,6 @@
     },
     "states": {
       "empty": "Nothing here yet.",
-      "errorBody": "We hit a connection problem. Check your internet and try again.",
       "errorTitle": "We couldn't load this",
       "loading": "Loading…"
     },
@@ -335,10 +331,6 @@
       "system": "System theme",
       "light": "Light theme",
       "dark": "Dark theme"
-    },
-    "decision": {
-      "why": "Why?",
-      "hide": "Hide explanation"
     },
     "record": {
       "errorTypeLabel": "Error type:",
@@ -351,8 +343,6 @@
         "progress": "In progress",
         "mastered": "Mastered"
       },
-      "masteryBasis": "Because you solved {right} of your last {total} exercises on this topic correctly.",
-      "masteryBasisTeacher": "Because they solved {right} of their last {total} exercises on this topic correctly.",
       "times": "{count, plural, one {# time} other {# times}}",
       "provisional": "The error types are provisional: the education team is still reviewing them.",
       "byTopic": "Mistakes by topic",
@@ -507,7 +497,8 @@
       "none": "No tags yet. Create one with “New tag” in the filter panel.",
       "taken": "You already have a tag with that name.",
       "invalid": "Type a name of up to 40 characters.",
-      "failed": "It could not be saved. Try again."
+      "failed": "It could not be saved. Try again.",
+      "deleteFailed": "The tag could not be deleted. Try again."
     },
     "ai": {
       "study": "The study's",
@@ -739,6 +730,12 @@
     "environment": {
       "demo": "Demo with fictitious data: other visitors see your changes, and they are erased every hour.",
       "staging": "Test environment with fictitious data: do not enter real data."
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "body": "You have unsaved changes. If you leave now, they will be lost.",
+      "keepEditing": "Keep editing",
+      "leave": "Leave without saving"
     }
   },
   "student": {
@@ -1181,15 +1178,12 @@
   },
   "teacher": {
     "conversations": {
-      "activeFilters": "Active filters: {student}",
       "all": "All",
       "allTime": "All time",
       "apply": "Apply filters",
       "back": "Back to conversations",
       "clear": "Clear filters",
       "date": "Date",
-      "detailLoadError": "We couldn't load the conversation",
-      "detailMeta": "{count} messages · {topic}",
       "detailPageTitle": "Conversation",
       "detailTitle": "Conversation with {student}",
       "emptyBody": "They'll show up here once your students start using the tutor.",
@@ -1201,7 +1195,6 @@
       "last7": "Last 7 days",
       "lead": "Your students' conversations with the tutor in this course. They know you may review them.",
       "listLabel": "Conversations",
-      "loadError": "We couldn't load the conversations",
       "noResultsBody": "Try another student, date or topic.",
       "noResultsTitle": "No conversations match these filters",
       "noSource": "No source",
@@ -1210,13 +1203,13 @@
       "pageTitle": "Conversations",
       "student": "Student",
       "studentLabel": "Student",
-      "title": "Conversations",
-      "topic": "Topic",
       "exercise": "Exercise",
       "corrected": "Corrected",
       "correctedLabel": "Includes answers you corrected",
       "messages": "{count, plural, one {# message} other {# messages}}",
-      "search": "Search by student or text"
+      "search": "Search by student or text",
+      "problem": "Exercise",
+      "workedAnswer": "The student's steps"
     },
     "course": {
       "back": "Back to my courses",
@@ -1237,7 +1230,6 @@
         "lead": "Share the code or the link. Before joining, each student will see the course name and yours.",
         "title": "Invite students"
       },
-      "loadError": "We couldn't load the course",
       "pageTitle": "Course",
       "regenBody": "Code {code} will stop working. Students already in the course won't be affected.",
       "regenTitle": "Generate a new code?",
@@ -1245,8 +1237,6 @@
         "emptyBody": "Share code {code} or the invitation link so your students can join.",
         "emptyTitle": "No students yet",
         "joined": "Joined {date}",
-        "pseudonym": "Pseudonym",
-        "showing": "Showing {shown} of {total}",
         "title": "Students",
         "revoke": "Remove from course",
         "revokeTitle": "Remove {name} from the course?",
@@ -1296,7 +1286,6 @@
       "emptyTitle": "Create your first course",
       "lead": "The courses you've created. Only you can see them.",
       "listLabel": "Courses",
-      "loadError": "We couldn't load your courses",
       "pageTitle": "My courses",
       "title": "My courses",
       "students": "{count, plural, one {# student} other {# students}}",
@@ -1308,17 +1297,14 @@
       "atRiskTitle": "Students who may need help",
       "byStudent": "By student",
       "byTopic": "By topic",
-      "chartLabel": "{label}: {value}",
       "emptyBody": "You'll see data once your students have sent at least {messages} messages or {exercises} exercises in this period.",
       "emptyTitle": "The dashboard needs more activity",
       "errorsBasis": "Mistakes found in exercises {period, select, 7d {in the last 7 days} 30d {in the last 30 days} other {since the course started}}.",
       "errorsTitleStudent": "Recurring mistakes by student",
       "errorsTitleTopic": "Recurring mistakes by topic",
-      "groupLabel": "Group mistakes",
       "last30": "Last 30 days",
       "last7": "Last 7 days",
       "lead": "Recurring mistakes and students who may need help. Every figure shows what it's based on.",
-      "loadError": "We couldn't load the dashboard",
       "pageTitle": "Dashboard",
       "period": "Period",
       "reason": {
@@ -1326,14 +1312,10 @@
         "inactiveNever": "No activity since joining, {days} days ago",
         "errorRate": "{mistakes} of {assessed} exercises with mistakes in the last {days} days"
       },
-      "title": "Course dashboard",
-      "topPattern": "Most frequent: {pattern}",
       "why": "See why",
       "colTopic": "Topic",
       "colStudent": "Student",
       "colErrors": "Errors",
-      "colShare": "Share",
-      "errors": "{count, plural, one {# mistake} other {# mistakes}}",
       "provisional": "The criteria and the error types are provisional: the educational team is still reviewing them.",
       "emptyNow": "So far: {messages} of {messagesNeeded} messages and {exercises} of {exercisesNeeded} exercises.",
       "viewLabel": "Show mistakes",
@@ -1370,7 +1352,7 @@
       "saved": "Correction saved. Your student can see it now.",
       "title": "Flagged answers",
       "correction": "Correction for the student",
-      "correctionHelp": "Required. Up to 1000 characters. Your student will see it marked “Reviewed by your teacher”.",
+      "correctionHelp": "Required. Up to 4000 characters. Your student will see it marked “Reviewed by your teacher”.",
       "preview": "Preview",
       "previewTitle": "This is what your student will see",
       "previewLead": "Your student will see the correction under the tutor's answer. They won't see the reason for the flag.",
@@ -1383,16 +1365,15 @@
       "removeBody": "Your student will no longer see the correction or the “Reviewed by your teacher” mark.",
       "removeConfirm": "Remove correction",
       "correctionLabel": "Correction:",
-      "back": "Back to flagged answers"
+      "back": "Back to flagged answers",
+      "removed": "Correction removed. Your student no longer sees it."
     },
     "fragments": {
       "backToMaterial": "Back to the material",
       "clear": "Show all fragments",
       "lead": "This is how the document was split. The tutor cites these fragments in its answers.",
       "listLabel": "Fragments in order",
-      "loadError": "We couldn't load the fragments",
-      "matchLabel": "match",
-      "meta": "{fragments} fragments · {pages} pages",
+      "meta": "{fragments, plural, one {# fragment} other {# fragments}} · {pages, plural, one {# page} other {# pages}}",
       "noResultsBody": "Try another word or check the spelling.",
       "noResultsTitle": "No fragment contains \"{query}\"",
       "number": "Fragment {n}",
@@ -1404,14 +1385,14 @@
       "excludedTag": "Excluded: the tutor doesn't use this fragment",
       "results": "{count, plural, one {# fragment contains \"{query}\"} other {# fragments contain \"{query}\"}}",
       "excludedCount": "{count, plural, one {# excluded fragment} other {# excluded fragments}}",
-      "include": "Include fragment"
+      "include": "Include fragment",
+      "metaNoPages": "{fragments, plural, one {# fragment} other {# fragments}}"
     },
     "material": {
-      "backToCourse": "Back to the course",
       "documentsTitle": "Course documents",
       "dropzone": "Drag files here or select files",
       "dropzoneButton": "Select files",
-      "duplicateBody": "\"{name}\" is already in the course material. Replace it or keep both?",
+      "duplicateBody": "“{name}” is already in the course material. If you replace it, the current document will be deleted once the new copy is processed, and the tutor won't use the new copy until you validate it.",
       "duplicateTitle": "A document with this name already exists",
       "emptyBody": "The tutor only answers from the material you upload and approve. Without material, it will say it can't answer.",
       "emptyTitle": "Upload your first document",
@@ -1421,30 +1402,24 @@
         "size": "It's larger than the 20 MB limit.",
         "failed": "It could not be processed. Delete it and upload it again.",
         "interrupted": "Processing was interrupted. Delete it and upload it again.",
-        "upload": "It could not be uploaded. Please try again."
+        "tooLarge": "The file is too large to send. Split it into parts or make it smaller, then upload it again."
       },
       "formats": "Formats: PDF, DOCX, Markdown · Maximum size: 20 MB per file",
-      "include": "Include in the knowledge base",
       "keepBoth": "Keep both",
       "lead": "The tutor only answers from the documents you validate here. Check how each one was split before validating it.",
-      "loadError": "We couldn't load the material",
-      "meta": "{pages} pages · {fragments} fragments · uploaded {date}",
-      "metaNoPages": "{fragments} fragments · uploaded {date}",
+      "meta": "{pages, plural, one {# page} other {# pages}} · {fragments, plural, one {# fragment} other {# fragments}} · uploaded {date}",
+      "metaNoPages": "{fragments, plural, one {# fragment} other {# fragments}} · uploaded {date}",
       "pageTitle": "Course material",
-      "rejectedTitle": "Not uploaded",
       "replace": "Replace",
       "reviewFragments": "Review fragments",
       "status": {
         "error": "Error",
         "excluded": "Excluded",
-        "included": "Included",
         "processing": "Processing… splitting the document into fragments",
-        "ready": "Ready",
         "uploading": "Uploading {percent}",
         "validated": "Validated",
         "pending": "Pending validation"
       },
-      "title": "Course material",
       "upload": "Upload files",
       "uploadsTitle": "Uploads in progress",
       "usingCount": "The tutor uses {used} of {total} documents.",
@@ -1467,21 +1442,21 @@
       "topicsLabel": "Topics:",
       "suggestedSections": "{count, plural, one {# section with a suggested topic} other {# sections with a suggested topic}}",
       "reviewTopics": "Review topics",
-      "assignTopics": "Assign topics",
       "excludedFragments": "{count, plural, one {# excluded fragment} other {# excluded fragments}}",
-      "unassignedSection": "{count, plural, one {# section with no topic} other {# sections with no topic}}",
       "delete": "Delete",
       "deleteTitle": "Delete «{name}»?",
       "deleteBody": "The file and its fragments will be deleted. This cannot be undone.",
       "openOriginal": "View original",
-      "search": "Search by file name"
+      "search": "Search by file name",
+      "replaceFailed": "The new copy is ready, but the previous copy of “{name}” could not be deleted.",
+      "stuckNote": "It is taking longer than usual. You can wait, or delete it and upload it again.",
+      "deletedToast": "The document has been deleted."
     },
     "questions": {
       "approved": "Approved",
       "approvedToast": "Question approved. Your students can now see it.",
       "correct": "Correct answer",
       "editTitle": "Edit question",
-      "emptyBody": "Ask the tutor for new questions on a topic. You'll review them here before they reach your students.",
       "emptyTitle": "All caught up: no pending questions",
       "generating": "Generating new questions…",
       "keyCheckDisagrees": "The automatic check does not match the key: it chose {options}. It can be wrong too: solve the question yourself before approving it.",
@@ -1489,15 +1464,11 @@
       "keyCheckNoRight": "The automatic check sees no right option. It can be wrong too: solve the question yourself before approving it.",
       "keyCheckSeveral": "The automatic check sees more than one possible option: {options}. It can be wrong too: make sure only one is right before approving it.",
       "lead": "The tutor drafts questions from the material. Only the ones you approve reach your students.",
-      "loadError": "We couldn't load the questions",
       "option": "Option {n}",
       "pageTitle": "Questions",
       "pending": "Pending",
       "rejected": "Rejected",
-      "rejectedNote": "Rejected on {date}",
-      "rejectedReason": "Reason: it isn't based on the course material.",
       "rejectedToast": "Question rejected. Your students won't see it.",
-      "request": "Request new questions",
       "saveApprove": "Save and approve",
       "statement": "Question text",
       "tabsLabel": "Question status",
@@ -1544,17 +1515,10 @@
       "activityBasis": "Messages to the tutor, exercises submitted and quizzes completed.",
       "activityTitle": "Activity per week",
       "back": "Back to the dashboard",
-      "examplesTitle": "Example mistakes",
-      "inactiveDetail": "Their last activity was on {date}.",
       "lastSeen": "Last seen on {date}",
-      "loadError": "We couldn't load the data",
-      "openConversation": "See their conversations",
       "pageTitle": "Student who may need help",
-      "rateDetail": "6 of 10 exercises with mistakes in the last two weeks.",
-      "times": "{count} times",
       "week": "Week of {date}",
       "whyTitle": "Why they're listed",
-      "items": "{count, plural, one {# activity} other {# activities}}",
       "colWeek": "Week",
       "colMessages": "Messages",
       "colExercises": "Exercises",
@@ -1564,22 +1528,12 @@
     },
     "shell": {
       "nav": {
-        "conversations": "Conversations",
-        "courses": "My courses",
-        "dashboard": "Dashboard",
-        "questions": "Questions"
+        "courses": "My courses"
       },
       "role": "Teacher"
     },
     "tutorSettings": {
-      "back": "Back to the course",
-      "discard": "Discard",
-      "keepEditing": "Keep editing",
-      "lastSaved": "Last saved: {date}",
       "lead": "Choose how the tutor behaves with your students in this course. You can change it at any time.",
-      "leave": "Leave without saving",
-      "leaveBody": "You have unsaved changes to the tutor settings. If you leave now, they will be lost.",
-      "leaveTitle": "Leave without saving?",
       "level": {
         "advanced": "Advanced",
         "advancedHelp": "Short explanations that get straight to the point.",
@@ -1589,7 +1543,6 @@
         "intermediateHelp": "Full explanations that assume the basic concepts.",
         "legend": "Course level"
       },
-      "loadError": "We couldn't load the settings",
       "pageTitle": "Tutor settings",
       "policy": {
         "direct": "Direct solutions allowed",
@@ -1617,8 +1570,6 @@
       "save": "Save changes",
       "saveFailed": "We couldn't save your changes. They're still on screen, so try again.",
       "saved": "Saved · {date}",
-      "showPreview": "See an example",
-      "title": "Tutor settings",
       "tone": {
         "formal": "Formal",
         "formalHelp": "Formal address and an academic register.",
@@ -1632,23 +1583,10 @@
     },
     "student": {
       "pageTitle": "Student",
-      "subtitle": "Student · {course}",
-      "period": "Period",
       "activityTitle": "Activity",
       "progressTitle": "Progress by topic",
       "errorsTitle": "Most frequent error types",
-      "atRiskReason": "Listed here because they have had no activity for 7 days and 6 of their last 10 exercises have mistakes.",
-      "errorTypeTitle": "“{type}” mistakes",
-      "errorTypeLead": "Each mistake links to the exercise or conversation where it happened.",
-      "where": "See where it happened",
-      "backToRecord": "Back to the record",
-      "emptyTitle": "{name} has no activity yet",
-      "emptyBody": "Once they use the tutor, submit exercises or take quizzes, you'll see their progress and mistakes here.",
-      "loadError": "We couldn't load the student's data",
       "notStarted": "No activity on this topic yet.",
-      "sessions": "{count, plural, one {# session} other {# sessions}}",
-      "exercises": "{count, plural, one {# exercise} other {# exercises}}",
-      "quizzes": "{count, plural, one {# quiz} other {# quizzes}}",
       "mistakesLead": "The mistakes in their exercises, by topic and type. Each example opens the feedback.",
       "noMistakesTitle": "{name} has no recorded mistakes yet",
       "noMistakesBody": "When they send exercises with mistakes, they appear here with their type and topic.",
@@ -1668,8 +1606,6 @@
     },
     "topics": {
       "pageTitle": "Course topics",
-      "title": "Course topics",
-      "back": "Back to the course",
       "lead": "Topics are the course's learning objectives. Mistakes, quizzes, the dashboard and progress are grouped by these topics.",
       "listLabel": "Topics, in order",
       "up": "Move up",
@@ -1686,37 +1622,36 @@
       "emptyTitle": "No topics yet",
       "emptyBody": "Topics are the course's learning objectives. Create the first one, then assign each document or section to its topics.",
       "deleteTitle": "Delete “{name}”?",
-      "deleteBody": "{count} sections will have no topic. Mistakes already recorded keep the topic's name, marked as deleted.",
+      "deleteBody": "{count, plural, one {# section will have no topic.} other {# sections will have no topic.}} Mistakes already recorded keep the topic's name, marked as deleted.",
       "deleteConfirm": "Delete topic",
-      "loadError": "We couldn't load the topics",
       "unassignedTitle": "Some sections have no topic",
       "unassignedBody": "Assign them a topic so their mistakes and progress are grouped correctly.",
       "assign": "Assign topics",
-      "manage": "Manage topics",
-      "deletedSuffix": "they belonged to the deleted topic “{name}”",
       "sections": "{count, plural, one {# section assigned} other {# sections assigned}}",
       "handle": "Move “{name}”",
       "handleHelp": "Drag to reorder, use the ↑ ↓ arrow keys or press for options.",
       "movedTo": "“{name}” is now in position {position}.",
-      "moveFailed": "The order could not be saved. Try again."
+      "moveFailed": "The order could not be saved. Try again.",
+      "deleteQuestions": "{count, plural, one {# quiz question on this topic} other {The # quiz questions on this topic}} will be deleted too, approved ones included. This cannot be undone.",
+      "deleteQuestionsUnknown": "Its quiz questions will be deleted too, approved ones included. This cannot be undone."
     },
     "topicAssignment": {
       "pageTitle": "Assign topics",
-      "title": "Assign topics",
       "lead": "Check each section's topic. Suggested topics don't count until you confirm them.",
       "topicFor": "Section topic",
       "none": "No topic",
       "suggested": "Suggested",
       "confirmed": "Confirmed",
-      "confirmLabel": "Confirmed",
-      "confirmAll": "Confirm all",
       "save": "Save topics",
       "saved": "Topics saved. Only confirmed topics count.",
       "suggestionsError": "We couldn't load the suggestions. You can assign the topics by hand.",
-      "loadError": "We couldn't load the sections",
+      "loadError": "We couldn't load this document's sections. Reload the page to see them.",
       "listLabel": "Document sections",
       "page": "p. {page}",
-      "pages": "pp. {first}–{last}"
+      "pages": "pp. {first}–{last}",
+      "noMaterialTitle": "No material is validated",
+      "noMaterialBody": "You already have topics. Validate a document and you will be able to assign a topic to each of its sections here.",
+      "goToMaterial": "Go to the material"
     },
     "test": {
       "pageTitle": "Pre-test and post-test",
@@ -1743,7 +1678,7 @@
       "openBody": "The questions will be frozen: you will not be able to add, change or remove questions, so the pre-test and the post-test measure the same thing.",
       "openConfirm": "Open",
       "needQuestions": "Add questions to be able to open it.",
-      "locked": "The questions can no longer change: the pre-test has been opened.",
+      "locked": "The questions can no longer change: the test has already been opened.",
       "questionsTitle": "Questions ({count})",
       "questionsLabel": "Test questions",
       "topic": "Topic: {topic}",
@@ -1811,7 +1746,7 @@
     "no_questions": "Your teacher hasn't published any questions yet.",
     "not_current_question": "That question is no longer the current one. Reload to continue the quiz.",
     "quiz_completed": "This quiz is already finished.",
-    "test_locked": "The questions can no longer change: the pre-test has been opened.",
+    "test_locked": "The questions can no longer change: the test has already been opened.",
     "test_empty": "Add questions before opening the test.",
     "test_not_open": "This test is not open.",
     "test_already_done": "You have already taken this test.",

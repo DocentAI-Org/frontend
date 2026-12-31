@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { listQuestionnaires } from "@/lib/api/admin";
+import { errorMessageKey } from "@/lib/api/errors";
 
 import { deleteQuestionnaireAction, setQuestionnaireStatusAction } from "../actions";
 import { QuestionnaireForm } from "./QuestionnaireForm";
@@ -16,13 +19,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Study questionnaires for the study team (013 US1, requirement P4). */
-export default async function QuestionnairesPage() {
+export default async function QuestionnairesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
   const t = await getTranslations("admin.questionnaires");
+  const tAll = await getTranslations();
   const questionnaires = await listQuestionnaires();
   return (
     <div className="flex max-w-4xl flex-col gap-6">
       <PageHeader title={t("title")} lead={t("lead")} />
       <p className="max-w-2xl text-sm text-fg-muted">{t("codeHelp", { code: "{study_ref}" })}</p>
+      {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
       {!questionnaires.ok ? (
         <ErrorState code={questionnaires.code} />
       ) : questionnaires.data.length === 0 ? (
@@ -59,12 +65,17 @@ export default async function QuestionnairesPage() {
                           {q.status === "open" ? t("close") : t("reopen")}
                         </Button>
                       </form>
-                      <form action={deleteQuestionnaireAction}>
-                        <input type="hidden" name="id" value={q.id} />
-                        <Button type="submit" variant="ghost">
-                          {t("delete")}
-                        </Button>
-                      </form>
+                      <ConfirmDialog
+                        trigger={t("delete")}
+                        triggerVariant="ghost"
+                        title={t("deleteTitle", { title: q.title })}
+                        body={t("deleteBody")}
+                        confirmLabel={t("deleteConfirm")}
+                        cancelLabel={tAll("common.actions.cancel")}
+                        confirmVariant="danger"
+                        action={deleteQuestionnaireAction}
+                        fields={{ id: q.id }}
+                      />
                     </div>
                   </td>
                 </tr>

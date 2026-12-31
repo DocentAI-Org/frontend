@@ -145,11 +145,58 @@ test.describe("US3 material", () => {
 
     await upload(page, "ecuaciones.md", MARKDOWN);
     await expect(page.getByRole("dialog")).toContainText(/ya existe un documento con este nombre/i);
+    await expect(page.getByRole("dialog")).toContainText(/no usará la copia nueva hasta que la valides/i);
     await page.getByRole("dialog").getByRole("button", { name: /reemplazar/i }).click();
 
     await expect(page.getByRole("listitem").filter({ hasText: "ecuaciones.md" }).filter({ has: page.getByText(/pendiente de validar/i) })).toHaveCount(1, {
       timeout: 20_000
     });
+  });
+
+  scenario("002-US3-AS2b", "a replacement that cannot be processed keeps the original", async ({ page }) => {
+    await courseMaterial(page);
+    await readyDocument(page);
+
+    await upload(page, "ecuaciones.md", "");
+    await page.getByRole("dialog").getByRole("button", { name: /reemplazar/i }).click();
+
+    const rows = page.getByRole("listitem").filter({ hasText: "ecuaciones.md" });
+    await expect(rows.getByText(/no se ha encontrado texto/i)).toBeVisible({ timeout: 20_000 });
+    await expect(rows.filter({ has: page.getByText(/pendiente de validar/i) })).toHaveCount(1);
+  });
+
+  scenario("002-US3-AS2c", "every repeated file is asked about", async ({ page }) => {
+    await courseMaterial(page);
+    await readyDocument(page, "uno.md");
+    await readyDocument(page, "dos.md");
+
+    await page.getByLabel(/selecciona archivos/i).setInputFiles(
+      ["uno.md", "dos.md"].map((name) => ({ name, mimeType: "text/markdown", buffer: Buffer.from(MARKDOWN) }))
+    );
+    for (const name of ["uno.md", "dos.md"]) {
+      await expect(page.getByRole("dialog")).toContainText(name);
+      await page.getByRole("dialog").getByRole("button", { name: /conservar ambos/i }).click();
+    }
+
+    for (const name of ["uno.md", "dos.md"]) {
+      await expect(page.getByRole("listitem").filter({ hasText: name }).filter({ has: page.getByText(/pendiente de validar/i) })).toHaveCount(2, {
+        timeout: 20_000
+      });
+    }
+  });
+
+  scenario("001-US2-AS3b", "a document that could not be deleted says so and stays", async ({ page, mock }) => {
+    await courseMaterial(page);
+    await upload(page, "escaneo.pdf", "not a real pdf", "application/pdf");
+    const row = page.getByRole("listitem").filter({ hasText: "escaneo.pdf" });
+    await expect(row.getByRole("button", { name: /eliminar/i })).toBeVisible({ timeout: 20_000 });
+    await mock.faults(["document_delete_fails"]);
+
+    await row.getByRole("button", { name: /eliminar/i }).click();
+    await page.getByRole("dialog").getByRole("button", { name: /eliminar/i }).click();
+
+    await expect(page.getByRole("alert").filter({ hasText: /no podemos conectar/i })).toBeVisible();
+    await expect(row).toBeVisible();
   });
 
   scenario("002-US3-AS4", "the original file opens through a short-lived link", async ({ page }) => {

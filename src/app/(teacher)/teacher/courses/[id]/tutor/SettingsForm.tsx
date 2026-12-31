@@ -1,12 +1,13 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
+import { LeaveGuard } from "@/components/LeaveGuard";
 import type { Schemas } from "@/lib/api/client";
+import { reach } from "@/lib/reach";
 
 import { saveSettingsAction } from "./actions";
 
@@ -34,39 +35,16 @@ const OPTION_KEYS: Record<string, string> = {
 export function SettingsForm({ courseId, initial }: { courseId: string; initial: Schemas["TutorSettings"] }) {
   const t = useTranslations("teacher.tutorSettings");
   const format = useFormatter();
-  const router = useRouter();
   const [saved, setSaved] = useState<Values>({ level: initial.level, tone: initial.tone, solution_policy: initial.solution_policy });
   const [values, setValues] = useState<Values>(saved);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
-  const [leaveTo, setLeaveTo] = useState<string | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
   const dirty = JSON.stringify(values) !== JSON.stringify(saved);
-
-  // Warns before closing the tab and before following an in-app link (001 US3 AS3).
-  useEffect(() => {
-    if (!dirty) return;
-    const beforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
-    const onClick = (event: MouseEvent) => {
-      const link = (event.target as Element | null)?.closest("a[href]");
-      if (!link || link.getAttribute("target") === "_blank") return;
-      event.preventDefault();
-      event.stopPropagation();
-      setLeaveTo(link.getAttribute("href"));
-      dialog.current?.showModal();
-    };
-    window.addEventListener("beforeunload", beforeUnload);
-    document.addEventListener("click", onClick, true);
-    return () => {
-      window.removeEventListener("beforeunload", beforeUnload);
-      document.removeEventListener("click", onClick, true);
-    };
-  }, [dirty]);
 
   function save() {
     startTransition(async () => {
-      const result = await saveSettingsAction(courseId, values);
+      const result = await reach(saveSettingsAction(courseId, values));
       if (result.ok) {
         setSaved(values);
         setSavedAt(result.updatedAt);
@@ -152,34 +130,7 @@ export function SettingsForm({ courseId, initial }: { courseId: string; initial:
         </p>
       </aside>
 
-      <dialog
-        ref={dialog}
-        aria-labelledby="leave-title"
-        className="m-auto w-full max-w-md rounded-xl border border-border bg-surface-raised p-0 text-fg shadow-lg backdrop:bg-neutral-900/50"
-      >
-        <div className="flex flex-col gap-4 p-6">
-          <h2 id="leave-title" className="text-xl font-semibold text-fg">
-            {t("leaveTitle")}
-          </h2>
-          <p className="text-fg-muted">{t("leaveBody")}</p>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button type="button" variant="secondary" onClick={() => dialog.current?.close()}>
-              {t("keepEditing")}
-            </Button>
-            <Button
-              type="button"
-              variant="danger"
-              onClick={() => {
-                dialog.current?.close();
-                setSaved(values);
-                if (leaveTo) router.push(leaveTo as Parameters<typeof router.push>[0]);
-              }}
-            >
-              {t("leave")}
-            </Button>
-          </div>
-        </div>
-      </dialog>
+      <LeaveGuard isDirty={() => dirty} />
     </div>
   );
 }

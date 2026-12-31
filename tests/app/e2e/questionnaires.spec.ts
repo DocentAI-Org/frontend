@@ -51,6 +51,14 @@ test.describe("013 US1 the study team publishes questionnaires", () => {
     await row(page, "Confianza").getByRole("button", { name: /reabrir/i }).click();
     await expect(row(page, "Confianza")).toContainText(/abierto/i);
     await row(page, "Confianza").getByRole("button", { name: /eliminar/i }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText(/las respuestas no se borran/i);
+    await expectAccessible(page);
+    await dialog.getByRole("button", { name: /cancelar/i }).click();
+    await expect(row(page, "Confianza")).toBeVisible();
+
+    await row(page, "Confianza").getByRole("button", { name: /eliminar/i }).click();
+    await dialog.getByRole("button", { name: /eliminar cuestionario/i }).click();
     await expect(row(page, "Confianza")).toHaveCount(0);
   });
 });

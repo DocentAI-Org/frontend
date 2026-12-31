@@ -14,7 +14,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { listUsers } from "@/lib/api/admin";
 import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
-import { apiQuery, listState } from "@/lib/list";
+import { apiQuery, listState, toSearch } from "@/lib/list";
 
 import { eraseStudentAction } from "../actions";
 
@@ -58,6 +58,7 @@ export default async function UsersPage({
   // The result of an erasure (spec 017): counts only, never who it was.
   const erased = one(params.erased) === "1" ? Object.fromEntries(COUNTS.map((key) => [key, Number(one(params[key])) || 0])) : null;
   const eraseError = one(params.erase_error);
+  const kept = toSearch({ q: params.q, role: params.role, status: params.status, sort: params.sort, shown: params.shown }).toString();
   const eraseButton = (user: Schemas["AdminUser"]) =>
     user.role === "student" && (
       <ConfirmDialog
@@ -73,7 +74,7 @@ export default async function UsersPage({
         cancelLabel={tAll("common.actions.cancel")}
         confirmVariant="danger"
         action={eraseStudentAction}
-        fields={{ id: user.id, name: user.display_name }}
+        fields={{ id: user.id, name: user.display_name, list: kept }}
       />
     );
   // Pseudonymous students have no email; their code is their name (001 FR-043).

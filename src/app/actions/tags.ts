@@ -26,8 +26,11 @@ export async function setTagOnCourse(tagId: string, courseId: string, on: boolea
 }
 
 /** From the confirmation dialog: deletes the tag and refreshes both course lists. */
-export async function deleteTagAction(form: FormData) {
-  await deleteCourseTag(String(form.get("tag_id")));
-  revalidatePath("/teacher/courses");
-  revalidatePath("/student/courses");
+export async function deleteTagAction(form: FormData): Promise<TagResult> {
+  const result = outcome(await deleteCourseTag(String(form.get("tag_id"))));
+  if (result.ok) {
+    revalidatePath("/teacher/courses");
+    revalidatePath("/student/courses");
+  }
+  return result;
 }

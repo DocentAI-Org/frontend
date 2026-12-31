@@ -11,7 +11,7 @@ import { ListToolbar } from "@/components/ListToolbar";
 import { NoMatches } from "@/components/NoMatches";
 import { Select } from "@/components/Select";
 import { listCourseStudents } from "@/lib/api/courses";
-import { type ConversationFilters, listCourseConversations, listCourseSubmissions } from "@/lib/api/review";
+import { type ConversationFilters, listCourseConversations, listReviewedSubmissions } from "@/lib/api/review";
 import { apiQuery, listState } from "@/lib/list";
 import { routes } from "@/lib/routes";
 
@@ -67,18 +67,13 @@ export default async function ConversationsPage({
   // Both sources take the search and order; the merged list shows the first `shown` (spec 016).
   const [conversations, submissions, students] = await Promise.all([
     listCourseConversations(id, { ...filters, ...searched }, list.shown),
-    listCourseSubmissions(id, { student_id: filters.student_id, from: filters.from, ...searched }, list.shown),
-    listCourseStudents(id)
+    listReviewedSubmissions(id, { ...filters, ...searched }, list.shown),
+    listCourseStudents(id, {}, Infinity)
   ]);
   if (!conversations.ok) return <ErrorState code={conversations.code} />;
   if (!submissions.ok) return <ErrorState code={submissions.code} />;
 
-  const exercises = submissions.data.items.filter(
-    (s) => (!filters.has_no_source || s.explanation_kind === "no_source") && (!filters.has_correction || s.flag !== null)
-  );
-  // The flags are filtered here, so the exercises' total is what came back when one is on.
-  const total =
-    conversations.data.total + (filters.has_no_source || filters.has_correction ? exercises.length : submissions.data.total);
+  const total = conversations.data.total + submissions.data.total;
   const merged: Row[] = [
     ...conversations.data.items.map((c) => ({
       key: c.id,
@@ -90,7 +85,7 @@ export default async function ConversationsPage({
       noSource: c.has_no_source,
       corrected: c.has_correction
     })),
-    ...exercises.map((s) => ({
+    ...submissions.data.items.map((s) => ({
       key: s.id,
       href: routes.teacherSubmission(id, s.id),
       student: s.student_name,

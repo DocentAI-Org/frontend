@@ -15,6 +15,7 @@ export async function ReviewedAnswer({
   courseId,
   target,
   path,
+  back = "",
   text,
   kind,
   citations,
@@ -24,6 +25,8 @@ export async function ReviewedAnswer({
   courseId: string;
   target: { kind: "message" | "submission"; id: string };
   path: string;
+  /** The page's `?back=`, kept when the correction is removed. */
+  back?: string;
   text: string;
   kind: "answer" | "hint" | "no_source";
   citations: Schemas["Citation"][];
@@ -63,7 +66,7 @@ export async function ReviewedAnswer({
               cancelLabel={t("common.actions.cancel")}
               confirmVariant="danger"
               action={removeFlagAction}
-              fields={{ course_id: courseId, kind: target.kind, target_id: target.id, path }}
+              fields={{ course_id: courseId, kind: target.kind, target_id: target.id, path, back }}
             />
           )}
         </div>

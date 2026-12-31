@@ -1,9 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useRef, useState } from "react";
 
 import { samePhrase } from "@/lib/phrase";
+import { reach } from "@/lib/reach";
 
+import { Alert } from "./Alert";
 import { Button, type ButtonVariant } from "./Button";
 import { Icon } from "./Icon";
 import { TextField } from "./TextField";
@@ -49,20 +52,27 @@ export function ConfirmDialog({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const t = useTranslations("errors");
   const [typed, setTyped] = useState("");
+  const [unreachable, setUnreachable] = useState(false);
   const blocked = confirmPhrase !== undefined && !samePhrase(typed, confirmPhrase);
+  const open = () => {
+    setUnreachable(false);
+    dialog.current?.showModal();
+  };
   return (
     <>
       {triggerClassName ? (
-        <button type="button" className={triggerClassName} aria-label={triggerLabel} onClick={() => dialog.current?.showModal()}>
+        <button type="button" className={triggerClassName} aria-label={triggerLabel} onClick={open}>
           {triggerIcon && <Icon name={triggerIcon} />}
           <span>{trigger}</span>
         </button>
       ) : (
-        <Button type="button" variant={triggerVariant} icon={triggerIcon} aria-label={triggerLabel} onClick={() => dialog.current?.showModal()}>
+        <Button type="button" variant={triggerVariant} icon={triggerIcon} aria-label={triggerLabel} onClick={open}>
           {trigger}
         </Button>
       )}
+      {unreachable && <Alert tone="danger">{t("api_unreachable")}</Alert>}
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
@@ -70,7 +80,13 @@ export function ConfirmDialog({
         className="m-auto w-full max-w-md rounded-xl border border-border bg-surface-raised p-0 text-fg shadow-lg backdrop:bg-neutral-900/50"
         data-component="ConfirmDialog"
       >
-        <form action={action} className="flex flex-col gap-4 p-6">
+        <form
+          action={async (form) => {
+            // The action reports its own failures; this is a call that never reached the server.
+            const result = await reach((async () => (await action(form), { ok: true }))());
+            setUnreachable(!result.ok);
+          }}
+          className="flex flex-col gap-4 p-6">
           {Object.entries(fields).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}

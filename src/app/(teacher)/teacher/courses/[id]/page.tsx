@@ -15,7 +15,7 @@ import { NoMatches } from "@/components/NoMatches";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getTeacherCourse, listCourseStudents } from "@/lib/api/courses";
 import { errorMessageKey } from "@/lib/api/errors";
-import { apiQuery, listState } from "@/lib/list";
+import { apiQuery, listState, toSearch } from "@/lib/list";
 import { routes } from "@/lib/routes";
 
 import { regenerateCodeAction, revokeStudentAction, setCodeActiveAction } from "./actions";
@@ -56,7 +56,7 @@ export default async function TeacherCoursePage({
   const code = course.data.class_code;
   // Built from the app's own route, not the API's invitation_path (003 FR-004).
   const link = `${await appOrigin()}${routes.join(code)}`;
-  const fields = { course_id: id };
+  const fields = { course_id: id, list: toSearch({ q: query.q, sort: query.sort, shown: query.shown }).toString() };
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -122,6 +122,7 @@ export default async function TeacherCoursePage({
             />
             <form action={setCodeActiveAction}>
               <input type="hidden" name="course_id" value={id} />
+              <input type="hidden" name="list" value={fields.list} />
               <input type="hidden" name="active" value={String(!course.data.class_code_active)} />
               <Button type="submit" variant="ghost" icon={course.data.class_code_active ? "lock" : "check"}>
                 {course.data.class_code_active ? t("teacher.course.code.disable") : t("teacher.course.code.enable")}
