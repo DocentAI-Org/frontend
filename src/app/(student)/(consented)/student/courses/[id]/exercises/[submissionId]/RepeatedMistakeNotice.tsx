@@ -7,6 +7,7 @@ import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { errorMessageKey } from "@/lib/api/errors";
+import { UNREACHABLE, orUnreachable } from "@/lib/unreachable";
 
 import { type ReviewResult, reviewAction } from "./actions";
 
@@ -62,7 +63,7 @@ export function RepeatedMistakeNotice({
     setError(null);
     setPending(which);
     startTransition(async () => {
-      const result = await reviewAction(courseId, submissionId, which === "practice");
+      const result = await orUnreachable(reviewAction(courseId, submissionId, which === "practice"), { code: UNREACHABLE });
       // Only reached on failure: success redirects.
       setError(result);
       setPending(null);

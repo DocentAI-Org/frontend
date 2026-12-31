@@ -43,6 +43,7 @@ export default async function ExercisePage({
       />
       <ExerciseForm
         courseId={id}
+        acknowledged={course.data.disclosure_acknowledged}
         allowance={allowance.data}
         initialProblem={problem?.slice(0, 2000)}
       />

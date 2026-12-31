@@ -6,11 +6,14 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
+import { FocusedHeading } from "@/components/FocusedHeading";
 import { Icon } from "@/components/Icon";
 import { MathText } from "@/components/MathText";
 import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
 import type { TestPhase } from "@/lib/api/course-tests";
+import { routes } from "@/lib/routes";
+import { UNREACHABLE, orUnreachable } from "@/lib/unreachable";
 
 import { submitTestAction } from "./actions";
 
@@ -60,10 +63,10 @@ export function TestForm({
   if (sent) {
     return (
       <section aria-labelledby={`${ids}-thanks`} className="flex flex-col gap-2 rounded-xl border border-success-300 bg-success-50 p-6">
-        <h2 id={`${ids}-thanks`} className="flex items-center gap-2 text-xl font-semibold text-success-800">
+        <FocusedHeading id={`${ids}-thanks`} className="flex items-center gap-2 text-xl font-semibold text-success-800">
           <Icon name="check" className="size-5 shrink-0" />
           {t("thanksTitle")}
-        </h2>
+        </FocusedHeading>
         <p className="text-fg">{t("thanks", { phase: phaseName })}</p>
       </section>
     );
@@ -71,13 +74,10 @@ export function TestForm({
 
   const send = () =>
     startTransition(async () => {
-      const outcome = await submitTestAction(
-        courseId,
-        phase,
-        questions.map((q) => ({ question_id: q.id, choice: choices[q.id] }))
-      );
+      const answers = questions.map((q) => ({ question_id: q.id, choice: choices[q.id] }));
+      const outcome = await orUnreachable(submitTestAction(courseId, phase, answers), { ok: false as const, code: UNREACHABLE });
       if (outcome.ok) setSent(true);
-      else if (outcome.code === "consent_required") router.push("/student/consent");
+      else if (outcome.code === "consent_required") router.push(`/student/consent?next=${encodeURIComponent(routes.studentTest(courseId, phase))}` as never);
       else {
         setError(outcome.code);
         setConfirming(false);
