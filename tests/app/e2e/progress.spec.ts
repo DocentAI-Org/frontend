@@ -150,7 +150,7 @@ test.describe("009 US2 the teacher's student page", () => {
     await page.getByRole("link", { name: /lucas herrera/i }).first().click();
 
     const table = page.getByRole("table");
-    await expect(table.getByRole("columnheader", { name: /cuestionarios/i })).toBeVisible();
+    await expect(table.getByRole("columnheader", { name: /quizzes/i })).toBeVisible();
     await expect(table.getByRole("row").last()).toContainText(/1$/);
   });
 });

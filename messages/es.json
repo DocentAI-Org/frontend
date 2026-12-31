@@ -20,7 +20,6 @@
       "emptyBody": "Los cursos aparecerán aquí cuando el profesorado los cree.",
       "emptyTitle": "Todavía no hay cursos",
       "lead": "Todos los cursos de la plataforma. Solo su profesor/a puede ver su contenido.",
-      "loadError": "No hemos podido cargar los cursos",
       "pageTitle": "Cursos",
       "tableCaption": "Cursos de la plataforma",
       "title": "Cursos",
@@ -40,7 +39,6 @@
     },
     "teacherNew": {
       "back": "Volver a usuarios",
-      "createAnother": "Crear otra cuenta",
       "createdBody": "La cuenta de {name} ({email}) ya está activa. Comparte esta contraseña inicial por un canal seguro.",
       "createdTitle": "Cuenta creada",
       "email": "Correo electrónico",
@@ -65,8 +63,7 @@
       "create": "Crear cuenta de profesor/a",
       "emptyBody": "Empieza creando la primera cuenta de profesor/a. Los estudiantes se unirán después con el código de su curso.",
       "emptyTitle": "Aún no hay más usuarios",
-      "lead": "Cuentas de la plataforma. Aquí solo se crean cuentas de profesorado; los estudiantes se unen con el código de su curso.",
-      "loadError": "No hemos podido cargar los usuarios",
+      "lead": "Cuentas de la plataforma. Aquí creas las del profesorado y las cuentas seudónimas de estudiantes; los estudiantes entran en cada curso con su código.",
       "pageTitle": "Usuarios",
       "role": {
         "admin": "Administración",
@@ -116,15 +113,13 @@
       "errorSummary": "Revisa el campo marcado para crear las cuentas.",
       "submit": "Crear cuentas",
       "creating": "Creando cuentas…",
-      "error": "No hemos podido crear las cuentas. Inténtalo de nuevo.",
       "createdTitle": "Cuentas creadas",
       "warning": "Guarda o descarga ahora estos datos: las contraseñas no se volverán a mostrar.",
       "colCode": "Código",
       "colPassword": "Contraseña inicial",
       "tableCaption": "Cuentas creadas",
       "copyAll": "Copiar todo",
-      "download": "Descargar CSV",
-      "createMore": "Crear más cuentas"
+      "download": "Descargar CSV"
     },
     "studyExport": {
       "pageTitle": "Datos del estudio",
@@ -205,11 +200,9 @@
   },
   "common": {
     "a11y": {
-      "closeMenu": "Cerrar menú",
       "homeLink": "DocentAI, inicio",
       "language": "Idioma",
       "mainNav": "Navegación principal",
-      "openMenu": "Abrir menú",
       "required": "obligatorio",
       "skipToContent": "Saltar al contenido",
       "userMenu": "Menú de usuario"
@@ -279,12 +272,9 @@
       "deniedBody": "Esta página es de otro rol o de un curso en el que no estás. Si crees que es un error, habla con tu profesor/a o con la administración.",
       "deniedPageTitle": "Acceso denegado",
       "deniedTitle": "No tienes acceso a esta página",
-      "generic": "Algo ha salido mal. Inténtalo de nuevo en un momento.",
       "goHome": "Ir a mi inicio",
-      "network": "Parece que no hay conexión. Revisa tu internet e inténtalo de nuevo.",
       "notFoundBody": "Puede que el enlace tenga un error o que la página ya no exista.",
-      "notFoundTitle": "No encontramos esta página",
-      "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión para continuar."
+      "notFoundTitle": "No encontramos esta página"
     },
     "imfahe": {
       "aboutLink": "Acerca de DocentAI",
@@ -310,7 +300,6 @@
     },
     "states": {
       "empty": "Todavía no hay nada por aquí.",
-      "errorBody": "Ha habido un problema de conexión. Revisa tu internet e inténtalo de nuevo.",
       "errorTitle": "No hemos podido cargar esto",
       "loading": "Cargando…"
     },
@@ -319,10 +308,6 @@
       "system": "Tema del sistema",
       "light": "Tema claro",
       "dark": "Tema oscuro"
-    },
-    "decision": {
-      "why": "¿Por qué?",
-      "hide": "Ocultar explicación"
     },
     "record": {
       "errorTypeLabel": "Tipo de error:",
@@ -335,8 +320,6 @@
         "progress": "En progreso",
         "mastered": "Dominado"
       },
-      "masteryBasis": "Porque has resuelto bien {right} de los últimos {total} ejercicios de este tema.",
-      "masteryBasisTeacher": "Porque ha resuelto bien {right} de sus últimos {total} ejercicios de este tema.",
       "times": "{count, plural, one {# vez} other {# veces}}",
       "provisional": "Los tipos de error son provisionales: el equipo educativo todavía los está revisando.",
       "byTopic": "Errores por tema",
@@ -392,7 +375,7 @@
       "provisional": "Criterios provisionales: el equipo educativo todavía los está revisando (se indica en el panel y en el progreso).",
       "inactive": {
         "legend": "Estudiantes sin actividad",
-        "help": "Marca a un estudiante como alguien que puede necesitar ayuda cuando lleva estos días sin escribir al tutor, enviar ejercicios ni hacer cuestionarios."
+        "help": "Marca a un estudiante como alguien que puede necesitar ayuda cuando lleva estos días sin escribir al tutor, enviar ejercicios ni hacer quizzes."
       },
       "error_rate": {
         "legend": "Proporción de errores",
@@ -408,7 +391,7 @@
       },
       "mastery": {
         "legend": "Dominio de un tema",
-        "help": "El nivel de cada tema sale de las últimas actividades (ejercicios y preguntas de cuestionario): la media de aciertos decide si está empezando, en progreso o dominado."
+        "help": "El nivel de cada tema sale de las últimas actividades (ejercicios y preguntas de quiz): la media de aciertos decide si está empezando, en progreso o dominado."
       },
       "field": {
         "inactiveEnabled": "Avisar de estudiantes sin actividad",
@@ -424,14 +407,14 @@
         "progressing": "En progreso desde (%)",
         "mastered": "Dominado desde (%)",
         "quizAdaptive": "Empezar según el dominio del estudiante e insistir en sus temas flojos",
-        "quizLength": "Preguntas por cuestionario (1-30)",
+        "quizLength": "Preguntas por quiz (1-30)",
         "quizStreak": "Aciertos o fallos seguidos que cambian el nivel (1-10)",
         "quizStartLevel": "Dificultad inicial sin datos suficientes (1 fácil, 2 media, 3 difícil)",
         "overcomeAfter": "Ejercicios bien seguidos en el tema para darlo por superado (1-20)"
       },
       "quiz": {
-        "legend": "Cuestionarios",
-        "help": "Cuántas preguntas tiene cada cuestionario, cuántos aciertos o fallos seguidos cambian el nivel y dónde empieza. Si es adaptativo, empieza en el nivel de dominio del estudiante y, con todos los temas, insiste en sus temas más flojos."
+        "legend": "Quizzes",
+        "help": "Cuántas preguntas tiene cada quiz, cuántos aciertos o fallos seguidos cambian el nivel y dónde empieza. Si es adaptativo, empieza en el nivel de dominio del estudiante y, con todos los temas, insiste en sus temas más flojos."
       }
     },
     "list": {
@@ -1158,15 +1141,12 @@
   },
   "teacher": {
     "conversations": {
-      "activeFilters": "Filtros activos: {student}",
       "all": "Todos",
       "allTime": "Desde el principio",
       "apply": "Aplicar filtros",
       "back": "Volver a conversaciones",
       "clear": "Quitar filtros",
       "date": "Fecha",
-      "detailLoadError": "No hemos podido cargar la conversación",
-      "detailMeta": "{count} mensajes · {topic}",
       "detailPageTitle": "Conversación",
       "detailTitle": "Conversación con {student}",
       "emptyBody": "Aparecerán aquí cuando tus estudiantes empiecen a usar el tutor.",
@@ -1178,7 +1158,6 @@
       "last7": "Últimos 7 días",
       "lead": "Conversaciones de tus estudiantes con el tutor en este curso. Ellos saben que puedes revisarlas.",
       "listLabel": "Conversaciones",
-      "loadError": "No hemos podido cargar las conversaciones",
       "noResultsBody": "Prueba con otro estudiante, fecha o tema.",
       "noResultsTitle": "Ninguna conversación coincide con los filtros",
       "noSource": "Sin fuente",
@@ -1187,8 +1166,6 @@
       "pageTitle": "Conversaciones",
       "student": "Estudiante",
       "studentLabel": "Estudiante",
-      "title": "Conversaciones",
-      "topic": "Tema",
       "exercise": "Ejercicio",
       "corrected": "Corregida",
       "correctedLabel": "Incluye respuestas que has corregido",
@@ -1216,7 +1193,6 @@
         "lead": "Comparte el código o el enlace. Antes de unirse, cada estudiante verá el nombre del curso y el tuyo.",
         "title": "Invitar a estudiantes"
       },
-      "loadError": "No hemos podido cargar el curso",
       "pageTitle": "Curso",
       "regenBody": "El código {code} dejará de funcionar. Los estudiantes que ya están en el curso no se verán afectados.",
       "regenTitle": "¿Generar un código nuevo?",
@@ -1224,8 +1200,6 @@
         "emptyBody": "Comparte el código {code} o el enlace de invitación para que tus estudiantes se unan.",
         "emptyTitle": "Todavía no hay estudiantes",
         "joined": "Se unió el {date}",
-        "pseudonym": "Seudónimo",
-        "showing": "Mostrando {shown} de {total}",
         "title": "Estudiantes",
         "revoke": "Quitar del curso",
         "revokeTitle": "¿Quitar a {name} del curso?",
@@ -1241,7 +1215,7 @@
         "topics": "Temas",
         "dashboard": "Panel",
         "questions": "Preguntas",
-        "test": "Pre/post-test",
+        "test": "Test inicial/final",
         "criteria": "Criterios",
         "ai": "IA"
       },
@@ -1275,7 +1249,6 @@
       "emptyTitle": "Crea tu primer curso",
       "lead": "Los cursos que has creado. Solo tú los ves.",
       "listLabel": "Cursos",
-      "loadError": "No hemos podido cargar tus cursos",
       "pageTitle": "Mis cursos",
       "title": "Mis cursos",
       "students": "{count, plural, one {# estudiante} other {# estudiantes}}",
@@ -1287,17 +1260,14 @@
       "atRiskTitle": "Estudiantes que pueden necesitar ayuda",
       "byStudent": "Por estudiante",
       "byTopic": "Por tema",
-      "chartLabel": "{label}: {value}",
       "emptyBody": "Verás datos cuando tus estudiantes hayan enviado al menos {messages} mensajes o {exercises} ejercicios en este periodo.",
       "emptyTitle": "El panel necesita más actividad",
       "errorsBasis": "Errores detectados en ejercicios {period, select, 7d {en los últimos 7 días} 30d {en los últimos 30 días} other {desde el inicio del curso}}.",
       "errorsTitleStudent": "Errores repetidos por estudiante",
       "errorsTitleTopic": "Errores repetidos por tema",
-      "groupLabel": "Agrupar errores",
       "last30": "Últimos 30 días",
       "last7": "Últimos 7 días",
       "lead": "Errores que se repiten y estudiantes que pueden necesitar ayuda. Cada dato muestra en qué se basa.",
-      "loadError": "No hemos podido cargar el panel",
       "pageTitle": "Panel",
       "period": "Periodo",
       "reason": {
@@ -1305,14 +1275,10 @@
         "inactiveNever": "Sin actividad desde que se unió, hace {days} días",
         "errorRate": "{mistakes} de {assessed} ejercicios con errores en los últimos {days} días"
       },
-      "title": "Panel del curso",
-      "topPattern": "Más frecuente: {pattern}",
       "why": "Ver por qué",
       "colTopic": "Tema",
       "colStudent": "Estudiante",
       "colErrors": "Errores",
-      "colShare": "Proporción",
-      "errors": "{count, plural, one {# error} other {# errores}}",
       "provisional": "Los criterios y los tipos de error son provisionales: el equipo educativo todavía los está revisando.",
       "emptyNow": "Ahora: {messages} de {messagesNeeded} mensajes y {exercises} de {exercisesNeeded} ejercicios.",
       "viewLabel": "Ver errores",
@@ -1370,8 +1336,6 @@
       "clear": "Ver todos los fragmentos",
       "lead": "Así se ha dividido el documento. El tutor cita estos fragmentos en sus respuestas.",
       "listLabel": "Fragmentos en orden",
-      "loadError": "No hemos podido cargar los fragmentos",
-      "matchLabel": "coincidencia",
       "meta": "{fragments, plural, one {# fragmento} other {# fragmentos}} · {pages, plural, one {# página} other {# páginas}}",
       "noResultsBody": "Prueba con otra palabra o revisa la ortografía.",
       "noResultsTitle": "Ningún fragmento contiene «{query}»",
@@ -1388,7 +1352,6 @@
       "metaNoPages": "{fragments, plural, one {# fragmento} other {# fragmentos}}"
     },
     "material": {
-      "backToCourse": "Volver al curso",
       "documentsTitle": "Documentos del curso",
       "dropzone": "Arrastra archivos aquí o selecciona archivos",
       "dropzoneButton": "Selecciona archivos",
@@ -1402,31 +1365,24 @@
         "size": "Supera el tamaño máximo de 20 MB.",
         "failed": "No se ha podido procesar. Elimínalo y vuelve a subirlo.",
         "interrupted": "El procesamiento se interrumpió. Elimínalo y vuelve a subirlo.",
-        "upload": "No se ha podido subir. Inténtalo de nuevo.",
         "tooLarge": "El archivo es demasiado grande para enviarlo. Divídelo en partes o reduce su tamaño y vuelve a subirlo."
       },
       "formats": "Formatos: PDF, DOCX, Markdown · Tamaño máximo: 20 MB por archivo",
-      "include": "Incluir en la base de conocimiento",
       "keepBoth": "Conservar ambos",
       "lead": "El tutor solo responde con los documentos que validas aquí. Revisa cómo se ha dividido cada uno antes de validarlo.",
-      "loadError": "No hemos podido cargar el material",
       "meta": "{pages, plural, one {# página} other {# páginas}} · {fragments, plural, one {# fragmento} other {# fragmentos}} · subido el {date}",
       "metaNoPages": "{fragments, plural, one {# fragmento} other {# fragmentos}} · subido el {date}",
       "pageTitle": "Material del curso",
-      "rejectedTitle": "No se han subido",
       "replace": "Reemplazar",
       "reviewFragments": "Revisar fragmentos",
       "status": {
         "error": "Error",
         "excluded": "Excluido",
-        "included": "Incluido",
         "processing": "Procesando… separando el documento en fragmentos",
-        "ready": "Listo",
         "uploading": "Subiendo {percent}",
         "validated": "Validado",
         "pending": "Pendiente de validar"
       },
-      "title": "Material del curso",
       "upload": "Subir archivos",
       "uploadsTitle": "Subidas en curso",
       "usingCount": "El tutor usa {used} de {total} documentos.",
@@ -1449,9 +1405,7 @@
       "topicsLabel": "Temas:",
       "suggestedSections": "{count, plural, one {# sección con tema sugerido} other {# secciones con tema sugerido}}",
       "reviewTopics": "Revisar temas",
-      "assignTopics": "Asignar temas",
       "excludedFragments": "{count, plural, one {# fragmento excluido} other {# fragmentos excluidos}}",
-      "unassignedSection": "{count, plural, one {# sección sin tema} other {# secciones sin tema}}",
       "delete": "Eliminar",
       "deleteTitle": "¿Eliminar «{name}»?",
       "deleteBody": "Se borrarán el archivo y sus fragmentos. No se puede deshacer.",
@@ -1466,7 +1420,6 @@
       "approvedToast": "Pregunta aprobada. Tus estudiantes ya pueden verla.",
       "correct": "Respuesta correcta",
       "editTitle": "Editar pregunta",
-      "emptyBody": "Pide al tutor preguntas nuevas sobre un tema. Las revisarás aquí antes de que lleguen a tus estudiantes.",
       "emptyTitle": "Todo al día: no hay preguntas pendientes",
       "generating": "Generando preguntas nuevas…",
       "keyCheckDisagrees": "La comprobación automática no coincide con la clave: eligió {options}. También puede equivocarse: resuelve la pregunta tú antes de aprobarla.",
@@ -1474,19 +1427,15 @@
       "keyCheckNoRight": "La comprobación automática no ve ninguna opción correcta. También puede equivocarse: resuelve la pregunta tú antes de aprobarla.",
       "keyCheckSeveral": "La comprobación automática ve más de una opción posible: {options}. También puede equivocarse: asegúrate de que solo una es correcta antes de aprobarla.",
       "lead": "El tutor propone preguntas a partir del material. Solo las que apruebes llegarán a tus estudiantes.",
-      "loadError": "No hemos podido cargar las preguntas",
       "option": "Opción {n}",
       "pageTitle": "Preguntas",
       "pending": "Pendientes",
       "rejected": "Rechazadas",
-      "rejectedNote": "Rechazada el {date}",
-      "rejectedReason": "Motivo: no se basa en el material del curso.",
       "rejectedToast": "Pregunta rechazada. Tus estudiantes no la verán.",
-      "request": "Pedir preguntas nuevas",
       "saveApprove": "Guardar y aprobar",
       "statement": "Enunciado",
       "tabsLabel": "Estado de las preguntas",
-      "title": "Preguntas de cuestionario",
+      "title": "Preguntas de quiz",
       "topic": "Tema",
       "requestTitle": "Pedir preguntas nuevas",
       "requestLead": "El tutor redacta borradores a partir del material del tema. Llegan a Pendientes para que los revises.",
@@ -1526,40 +1475,27 @@
       "search": "Buscar por enunciado o tema"
     },
     "risk": {
-      "activityBasis": "Mensajes al tutor, ejercicios enviados y cuestionarios terminados.",
+      "activityBasis": "Mensajes al tutor, ejercicios enviados y quizzes terminados.",
       "activityTitle": "Actividad por semana",
       "back": "Volver al panel",
-      "examplesTitle": "Errores de ejemplo",
-      "inactiveDetail": "Su última actividad fue el {date}.",
       "lastSeen": "Visto por última vez el {date}",
-      "loadError": "No hemos podido cargar los datos",
-      "openConversation": "Ver sus conversaciones",
       "pageTitle": "Estudiante que puede necesitar ayuda",
-      "rateDetail": "6 de 10 ejercicios con errores en las dos últimas semanas.",
-      "times": "{count} veces",
       "week": "Semana del {date}",
       "whyTitle": "Por qué aparece aquí",
-      "items": "{count, plural, one {# actividad} other {# actividades}}",
       "colWeek": "Semana",
       "colMessages": "Mensajes",
       "colExercises": "Ejercicios",
       "noActivity": "Sin actividad todavía",
       "provisional": "Los criterios son provisionales: el equipo educativo todavía los está revisando.",
-      "colQuizzes": "Cuestionarios"
+      "colQuizzes": "Quizzes"
     },
     "shell": {
       "nav": {
-        "conversations": "Conversaciones",
-        "courses": "Mis cursos",
-        "dashboard": "Panel",
-        "questions": "Preguntas"
+        "courses": "Mis cursos"
       },
       "role": "Profesor/a"
     },
     "tutorSettings": {
-      "back": "Volver al curso",
-      "discard": "Descartar",
-      "lastSaved": "Última vez guardado: {date}",
       "lead": "Elige cómo se comporta el tutor con tus estudiantes en este curso. Puedes cambiarlo cuando quieras.",
       "level": {
         "advanced": "Avanzado",
@@ -1570,7 +1506,6 @@
         "intermediateHelp": "Explicaciones completas que dan por sabidos los conceptos básicos.",
         "legend": "Nivel del curso"
       },
-      "loadError": "No hemos podido cargar la configuración",
       "pageTitle": "Configuración del tutor",
       "policy": {
         "direct": "Soluciones directas permitidas",
@@ -1598,8 +1533,6 @@
       "save": "Guardar cambios",
       "saveFailed": "No hemos podido guardar los cambios. Siguen en pantalla: inténtalo de nuevo.",
       "saved": "Guardado · {date}",
-      "showPreview": "Ver un ejemplo",
-      "title": "Configuración del tutor",
       "tone": {
         "formal": "Formal",
         "formalHelp": "Trata de usted y usa un registro académico.",
@@ -1613,23 +1546,10 @@
     },
     "student": {
       "pageTitle": "Estudiante",
-      "subtitle": "Estudiante · {course}",
-      "period": "Periodo",
       "activityTitle": "Actividad",
       "progressTitle": "Progreso por tema",
       "errorsTitle": "Tipos de error más frecuentes",
-      "atRiskReason": "Aparece aquí porque lleva 7 días sin actividad y 6 de sus últimos 10 ejercicios tienen errores.",
-      "errorTypeTitle": "Errores de tipo «{type}»",
-      "errorTypeLead": "Cada error enlaza con el ejercicio o la conversación en que ocurrió.",
-      "where": "Ver dónde ocurrió",
-      "backToRecord": "Volver al registro",
-      "emptyTitle": "{name} todavía no tiene actividad",
-      "emptyBody": "Cuando use el tutor, envíe ejercicios o haga quizzes, verás aquí su progreso y sus errores.",
-      "loadError": "No hemos podido cargar los datos del estudiante",
       "notStarted": "Sin actividad todavía en este tema.",
-      "sessions": "{count, plural, one {# sesión} other {# sesiones}}",
-      "exercises": "{count, plural, one {# ejercicio} other {# ejercicios}}",
-      "quizzes": "{count, plural, one {# quiz} other {# quizzes}}",
       "mistakesLead": "Los errores de sus ejercicios, por tema y tipo. Cada ejemplo lleva a la corrección.",
       "noMistakesTitle": "{name} todavía no tiene errores registrados",
       "noMistakesBody": "Cuando envíe ejercicios con errores, aparecerán aquí con su tipo y su tema.",
@@ -1640,8 +1560,8 @@
         "lead": "Lo mismo que ve el estudiante en su progreso, con el motivo de cada paso.",
         "none": "No hay recomendaciones: domina todos los temas.",
         "test": "Test {phase} pendiente",
-        "resume": "Cuestionario sin terminar",
-        "resumeTopic": "Cuestionario de «{topic}» sin terminar",
+        "resume": "Quiz sin terminar",
+        "resumeTopic": "Quiz de «{topic}» sin terminar",
         "review": "Un error que se repite",
         "practice": "Tema más flojo: «{topic}»",
         "start": "Tema por empezar: «{topic}»"
@@ -1649,8 +1569,6 @@
     },
     "topics": {
       "pageTitle": "Temas del curso",
-      "title": "Temas del curso",
-      "back": "Volver al curso",
       "lead": "Los temas son los objetivos de aprendizaje del curso. Los errores, los quizzes, el panel y el progreso se agrupan por estos temas.",
       "listLabel": "Temas, en orden",
       "up": "Subir",
@@ -1669,12 +1587,9 @@
       "deleteTitle": "¿Eliminar «{name}»?",
       "deleteBody": "{count, plural, one {# sección quedará sin tema.} other {# secciones quedarán sin tema.}} Los errores ya registrados conservan el nombre del tema, marcado como eliminado.",
       "deleteConfirm": "Eliminar tema",
-      "loadError": "No hemos podido cargar los temas",
       "unassignedTitle": "Hay secciones sin tema",
       "unassignedBody": "Asígnales un tema para que sus errores y su progreso se agrupen bien.",
       "assign": "Asignar temas",
-      "manage": "Gestionar los temas",
-      "deletedSuffix": "eran del tema eliminado «{name}»",
       "sections": "{count, plural, one {# sección asignada} other {# secciones asignadas}}",
       "handle": "Mover «{name}»",
       "handleHelp": "Arrastra para ordenar, usa las flechas ↑ ↓ o pulsa para ver las opciones.",
@@ -1685,14 +1600,11 @@
     },
     "topicAssignment": {
       "pageTitle": "Asignar temas",
-      "title": "Asignar temas",
       "lead": "Revisa el tema de cada sección. Los temas sugeridos no cuentan hasta que los confirmes.",
       "topicFor": "Tema de la sección",
       "none": "Sin tema",
       "suggested": "Sugerido",
       "confirmed": "Confirmado",
-      "confirmLabel": "Confirmado",
-      "confirmAll": "Confirmar todas",
       "save": "Guardar temas",
       "saved": "Temas guardados. Solo cuentan los temas confirmados.",
       "suggestionsError": "No hemos podido cargar las sugerencias. Puedes asignar los temas a mano.",
@@ -1705,16 +1617,16 @@
       "goToMaterial": "Ir al material"
     },
     "test": {
-      "pageTitle": "Pre-test y post-test",
-      "title": "Pre-test y post-test",
+      "pageTitle": "Test inicial y test final",
+      "title": "Test inicial y test final",
       "lead": "Un mismo test antes y después del piloto para medir lo aprendido en cada tema. Cada estudiante lo hace una vez en cada fase y no ve la corrección.",
       "phase": {
-        "pre": "Pre-test",
-        "post": "Post-test"
+        "pre": "Test inicial",
+        "post": "Test final"
       },
       "phaseLower": {
-        "pre": "pre-test",
-        "post": "post-test"
+        "pre": "test inicial",
+        "post": "test final"
       },
       "status": {
         "not_open": "Sin abrir",
@@ -1725,11 +1637,11 @@
       "open": "Abrir el {phase}",
       "close": "Cerrar el {phase}",
       "reopen": "Volver a abrir el {phase}",
-      "openTitle": "¿Abrir el pre-test?",
-      "openBody": "Las preguntas quedarán fijas: no podrás añadir, cambiar ni quitar preguntas, para que el pre-test y el post-test midan lo mismo.",
+      "openTitle": "¿Abrir el test inicial?",
+      "openBody": "Las preguntas quedarán fijas: no podrás añadir, cambiar ni quitar preguntas, para que el test inicial y el test final midan lo mismo.",
       "openConfirm": "Abrir",
       "needQuestions": "Añade preguntas para poder abrirlo.",
-      "locked": "Las preguntas ya no se pueden cambiar: el pre-test se ha abierto.",
+      "locked": "Las preguntas ya no se pueden cambiar: el test inicial se ha abierto.",
       "questionsTitle": "Preguntas ({count})",
       "questionsLabel": "Preguntas del test",
       "topic": "Tema: {topic}",

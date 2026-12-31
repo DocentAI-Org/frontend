@@ -21,7 +21,7 @@ async function keyCheck(request: APIRequestContext, question: Seeded, key_check:
 
 async function openQuestions(page: Page, courseId: string) {
   await page.goto(`/teacher/courses/${courseId}/questions`);
-  await expect(page.getByRole("heading", { level: 2, name: /preguntas de cuestionario/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /preguntas de quiz/i })).toBeVisible();
 }
 
 const card = (page: Page, statement: string) => page.getByRole("article", { name: statement });

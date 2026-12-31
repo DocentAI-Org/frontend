@@ -25,7 +25,7 @@ async function generation(request: APIRequestContext, mode: "drafts" | "no_sourc
 
 async function openQuestions(page: Page, courseId: string, query = "") {
   await page.goto(`/teacher/courses/${courseId}/questions${query}`);
-  await expect(page.getByRole("heading", { level: 2, name: /preguntas de cuestionario/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /preguntas de quiz/i })).toBeVisible();
 }
 
 const card = (page: Page, statement: string) => page.getByRole("article", { name: statement });
