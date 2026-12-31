@@ -1,4 +1,6 @@
+import type { Route } from "next";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { authFailure } from "@/lib/auth/failure";
 import { RECOVERY_COOKIE, RECOVERY_SECONDS } from "@/lib/auth/recovery";
@@ -19,7 +21,7 @@ async function openSession(code: string | null): Promise<"link" | "unavailable" 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const problem = await openSession(searchParams.get("code"));
-  if (problem) return Response.redirect(`${origin}/new-password?error=${problem}`);
+  if (problem) redirect(`/new-password?error=${problem}` as Route);
   (await cookies()).set(RECOVERY_COOKIE, "1", {
     path: "/",
     maxAge: RECOVERY_SECONDS,
@@ -27,5 +29,5 @@ export async function GET(request: Request) {
     sameSite: "lax",
     secure: origin.startsWith("https:")
   });
-  return Response.redirect(`${origin}/new-password`);
+  redirect("/new-password");
 }

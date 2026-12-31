@@ -101,28 +101,25 @@ describe("requestPasswordReset", () => {
 });
 
 describe("the recovery link", () => {
-  const open = async (query: string) => {
-    const response = await GET(new Request(`https://app.example.org/auth/recovery${query}`));
-    return response.headers.get("location");
-  };
+  const open = (query: string) => destination(GET(new Request(`https://app.example.org/auth/recovery${query}`)));
 
   it("opens the new password page, whatever else the link asks for", async () => {
     auth.exchangeCodeForSession.mockResolvedValue({ error: null });
-    expect(await open("?code=abc&next=https://evil.example")).toBe("https://app.example.org/new-password");
+    expect(await open("?code=abc&next=https://evil.example")).toBe("/new-password");
     expect(auth.exchangeCodeForSession).toHaveBeenCalledWith("abc");
     expect(jar.has(RECOVERY_COOKIE)).toBe(true);
   });
 
   it("says that a used, expired or incomplete link is no longer valid", async () => {
     auth.exchangeCodeForSession.mockResolvedValue(failure(404, "flow_state_not_found"));
-    expect(await open("?code=abc")).toBe("https://app.example.org/new-password?error=link");
-    expect(await open("?error=access_denied&error_code=otp_expired")).toBe("https://app.example.org/new-password?error=link");
+    expect(await open("?code=abc")).toBe("/new-password?error=link");
+    expect(await open("?error=access_denied&error_code=otp_expired")).toBe("/new-password?error=link");
     expect(jar.has(RECOVERY_COOKIE)).toBe(false);
   });
 
   it("does not blame the link when the account service does not answer", async () => {
     auth.exchangeCodeForSession.mockResolvedValue(failure(0));
-    expect(await open("?code=abc")).toBe("https://app.example.org/new-password?error=unavailable");
+    expect(await open("?code=abc")).toBe("/new-password?error=unavailable");
   });
 });
 
