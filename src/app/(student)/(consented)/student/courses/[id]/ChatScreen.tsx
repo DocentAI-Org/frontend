@@ -11,12 +11,16 @@ import { Button } from "@/components/Button";
 import { CitationNotes } from "@/components/CitationNotes";
 import { Icon } from "@/components/Icon";
 import { MathText } from "@/components/MathText";
-import { allowanceKind, reachedAllowance } from "@/lib/allowance";
+import { StatusPoller } from "@/components/StatusPoller";
+import { reachedAllowance } from "@/lib/allowance";
 import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
+import { GIVE_UP_MS, isUnanswered } from "@/lib/chat";
 import { routes } from "@/lib/routes";
+import { UNREACHABLE, orUnreachable } from "@/lib/unreachable";
 
-import { type ChatResult, acknowledgeAction, retryAction, sendAction } from "./actions";
+import { DisclosureGate } from "./DisclosureGate";
+import { type ChatResult, retryAction, sendAction } from "./actions";
 
 type Message = Schemas["StudentMessage"];
 
@@ -26,11 +30,27 @@ const POLICY_HELP = {
   hints_only: "policy.hintsOnlyHelp"
 } as const;
 const LEVEL = { basic: "level.basic", intermediate: "level.intermediate", advanced: "level.advanced" } as const;
+const RETRY_GONE = "retry_gone";
+const POLL_MS = 5000;
 const TONE = { friendly: "tone.friendly", neutral: "tone.neutral", formal: "tone.formal" } as const;
 
 const DIALOG =
   "m-auto w-full max-w-md rounded-xl border border-border bg-surface-raised p-0 text-fg shadow-lg backdrop:bg-neutral-900/50";
 const AI_TAG = "rounded-sm border border-info-300 px-1 text-xs font-bold text-info-800 no-underline";
+
+/** The list opens at its last message and follows each new one. */
+function useLastMessageInView(count: number, lastId: string | undefined) {
+  const list = useRef<HTMLOListElement>(null);
+  const opened = useRef(false);
+  useEffect(() => {
+    // The first item is the tutor's welcome.
+    const item = count > 0 ? list.current?.children[count] : undefined;
+    const smooth = opened.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    opened.current = true;
+    item?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+  }, [count, lastId]);
+  return list;
+}
 
 /**
  * The course chat (#8, #10; 001 US1, US5): AI disclosure on first use, answers with citations,
@@ -43,6 +63,7 @@ export function ChatScreen({
   settings,
   initialAllowance,
   initialMessages,
+  waitedMs,
   errorTypeNames
 }: {
   courseId: string;
@@ -53,6 +74,8 @@ export function ChatScreen({
   /** Error type names by code, for the adaptation sentence (014 US1). */
   errorTypeNames: Record<string, string>;
   initialMessages: Message[];
+  /** How long the last question has waited for its answer when the page was loaded. */
+  waitedMs: number;
 }) {
   const t = useTranslations("student");
   const tAll = useTranslations();
@@ -64,20 +87,23 @@ export function ChatScreen({
   const infoDialog = useRef<HTMLDialogElement>(null);
 
   const [acknowledged, setAcknowledged] = useState(initiallyAcknowledged);
-  const [ackChecked, setAckChecked] = useState(false);
   const [conversationId, setConversationId] = useState(initialConversationId);
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [allowance, setAllowance] = useState(initialAllowance);
   // Uncontrolled on purpose: text typed before hydration (slow phones) must not be wiped.
   const [hasDraft, setHasDraft] = useState(false);
+  // What the composer starts with if it is mounted again, after accepting the notice.
+  const [draft, setDraft] = useState("");
   useEffect(() => setHasDraft(Boolean(input.current?.value.trim())), []);
   const [error, setError] = useState<string | null>(null);
+  const [answered, setAnswered] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const guided = settings.solution_policy !== "direct";
   const reached = allowance.remaining === 0;
 
-  function handle(result: ChatResult, optimisticId?: string) {
+  /** Shows the exchange, or marks the message as failed; false when neither applies. */
+  function settle(result: ChatResult, messageId: string): boolean {
     if (result.conversationId && result.conversationId !== conversationId) {
       setConversationId(result.conversationId);
       // Keeps the conversation in the address bar without reloading what is on screen.
@@ -86,39 +112,60 @@ export function ChatScreen({
     if (result.ok) {
       const { student_message, tutor_message } = result.exchange;
       setMessages((current) => [
-        ...current.filter((m) => m.id !== optimisticId && m.id !== student_message.id),
+        ...current.filter((m) => m.id !== messageId && m.id !== student_message.id),
         student_message,
         tutor_message
       ]);
       setAllowance(result.exchange.allowance);
       setError(null);
-      return;
+      setAnswered(true);
+      return true;
     }
-    const details = result.details ?? {};
-    if (result.code === "tutor_unavailable" && typeof details.message_id === "string") {
-      const failedId = details.message_id;
+    if (result.code === "tutor_unavailable" && typeof result.details?.message_id === "string") {
+      const failedId = result.details.message_id;
       setMessages((current) =>
-        current.map((m) => (m.id === optimisticId || m.id === failedId ? { ...m, id: failedId, status: "failed" } : m))
+        current.map((m) => (m.id === messageId || m.id === failedId ? { ...m, id: failedId, status: "failed" } : m))
       );
-      return;
+      return true;
     }
-    setMessages((current) => current.filter((m) => m.id !== optimisticId));
-    const reachedNow = reachedAllowance(allowance, result.code, details);
+    return false;
+  }
+
+  function showProblem(code: string, details: Record<string, unknown>) {
+    const reachedNow = reachedAllowance(allowance, code, details);
     if (reachedNow) {
       setAllowance(reachedNow);
-    } else if (result.code === "consent_required") {
+    } else if (code === "consent_required") {
       router.push(`/student/consent?next=${encodeURIComponent(routes.studentCourse(courseId))}` as never);
-    } else if (result.code === "disclosure_not_acknowledged") {
+    } else if (code === "disclosure_not_acknowledged") {
       setAcknowledged(false);
     } else {
-      setError(result.code);
+      setError(code);
     }
   }
 
-  function send(text: string, requestSolution = false) {
+  /** Puts a question that was not sent back in the composer, before anything typed since. */
+  function giveBack(text: string) {
+    const typed = input.current?.value.trim() ?? "";
+    const value = typed.startsWith(text) ? typed : [text, typed].filter(Boolean).join("\n\n");
+    if (input.current) input.current.value = value;
+    setDraft(value);
+    setHasDraft(true);
+  }
+
+  function start() {
+    setAnswered(false);
+    setError(null);
+  }
+
+  const lost: ChatResult = { ok: false, conversationId, code: UNREACHABLE };
+
+  /** `typed`: written in the composer, not one of the guided mode's buttons, which stay on screen. */
+  function send(text: string, { requestSolution = false, typed = true } = {}) {
     const clean = text.trim();
     if (!clean || pending || reached) return;
-    const optimisticId = `pending-${Date.now()}`;
+    const optimisticId = `pending-${messages.length}`;
+    start();
     setMessages((current) => [
       ...current,
       {
@@ -135,74 +182,64 @@ export function ChatScreen({
         correction: null
       }
     ]);
-    if (input.current) input.current.value = "";
-    setHasDraft(false);
-    startTransition(async () => handle(await sendAction(courseId, conversationId, clean, requestSolution), optimisticId));
+    if (typed) {
+      if (input.current) input.current.value = "";
+      setDraft("");
+      setHasDraft(false);
+    }
+    startTransition(async () => {
+      const result = await orUnreachable(sendAction(courseId, conversationId, clean, requestSolution), lost);
+      if (settle(result, optimisticId) || result.ok) return;
+      setMessages((current) => current.filter((m) => m.id !== optimisticId));
+      if (typed) giveBack(clean);
+      showProblem(result.code, result.details ?? {});
+    });
   }
 
-  function retry(messageId: string) {
-    if (!conversationId) return;
-    setMessages((current) => current.map((m) => (m.id === messageId ? { ...m, status: "sent" } : m)));
-    startTransition(async () => handle(await retryAction(courseId, conversationId, messageId), messageId));
+  function retry(message: Message) {
+    if (!conversationId || pending) return;
+    start();
+    setMessages((current) => current.map((m) => (m.id === message.id ? { ...m, status: "sent" } : m)));
+    startTransition(async () => {
+      const result = await orUnreachable(retryAction(courseId, conversationId, message.id), lost);
+      if (settle(result, message.id) || result.ok) return;
+      if (result.code === "not_found") {
+        // It is not a failed message for the API: it was answered meanwhile, or it still waits.
+        if (message.status === "sent") {
+          giveBack(message.text);
+          setError(RETRY_GONE);
+        }
+        router.refresh();
+        return;
+      }
+      setMessages((current) => current.map((m) => (m.id === message.id ? { ...m, status: message.status } : m)));
+      showProblem(result.code, result.details ?? {});
+    });
   }
 
   const last = messages.at(-1);
+  const list = useLastMessageInView(messages.length, last?.id);
+  const waiting = !pending && isUnanswered(messages);
+  const overdue = waiting && waitedMs >= GIVE_UP_MS;
+  const writing = pending || (waiting && !overdue);
+
+  /** While a question waits, each refresh of the page may bring its answer. */
+  function takeRefresh() {
+    setLoaded(initialMessages);
+    if (!waiting || initialMessages.length === 0) return;
+    setMessages(initialMessages);
+    setAllowance(initialAllowance);
+    if (initialMessages.at(-1)?.author !== "tutor") return;
+    setAnswered(true);
+    setError(null);
+  }
+  const [loaded, setLoaded] = useState(initialMessages);
+  if (initialMessages !== loaded) takeRefresh();
+
   const awaitingHint = !pending && last?.author === "tutor" && last.kind === "hint";
 
   if (!acknowledged) {
-    return (
-      <section aria-labelledby={`${ids}-ack`} className="max-w-2xl rounded-xl border border-border bg-surface-raised p-6 sm:p-8" data-component="AIDisclosure" data-variant="chat">
-        <h2 id={`${ids}-ack`} className="text-2xl font-semibold text-fg">
-          {t("chat.disclosure.title")}
-        </h2>
-        <ul className="mt-4 flex flex-col gap-4">
-          {(
-            [
-              ["sparkles", t("chat.disclosure.ai")],
-              ["book-open", t("chat.disclosure.material")],
-              ["eye", t("chat.disclosure.review")],
-              [
-                "message-circle",
-                allowance.limit === null
-                  ? t("allowance.disclosure.none")
-                  : t(`allowance.disclosure.${allowanceKind(allowance)}`, { limit: allowance.limit })
-              ]
-            ] as const
-          ).map(([icon, text]) => (
-            <li key={icon} className="flex gap-4">
-              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border-strong text-fg">
-                <Icon name={icon} className="size-5 shrink-0" />
-              </span>
-              <span className="pt-2 text-fg">{text}</span>
-            </li>
-          ))}
-        </ul>
-        <form
-          className="mt-6 flex flex-col gap-4 border-t border-border pt-6"
-          onSubmit={(event) => {
-            event.preventDefault();
-            startTransition(async () => {
-              if (await acknowledgeAction(courseId)) setAcknowledged(true);
-              else setError("unknown");
-            });
-          }}
-        >
-          {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
-          <label className="flex items-start gap-4">
-            <input
-              type="checkbox"
-              checked={ackChecked}
-              onChange={(event) => setAckChecked(event.target.checked)}
-              className="mt-1 size-5 shrink-0 accent-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            />
-            <span className="text-fg">{t("chat.disclosure.ack")}</span>
-          </label>
-          <Button type="submit" disabled={!ackChecked} pending={pending} className="self-end">
-            {t("chat.disclosure.start")}
-          </Button>
-        </form>
-      </section>
-    );
+    return <DisclosureGate courseId={courseId} allowance={allowance} onAccepted={() => setAcknowledged(true)} />;
   }
 
   return (
@@ -224,7 +261,11 @@ export function ChatScreen({
         </Button>
       </div>
 
-      <ol aria-label={t("chat.conversation")} className="flex flex-col gap-8">
+      <StatusPoller active={waiting && !overdue} interval={POLL_MS} />
+      <p role="status" className="sr-only">
+        {writing ? t("chat.writing") : answered ? t("chat.answerArrived") : ""}
+      </p>
+      <ol ref={list} aria-label={t("chat.conversation")} className="flex flex-col gap-8">
         <li className="grid gap-x-6 lg:grid-cols-12" data-component="ChatMessage" data-variant="tutor-welcome">
           <div className="min-w-0 rounded-lg bg-surface px-4 py-4 lg:col-span-9">
             <TutorLabel name={t("chat.tutorName")} tag={t("chat.aiTag")} tagLabel={t("chat.aiTagLabel")} />
@@ -234,23 +275,7 @@ export function ChatScreen({
 
         {messages.map((message) =>
           message.author === "student" ? (
-            <li key={message.id} className="grid lg:grid-cols-12" data-component="ChatMessage" data-variant="student">
-              <div className="flex flex-col items-end gap-2 lg:col-span-9">
-                <p className="sr-only">{t("chat.you")}</p>
-                <p className="max-w-md rounded-r-md border-l-4 border-primary-600 bg-surface-raised px-4 py-2 text-fg shadow-sm">
-                  {message.text}
-                </p>
-                {message.status === "failed" && (
-                  <div role="alert" className="flex max-w-md flex-col gap-2 rounded-lg border border-danger-200 bg-danger-50 p-4">
-                    <p className="font-semibold text-danger-700">{t("chat.failed.title")}</p>
-                    <p className="text-fg">{t("chat.failed.body")}</p>
-                    <Button type="button" variant="secondary" icon="refresh-cw" onClick={() => retry(message.id)} className="self-start">
-                      {tAll("common.actions.retry")}
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </li>
+            <StudentLine key={message.id} message={message} overdue={overdue && message === last} onRetry={() => retry(message)} />
           ) : message.kind === "no_source" ? (
             <li key={message.id} className="grid gap-x-6 lg:grid-cols-12" data-component="ChatMessage" data-variant="tutor-no-source">
               <div className="min-w-0 rounded-lg border border-info-200 bg-info-50 px-4 py-4 lg:col-span-9" data-component="NoSourceNotice">
@@ -319,10 +344,10 @@ export function ChatScreen({
           )
         )}
 
-        {pending && (
-          <li className="grid lg:grid-cols-12">
-            <div role="status" className="flex items-center gap-4 rounded-lg bg-surface px-4 py-4 text-fg-muted lg:col-span-9">
-              <span className="flex gap-1" aria-hidden="true">
+        {writing && (
+          <li className="grid lg:grid-cols-12" aria-hidden="true">
+            <div className="flex items-center gap-4 rounded-lg bg-surface px-4 py-4 text-fg-muted lg:col-span-9">
+              <span className="flex gap-1">
                 <span className="size-2 rounded-full bg-neutral-400 motion-safe:animate-bounce" />
                 <span className="size-2 rounded-full bg-neutral-400 motion-safe:animate-bounce" />
                 <span className="size-2 rounded-full bg-neutral-400 motion-safe:animate-bounce" />
@@ -334,26 +359,14 @@ export function ChatScreen({
       </ol>
 
       {awaitingHint && !reached && (
-        <div className="flex flex-col gap-2 lg:w-3/4">
-          <p className="text-sm text-fg-muted">{t("guided.nextSteps")}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="secondary" icon="lightbulb" onClick={() => send(t("guided.anotherHint"))}>
-              {t("guided.anotherHint")}
-            </Button>
-            <Button type="button" variant="ghost" onClick={() => input.current?.focus()}>
-              {t("guided.tryMyself")}
-            </Button>
-            {settings.solution_policy === "hints_first" && (
-              <Button type="button" variant="ghost" onClick={() => send(t("guided.showSolution"), true)}>
-                {t("guided.showSolution")}
-              </Button>
-            )}
-          </div>
-          {settings.solution_policy === "hints_only" && <p className="text-sm text-fg-muted">{t("guided.hintsOnly")}</p>}
-        </div>
+        <HintActions
+          policy={settings.solution_policy}
+          onAsk={(text, requestSolution) => send(text, { requestSolution, typed: false })}
+          onTry={() => input.current?.focus()}
+        />
       )}
 
-      {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
+      {error && <Alert tone="danger">{tAll(error === RETRY_GONE ? "student.chat.unanswered.gone" : errorMessageKey(error))}</Alert>}
 
       {reached ? <LimitReachedBanner allowance={allowance} variant="chat" /> : <AllowanceLine allowance={allowance} />}
 
@@ -373,7 +386,7 @@ export function ChatScreen({
           id={`${ids}-input`}
           rows={2}
           maxLength={4000}
-          defaultValue=""
+          defaultValue={draft}
           disabled={reached}
           placeholder={t("chat.composer.placeholder")}
           onInput={(event) => setHasDraft(Boolean(event.currentTarget.value.trim()))}
@@ -394,6 +407,10 @@ export function ChatScreen({
           <Icon name="send" className="size-5 shrink-0" />
         </button>
       </form>
+      <p className="flex items-start gap-2 text-sm text-fg-muted" data-component="AIDisclosure" data-variant="persistent">
+        <Icon name="info" className="mt-0.5 size-4 shrink-0" />
+        <span>{t("chat.aiNotice")}</span>
+      </p>
 
       <dialog ref={infoDialog} aria-labelledby={`${ids}-info`} className={DIALOG}>
         <div className="flex flex-col gap-4 p-6">
@@ -414,7 +431,6 @@ export function ChatScreen({
           </Button>
         </div>
       </dialog>
-
     </div>
   );
 }
@@ -433,5 +449,63 @@ function TutorLabel({ name, tag, tagLabel, corrected }: { name: string; tag: str
         </span>
       )}
     </p>
+  );
+}
+
+/** The student's message and, if it has no answer, why and a way to ask for it again. */
+function StudentLine({ message, overdue, onRetry }: { message: Message; overdue: boolean; onRetry: () => void }) {
+  const t = useTranslations("student.chat");
+  const tActions = useTranslations("common.actions");
+  const problem = message.status === "failed" ? "failed" : overdue ? "unanswered" : null;
+  return (
+    <li className="grid lg:grid-cols-12" data-component="ChatMessage" data-variant="student">
+      <div className="flex flex-col items-end gap-2 lg:col-span-9">
+        <p className="sr-only">{t("you")}</p>
+        <p className="max-w-md rounded-r-md border-l-4 border-primary-600 bg-surface-raised px-4 py-2 wrap-anywhere whitespace-pre-line text-fg shadow-sm">
+          {message.text}
+        </p>
+        {problem && (
+          <div role="alert" className="flex max-w-md flex-col gap-2 rounded-lg border border-danger-200 bg-danger-50 p-4">
+            <p className="font-semibold text-danger-700">{t(`${problem}.title`)}</p>
+            <p className="text-fg">{t(`${problem}.body`)}</p>
+            <Button type="button" variant="secondary" icon="refresh-cw" onClick={onRetry} className="self-start">
+              {tActions("retry")}
+            </Button>
+          </div>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/** What the student can do after a hint; the solution only if the teacher allows it (001 US5). */
+function HintActions({
+  policy,
+  onAsk,
+  onTry
+}: {
+  policy: Schemas["StudentTutorSettings"]["solution_policy"];
+  onAsk: (text: string, requestSolution: boolean) => void;
+  onTry: () => void;
+}) {
+  const t = useTranslations("student.guided");
+  return (
+    <div className="flex flex-col gap-2 lg:w-3/4">
+      <p className="text-sm text-fg-muted">{t("nextSteps")}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="secondary" icon="lightbulb" onClick={() => onAsk(t("anotherHint"), false)}>
+          {t("anotherHint")}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onTry}>
+          {t("tryMyself")}
+        </Button>
+        {policy === "hints_first" && (
+          <Button type="button" variant="ghost" onClick={() => onAsk(t("showSolution"), true)}>
+            {t("showSolution")}
+          </Button>
+        )}
+      </div>
+      {policy === "hints_only" && <p className="text-sm text-fg-muted">{t("hintsOnly")}</p>}
+    </div>
   );
 }

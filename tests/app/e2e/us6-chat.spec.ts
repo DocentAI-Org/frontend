@@ -115,6 +115,51 @@ test.describe("US6 student chat", () => {
     await expect(page.getByText(/te quedan 29 mensajes hoy/i)).toBeVisible();
   });
 
+  scenario("001-US1-AS7b", "a question that could not be sent goes back to the composer", async ({ page, request, context }) => {
+    await classroom(request, page);
+    await context.setOffline(true);
+
+    await ask(page, COVERED);
+
+    await expect(page.getByRole("alert").filter({ hasText: /no podemos conectar con docentai/i })).toBeVisible();
+    await expect(page.getByLabel(/escribe tu pregunta/i)).toHaveValue(COVERED);
+    await context.setOffline(false);
+    await page.getByRole("button", { name: /^enviar$/i }).click();
+    await expect(tutorMessages(page).last()).toContainText(/según el material/i);
+  });
+
+  scenario("001-US1-AS7c", "after a reload, a question without an answer is followed until it arrives", async ({ page, request }) => {
+    const courseId = await classroom(request, page);
+    const seeded = await request.post(`${MOCK}/__test/unanswered`, { data: { course_id: courseId, text: COVERED, minutes_ago: 0 } });
+    const { conversation_id } = (await seeded.json()) as { conversation_id: string };
+    await page.goto(`/student/courses/${courseId}/conversations/${conversation_id}`);
+
+    await expect(page.getByRole("status").filter({ hasText: /escribiendo una respuesta/i })).toBeAttached();
+    await expectAccessible(page);
+    await request.post(`${MOCK}/__test/answer`, { data: { conversation_id } });
+    await expect(tutorMessages(page).last()).toContainText(/según el material/i);
+  });
+
+  scenario("001-US1-AS7d", "a question that never got its answer can be asked again", async ({ page, request }) => {
+    const courseId = await classroom(request, page);
+    await request.post(`${MOCK}/__test/unanswered`, { data: { course_id: courseId, text: COVERED, minutes_ago: 5 } });
+    await page.goto(`/student/courses/${courseId}`);
+
+    await expect(page.getByRole("alert").filter({ hasText: /la respuesta no ha llegado/i })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole("button", { name: /reintentar/i }).click();
+    // The API only retries failed messages: the question goes back to the composer.
+    await expect(page.getByLabel(/escribe tu pregunta/i)).toHaveValue(COVERED);
+  });
+
+  scenario("001-US1-AS8", "the chat always says it is an AI and that the teacher may review it", async ({ page, request }) => {
+    await classroom(request, page);
+    await ask(page, COVERED);
+    await expect(tutorMessages(page)).toHaveCount(1);
+
+    await expect(page.getByText(/hablas con una ia.*puede revisar esta conversación/i)).toBeVisible();
+  });
+
   scenario("001-US1-AS9", "the tutor information lists the teacher's settings", async ({ page, request }) => {
     await classroom(request, page, { policy: "hints_only" });
 

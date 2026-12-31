@@ -282,6 +282,46 @@ chatRoutes.push({
   }
 });
 
+/** Test helper: a question that was sent `minutes_ago` and has no answer, as after leaving mid-answer. */
+chatRoutes.push({
+  method: "POST",
+  path: "/__test/unanswered",
+  handler: (ctx) => {
+    const { course_id, text, minutes_ago } = ctx.body as { course_id: string; text: string; minutes_ago: number };
+    const student = ctx.state.users.find((u) => u.email === "alumno@docentai.local")!;
+    const at = new Date(Date.now() - minutes_ago * 60_000).toISOString();
+    const conversation: Conversation = { id: id(), course_id, student_id: student.id, started_at: at, last_message_at: at };
+    ctx.state.conversations.push(conversation);
+    ctx.state.messages.push({
+      id: id(),
+      conversation_id: conversation.id,
+      author: "student",
+      kind: "question",
+      status: "sent",
+      text,
+      hint_number: null,
+      request_solution: false,
+      counts_toward_limit: true,
+      created_at: at,
+      cited: []
+    });
+    return { conversation_id: conversation.id };
+  }
+});
+
+/** Test helper: the tutor's answer to the last question of a conversation arrives. */
+chatRoutes.push({
+  method: "POST",
+  path: "/__test/answer",
+  handler: (ctx) => {
+    const { conversation_id } = ctx.body as { conversation_id: string };
+    const conversation = ctx.state.conversations.find((c) => c.id === conversation_id)!;
+    const question = ctx.state.messages.filter((m) => m.conversation_id === conversation_id).at(-1)!;
+    ctx.state.messages.push(reply(ctx.state, conversation, question));
+    return { ok: true };
+  }
+});
+
 /** Test helper: exclude every document, so earlier citations become unavailable. */
 chatRoutes.push({
   method: "POST",

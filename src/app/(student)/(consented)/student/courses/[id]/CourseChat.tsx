@@ -10,6 +10,7 @@ import { getStudentCourse } from "@/lib/api/courses";
 import { getErrorTypes } from "@/lib/api/exercises";
 import { getNextSteps } from "@/lib/api/progress";
 import { getStudentTutorSettings } from "@/lib/api/tutor";
+import { waitedFor } from "@/lib/chat";
 import { routes } from "@/lib/routes";
 
 import { ChatScreen } from "./ChatScreen";
@@ -44,6 +45,7 @@ export async function CourseChat({ courseId, conversationId }: { courseId: strin
   if (conversation && !conversation.ok) {
     return conversation.status === 404 ? <AccessDenied reason="not-found" home="/student/courses" /> : <ErrorState code={conversation.code} />;
   }
+  const messages = conversation?.ok ? conversation.data.messages : [];
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1 border-b border-border pb-4">
@@ -61,7 +63,8 @@ export async function CourseChat({ courseId, conversationId }: { courseId: strin
         acknowledged={course.data.disclosure_acknowledged}
         settings={settings.data}
         initialAllowance={allowance.data}
-        initialMessages={conversation?.ok ? conversation.data.messages : []}
+        initialMessages={messages}
+        waitedMs={waitedFor(messages)}
         errorTypeNames={errorTypeNames}
       />
     </div>

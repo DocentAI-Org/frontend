@@ -790,7 +790,14 @@
         "teacherSees": "Your teacher sees the same explanation."
       },
       "hint": "Hint {n}",
-      "failedMessage": "Not sent"
+      "failedMessage": "Not sent",
+      "aiNotice": "You're talking to an AI, not a person. Your teacher may review this conversation.",
+      "answerArrived": "The tutor's answer has arrived.",
+      "unanswered": {
+        "title": "The answer hasn't arrived",
+        "body": "It's taking too long. Ask for it again: your question is still here.",
+        "gone": "We couldn't ask for that answer again. Your question is in the box below, ready to send again."
+      }
     },
     "consent": {
       "accept": "I've read this information and agree to take part",
@@ -915,7 +922,7 @@
     "guided": {
       "anotherHint": "Another hint",
       "counter": "Hint {n} of {total}",
-      "hintsOnly": "That was the last hint. Your teacher has chosen hints only for this course, so you won't see the full solution. Give it a go with what you have!",
+      "hintsOnly": "Your teacher has chosen hints only for this course, so you won't see the full solution. Give it a go with what you have!",
       "indicator": "Guided mode",
       "indicatorBody": "The tutor will give you hints before the solution.",
       "lastHint": "That was the last hint. You can try it yourself or see the solution.",
