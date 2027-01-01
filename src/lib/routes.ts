@@ -24,12 +24,15 @@ export const routes = {
   teacherTest: (id: string, query = "") => `/teacher/courses/${id}/test${query}` as Route,
   teacherDashboard: (id: string, query = "") => `/teacher/courses/${id}/dashboard${query}` as Route,
   studentCourse: (id: string) => `/student/courses/${id}` as Route,
+  studentNewConversation: (id: string) => `/student/courses/${id}?new=1` as Route,
   studentConversation: (id: string, conversationId: string) =>
     `/student/courses/${id}/conversations/${conversationId}` as Route,
   studentProgress: (id: string) => `/student/courses/${id}/progress` as Route,
   teacherStudent: (id: string, studentId: string, query = "") =>
     `/teacher/courses/${id}/students/${studentId}${query}` as Route,
   studentExercise: (id: string) => `/student/courses/${id}/exercise` as Route,
+  /** The exercise form with the statement and steps of one already sent, to correct them. */
+  studentExerciseAgain: (id: string, submissionId: string) => `/student/courses/${id}/exercise?from=${submissionId}` as Route,
   studentSubmission: (id: string, submissionId: string) => `/student/courses/${id}/exercises/${submissionId}` as Route,
   /** The feedback with the notice that offers the review, even if it was dismissed. */
   studentSubmissionToReview: (id: string, submissionId: string) =>

@@ -6,6 +6,7 @@ import { useId, useRef, useState, useTransition } from "react";
 
 import { saveTag } from "@/app/actions/tags";
 import { TAG_COLORS, TAG_STYLES, type TagColor } from "@/lib/tag-colors";
+import { orUnreachable } from "@/lib/unreachable";
 
 import { Button } from "./Button";
 import { Icon } from "./Icon";
@@ -67,7 +68,7 @@ export function TagDialog({
             const name = String(form.get("name") ?? "");
             const color = String(form.get("color") ?? "violet") as TagColor;
             startTransition(async () => {
-              const result = await saveTag(tag?.id ?? null, name, color);
+              const result = await orUnreachable(saveTag(tag?.id ?? null, name, color), { ok: false as const, error: "failed" as const });
               if (!result.ok) {
                 setError(result.error);
                 return;

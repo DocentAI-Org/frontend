@@ -169,7 +169,13 @@ async function Questions({
       <ul aria-label={t("listLabel", { status: t(status) })} className="flex flex-col gap-4">
         {questions.items.map((question) => (
           <li key={question.id}>
-            <QuestionCard courseId={courseId} question={question} view={view} />
+            <QuestionCard
+              // Saving an edit without approving it comes back to this list: the card closes its editor.
+              key={JSON.stringify([question.statement, question.options, question.correct_option, question.explanation, question.difficulty])}
+              courseId={courseId}
+              question={question}
+              view={view}
+            />
           </li>
         ))}
       </ul>

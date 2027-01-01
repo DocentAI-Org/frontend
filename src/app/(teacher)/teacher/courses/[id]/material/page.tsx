@@ -14,7 +14,7 @@ import { StatusPoller } from "@/components/StatusPoller";
 import type { Schemas } from "@/lib/api/client";
 import { listDocuments } from "@/lib/api/documents";
 import { isStuck } from "@/lib/documents";
-import { apiQuery, listState, toSearch } from "@/lib/list";
+import { apiQuery, listState, toSearch, withParams } from "@/lib/list";
 import { listTopics } from "@/lib/api/topics";
 import { UnassignedWarning } from "@/components/UnassignedWarning";
 import { errorMessageKey } from "@/lib/api/errors";
@@ -69,7 +69,15 @@ export default async function MaterialPage({
   const ready = docs.filter((d) => d.processing_status === "ready");
   const validated = ready.filter((d) => d.validation_status === "validated");
   const processing = docs.some((d) => d.processing_status === "processing");
-  const kept = toSearch({ q: query.q, sort: query.sort, shown: query.shown }).toString();
+  const keptList = toSearch({ q: query.q, sort: query.sort, shown: query.shown });
+  const kept = keptList.toString();
+  // The fragments come back to this list as it is.
+  const fragmentsHref = (doc: Schemas["Document"]) =>
+    withParams(
+      routes.teacherDocument(id, doc.id),
+      new URLSearchParams(kept ? { back: withParams(routes.teacherMaterial(id), keptList, {}) } : {}),
+      {}
+    ) as Route;
   const fields = (doc: Schemas["Document"]) => ({ course_id: id, document_id: doc.id, list: kept });
   const date = (value: string) => format.dateTime(new Date(value), { dateStyle: "long" });
 
@@ -178,7 +186,7 @@ export default async function MaterialPage({
                   <div className="flex flex-wrap items-center gap-2">
                     {doc.processing_status === "ready" && (
                       <>
-                        <Link href={routes.teacherDocument(id, doc.id)} className={ROW_ACTION} aria-describedby={`doc-${doc.id}`}>
+                        <Link href={fragmentsHref(doc)} className={ROW_ACTION} aria-describedby={`doc-${doc.id}`}>
                           <Icon name="search" />
                           <span>{t("reviewFragments")}</span>
                         </Link>
@@ -214,12 +222,12 @@ export default async function MaterialPage({
                         )}
                       </>
                     )}
-                    {(doc.processing_status === "error" || isStuck(doc)) && (
+                    {(doc.processing_status !== "processing" || isStuck(doc)) && (
                       <ConfirmDialog
                         trigger={t("delete")}
                         triggerVariant="ghost"
                         title={t("deleteTitle", { name: doc.file_name })}
-                        body={t("deleteBody")}
+                        body={t(doc.validation_status === "validated" ? "deleteValidatedBody" : "deleteBody")}
                         confirmLabel={t("delete")}
                         cancelLabel={tAll("common.actions.cancel")}
                         confirmVariant="danger"

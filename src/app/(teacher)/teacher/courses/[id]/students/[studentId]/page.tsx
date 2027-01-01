@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { AccessDenied } from "@/components/AccessDenied";
+import { LinkButton } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { Icon } from "@/components/Icon";
@@ -9,13 +10,17 @@ import { LearningRecord } from "@/components/LearningRecord";
 import { NextStepsList } from "@/components/NextSteps";
 import { PageHeader } from "@/components/PageHeader";
 import { RiskReasons } from "@/components/RiskReasons";
+import { StatusBadge } from "@/components/StatusBadge";
 import { TopicProgressList } from "@/components/TopicProgress";
 import type { Schemas } from "@/lib/api/client";
 import { listCourseStudents } from "@/lib/api/courses";
 import { getStudentRisk } from "@/lib/api/dashboard";
 import { getStudentNextSteps, getStudentProgress } from "@/lib/api/progress";
 import { getErrorTypes, getStudentLearningRecord } from "@/lib/api/exercises";
+import { toSearch, withParams } from "@/lib/list";
 import { routes } from "@/lib/routes";
+
+import { listBack } from "../../backLink";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("teacher.student");
@@ -105,10 +110,12 @@ async function WhyFlagged({ risk }: { risk: Schemas["StudentRisk"] }) {
         {risk.last_activity_at ? t("lastSeen", { date: day(risk.last_activity_at) }) : t("noActivity")}
       </p>
       <ActivityTable risk={risk} />
-      <p className="flex items-start gap-2 text-sm text-fg-muted">
-        <Icon name="info" className="mt-0.5 size-4 shrink-0" />
-        <span>{t("provisional")}</span>
-      </p>
+      {risk.criteria_provisional && (
+        <p className="flex items-start gap-2 text-sm text-fg-muted">
+          <Icon name="info" className="mt-0.5 size-4 shrink-0" />
+          <span>{t("provisional")}</span>
+        </p>
+      )}
     </section>
   );
 }
@@ -123,12 +130,13 @@ export default async function StudentRecordPage({
   searchParams
 }: {
   params: Promise<{ id: string; studentId: string }>;
-  searchParams: Promise<{ from?: string }>;
+  searchParams: Promise<{ from?: string; period?: string; view?: string; back?: string }>;
 }) {
   const { id, studentId } = await params;
-  const { from } = await searchParams;
+  const { from, period, view, back: list } = await searchParams;
   const t = await getTranslations("teacher.student");
   const tr = await getTranslations("teacher.risk");
+  const tc = await getTranslations("teacher.course");
   const [students, record, taxonomy, risk, progress, nextSteps] = await Promise.all([
     listCourseStudents(id, {}, Infinity),
     getStudentLearningRecord(id, studentId),
@@ -142,13 +150,23 @@ export default async function StudentRecordPage({
   if (!student) return <AccessDenied reason="not-found" home={routes.teacherCourse(id)} />;
   const back =
     from === "dashboard"
-      ? { href: routes.teacherDashboard(id), label: tr("back") }
-      : { href: routes.teacherCourse(id), label: t("backToCourse") };
+      ? { href: withParams(routes.teacherDashboard(id), toSearch({ period, view }), {}) as Route, label: tr("back") }
+      : { href: listBack(routes.teacherCourse(id), list), label: t("backToCourse") };
   // The examples come back here, to this page as it was reached.
-  const here = routes.teacherStudent(id, studentId, from === "dashboard" ? "?from=dashboard" : "");
+  const here = withParams(routes.teacherStudent(id, studentId), toSearch({ from, period, view, back: list }), {});
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <PageHeader title={student.display_name} lead={t("mistakesLead")} back={back} />
+      <PageHeader
+        title={student.display_name}
+        lead={t("mistakesLead")}
+        back={back}
+        actions={
+          <LinkButton href={`${routes.teacherConversations(id)}?student=${studentId}` as Route} variant="secondary" icon="message-circle">
+            {t("conversations")}
+          </LinkButton>
+        }
+      />
+      {student.status !== "active" && <StatusBadge tone="neutral" icon="lock" label={tc("students.revoked")} />}
       {risk.ok && risk.data.at_risk && <WhyFlagged risk={risk.data} />}
       {risk.ok && !risk.data.at_risk && (
         <section className="rounded-xl border border-border bg-surface-raised p-6">

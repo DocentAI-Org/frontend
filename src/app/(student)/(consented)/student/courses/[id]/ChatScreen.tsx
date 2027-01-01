@@ -109,6 +109,12 @@ export function ChatScreen({
       // Keeps the conversation in the address bar without reloading what is on screen.
       window.history.replaceState(null, "", routes.studentConversation(courseId, result.conversationId));
     }
+    if ("found" in result) {
+      setMessages(result.found);
+      if (result.allowance) setAllowance(result.allowance);
+      setAnswered(result.found.at(-1)?.author === "tutor");
+      return true;
+    }
     if (result.ok) {
       const { student_message, tutor_message } = result.exchange;
       setMessages((current) => [
@@ -159,12 +165,15 @@ export function ChatScreen({
   }
 
   const lost: ChatResult = { ok: false, conversationId, code: UNREACHABLE };
+  // The last question whose sending was cut off: it may have arrived, so it is looked for before sending it again.
+  const cutOff = useRef<string | null>(null);
 
   /** `typed`: written in the composer, not one of the guided mode's buttons, which stay on screen. */
   function send(text: string, { requestSolution = false, typed = true } = {}) {
     const clean = text.trim();
     if (!clean || pending || reached) return;
     const optimisticId = `pending-${messages.length}`;
+    const lostAfter = cutOff.current === clean ? (messages.findLast((m) => m.author === "student")?.id ?? "") : undefined;
     start();
     setMessages((current) => [
       ...current,
@@ -188,7 +197,8 @@ export function ChatScreen({
       setHasDraft(false);
     }
     startTransition(async () => {
-      const result = await orUnreachable(sendAction(courseId, conversationId, clean, requestSolution), lost);
+      const result = await orUnreachable(sendAction(courseId, conversationId, clean, requestSolution, lostAfter), lost);
+      cutOff.current = !result.ok && result.code === UNREACHABLE ? clean : null;
       if (settle(result, optimisticId) || result.ok) return;
       setMessages((current) => current.filter((m) => m.id !== optimisticId));
       if (typed) giveBack(clean);
@@ -251,7 +261,7 @@ export function ChatScreen({
               <Icon name="lightbulb" />
               <span>{t("guided.indicator")}</span>
             </span>
-            <span className="text-fg-muted">{t("guided.indicatorBody")}</span>
+            <span className="text-fg-muted">{t(settings.solution_policy === "hints_only" ? "guided.indicatorHintsOnly" : "guided.indicatorBody")}</span>
           </p>
         ) : (
           <span />
@@ -313,7 +323,7 @@ export function ChatScreen({
                   <p className="mb-1 text-sm font-semibold text-primary-800">{t("chat.hint", { n: message.hint_number })}</p>
                 )}
                 <p
-                  className={`font-serif text-lg ${message.correction ? "text-fg-muted line-through decoration-teacher-600 decoration-1" : "text-fg"}`}
+                  className={`font-serif text-lg whitespace-pre-line ${message.correction ? "text-fg-muted line-through decoration-teacher-600 decoration-1" : "text-fg"}`}
                 >
                   <MathText text={message.text} />
                 </p>
@@ -335,7 +345,7 @@ export function ChatScreen({
                     <p className="text-xs text-fg-muted tabular-nums">
                       {tAll("common.correction.date", { date: format.dateTime(new Date(message.correction.reviewed_at), { dateStyle: "long" }) })}
                     </p>
-                    <p className="mt-1 font-serif text-fg"><MathText text={message.correction.text} /></p>
+                    <p className="mt-1 font-serif whitespace-pre-line text-fg"><MathText text={message.correction.text} /></p>
                   </div>
                 )}
                 <CitationNotes citations={message.citations} />
@@ -391,7 +401,9 @@ export function ChatScreen({
           placeholder={t("chat.composer.placeholder")}
           onInput={(event) => setHasDraft(Boolean(event.currentTarget.value.trim()))}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
+            // On a touch keyboard Enter starts a new line: there is no Shift+Enter to do it.
+            const touch = window.matchMedia("(pointer: coarse)").matches;
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && !touch) {
               event.preventDefault();
               send(event.currentTarget.value);
             }

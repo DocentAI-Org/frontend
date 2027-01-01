@@ -67,7 +67,7 @@ export default async function TopicAssignmentPage({
     <div className="flex flex-col gap-6">
       <p className="max-w-3xl text-fg-muted">{t("lead")}</p>
       {saved && <Alert tone="success">{t("saved")}</Alert>}
-      {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
+      {error && <Alert tone="danger">{error === "suggestions_changed" ? t("suggestionsChanged") : tAll(errorMessageKey(error))}</Alert>}
       {!assignments.ok && <Alert tone="danger">{t("suggestionsError")}</Alert>}
       {topics.data.length === 0 ? (
         <EmptyState icon="book-open" title={tAll("teacher.topics.emptyTitle")} body={tAll("teacher.topics.emptyBody")} />

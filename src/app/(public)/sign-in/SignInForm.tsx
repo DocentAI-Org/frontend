@@ -34,7 +34,10 @@ export function SignInForm({ next, expired }: { next: string | null; expired: bo
           name="identifier"
           label={t("common.auth.identifier")}
           hint={t("common.auth.identifierHint")}
+          defaultValue={state.identifier}
           autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
           required
         />
         <TextField

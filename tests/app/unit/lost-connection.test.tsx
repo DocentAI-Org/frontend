@@ -22,6 +22,7 @@ const actions = vi.hoisted(() => ({
   submitTestAction: vi.fn(),
   startQuizAction: vi.fn(),
   answerAction: vi.fn(),
+  readQuizAction: vi.fn(),
   reviewAction: vi.fn()
 }));
 vi.mock("@/app/(student)/(consented)/student/courses/[id]/actions", () => actions);
@@ -112,6 +113,40 @@ describe("a lost connection never loses the student's work", () => {
     renderApp(<StartQuiz courseId="c1" label="Empezar" />);
     await user.click(screen.getByRole("button", { name: "Empezar" }));
     expect(await screen.findByText(LOST)).toBeTruthy();
+  });
+
+  it("quiz: goes on with the feedback when the answer had been saved", async () => {
+    const user = userEvent.setup();
+    const current = { id: "q1", position: 1, statement: "2 + 2", options: ["3", "4"], difficulty: 1 };
+    const quiz = { id: "z1", status: "in_progress", level: 1, question_count: 2, answered_count: 0, current } as Schemas["Quiz"];
+    const item = { ...current, topic_name: "Sumas", choice: 1, correct: true, correct_option: 1, explanation: "Son cuatro.", citations: [], answered_at: "" };
+    actions.answerAction.mockResolvedValue({ ok: false, code: "not_current_question" });
+    actions.readQuizAction.mockResolvedValue({
+      ok: true,
+      data: { ...quiz, answered_count: 1, current: { ...current, id: "q2", position: 2, statement: "3 + 3" }, items: [item] }
+    });
+    renderApp(<QuizRunner courseId="c1" initial={quiz} />);
+    await user.click(screen.getByRole("radio", { name: "4" }));
+    await user.click(screen.getByRole("button", { name: "Comprobar" }));
+
+    expect(await screen.findByText("Son cuatro.")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.click(screen.getByRole("button", { name: /siguiente/i }));
+    expect(screen.getByText("3 + 3")).toBeTruthy();
+  });
+
+  it("test: a second sending that finds the test done is a success", async () => {
+    const user = userEvent.setup();
+    renderApp(<TestForm courseId="c1" phase="pre" phaseName="test inicial" questions={[{ id: "q1", position: 1, statement: "2 + 2", options: ["3", "4"], topic_name: "Sumas" }]} />);
+    await user.click(screen.getByRole("button", { name: "Ir a la pregunta 1" }));
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "3" }));
+    await user.click(screen.getByRole("radio", { name: "4" }));
+    for (const reply of [null, { ok: false, code: "test_already_done" }]) {
+      if (reply) actions.submitTestAction.mockResolvedValue(reply);
+      await user.click(screen.getByRole("button", { name: "Enviar respuestas" }));
+      await user.click(screen.getByRole("button", { name: "Enviar" }));
+    }
+    expect(await screen.findByText(/has terminado el test inicial/i)).toBeTruthy();
   });
 
   it("repeated mistake: the notice stays, with the reason", async () => {

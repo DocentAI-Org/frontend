@@ -18,6 +18,15 @@ test.describe("US9 admin area", () => {
     await expect(page.getByRole("heading", { name: /cuenta creada/i })).toBeVisible();
     await expect(page.getByTestId("initial-password")).not.toBeEmpty();
     await expectAccessible(page);
+    // The password is shown once: leaving without copying it asks first.
+    await page.getByRole("link", { name: /volver a usuarios/i }).last().click();
+    await page.getByRole("dialog").getByRole("button", { name: /seguir editando/i }).click();
+    // Headless browsers may refuse the real clipboard.
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () => Promise.resolve();
+    });
+    await page.getByRole("button", { name: /^copiar$/i }).click();
+    await expect(page.getByRole("status").filter({ hasText: /copiad/i })).toBeVisible();
     await page.getByRole("link", { name: /volver a usuarios/i }).last().click();
     await expect(page.getByRole("row").filter({ hasText: "Prof. Nueva" }).filter({ visible: true }).or(
       page.getByRole("listitem").filter({ hasText: "Prof. Nueva" }).filter({ visible: true })
@@ -48,6 +57,12 @@ test.describe("US9 admin area", () => {
     await expect(rows).toHaveCount(4);
     await expect(page.getByRole("link", { name: /descargar csv/i })).toHaveAttribute("download", /\.csv$/);
     await expectAccessible(page);
+    // Headless browsers may refuse the real clipboard.
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () => Promise.resolve();
+    });
+    await page.getByRole("button", { name: /copiar todo/i }).click();
+    await expect(page.getByRole("status").filter({ hasText: /copiad/i })).toBeVisible();
     const code = (await rows.nth(1).getByRole("rowheader").textContent())?.trim() ?? "";
     const password = (await rows.nth(1).getByRole("cell").textContent())?.trim() ?? "";
 

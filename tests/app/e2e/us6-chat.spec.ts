@@ -135,6 +135,8 @@ test.describe("US6 student chat", () => {
     await page.goto(`/student/courses/${courseId}/conversations/${conversation_id}`);
 
     await expect(page.getByRole("status").filter({ hasText: /escribiendo una respuesta/i })).toBeAttached();
+    // Once ready, the chat scrolls to the last question: the audit, made from the top, comes after.
+    await hydrated(page.getByRole("textbox", { name: /pregunta/i }));
     await expectAccessible(page);
     await request.post(`${MOCK}/__test/answer`, { data: { conversation_id } });
     await expect(tutorMessages(page).last()).toContainText(/según el material/i);
@@ -150,6 +152,7 @@ test.describe("US6 student chat", () => {
     await openUnanswered(5);
     await expect(page.getByRole("status").filter({ hasText: /está tardando más de lo normal/i })).toBeAttached();
     await expect(page.getByRole("button", { name: /reintentar/i })).toHaveCount(0);
+    await hydrated(page.getByRole("textbox", { name: /pregunta/i }));
     await expectAccessible(page);
 
     await openUnanswered(10);

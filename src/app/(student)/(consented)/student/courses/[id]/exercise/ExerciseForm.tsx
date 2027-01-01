@@ -8,6 +8,7 @@ import { Alert } from "@/components/Alert";
 import { LimitReachedBanner } from "@/components/AllowanceNotice";
 import { Button } from "@/components/Button";
 import { FocusedHeading } from "@/components/FocusedHeading";
+import { LeaveGuard } from "@/components/LeaveGuard";
 import { reachedAllowance } from "@/lib/allowance";
 import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
@@ -25,7 +26,8 @@ export function ExerciseForm({
   courseId,
   acknowledged: initiallyAcknowledged,
   allowance,
-  initialProblem = ""
+  initialProblem = "",
+  initialSteps = ""
 }: {
   courseId: string;
   /** Whether the student accepted the tutor's notice in this course; without it nothing can be sent. */
@@ -34,6 +36,8 @@ export function ExerciseForm({
   allowance: Schemas["Allowance"];
   /** A practice statement from a mistake review (spec 007 US2 AS3). */
   initialProblem?: string;
+  /** The steps of an exercise already sent, to correct them. */
+  initialSteps?: string;
 }) {
   const t = useTranslations("student");
   const tAll = useTranslations();
@@ -42,7 +46,7 @@ export function ExerciseForm({
   const problemRef = useRef<HTMLTextAreaElement>(null);
   const stepsRef = useRef<HTMLTextAreaElement>(null);
   // Kept after "Editar" so nothing typed is lost; `reviewing` switches to the review step.
-  const [values, setValues] = useState({ problem: initialProblem, steps: "" });
+  const [values, setValues] = useState({ problem: initialProblem, steps: initialSteps });
   const [acknowledged, setAcknowledged] = useState(initiallyAcknowledged);
   const [reviewing, setReviewing] = useState(false);
   const [empty, setEmpty] = useState(false);
@@ -50,9 +54,19 @@ export function ExerciseForm({
   const [reached, setReached] = useState(allowance.remaining === 0 ? allowance : null);
   const [pending, startTransition] = useTransition();
 
+  // What was being sent when the connection was lost.
+  const cutOff = useRef<typeof values | null>(null);
+  const isDirty = () => {
+    const problem = problemRef.current?.value ?? values.problem;
+    const steps = stepsRef.current?.value ?? values.steps;
+    return problem.trim() !== initialProblem.trim() || steps.trim() !== initialSteps.trim();
+  };
+
   const submit = () =>
     startTransition(async () => {
-      const result = await orUnreachable(submitAction(courseId, values.problem, values.steps), { code: UNREACHABLE, details: {} });
+      const lost = cutOff.current?.problem === values.problem && cutOff.current.steps === values.steps;
+      const result = await orUnreachable(submitAction(courseId, values.problem, values.steps, lost), { code: UNREACHABLE, details: {} });
+      cutOff.current = result.code === UNREACHABLE ? values : null;
       const reachedNow = reachedAllowance(allowance, result.code, result.details ?? {});
       if (reachedNow) setReached(reachedNow);
       else if (result.code === "consent_required") {
@@ -82,6 +96,7 @@ export function ExerciseForm({
   if (reviewing) {
     return (
       <section aria-labelledby={`${ids}-review`} className="flex flex-col gap-4 rounded-xl border border-border bg-surface-raised p-6">
+        <LeaveGuard isDirty={isDirty} />
         <div>
           <FocusedHeading id={`${ids}-review`} className="text-xl font-semibold text-fg">
             {t("exercise.reviewTitle")}
@@ -91,7 +106,7 @@ export function ExerciseForm({
         <dl className="flex flex-col gap-4">
           <div>
             <dt className="text-sm font-semibold text-fg-muted">{t("exercise.problem")}</dt>
-            <dd className="font-serif text-lg text-fg">{values.problem}</dd>
+            <dd className="font-serif text-lg whitespace-pre-line text-fg">{values.problem}</dd>
           </div>
           <div>
             <dt className="text-sm font-semibold text-fg-muted">{t("exercise.steps")}</dt>
@@ -99,6 +114,7 @@ export function ExerciseForm({
           </div>
         </dl>
         {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
+        {error === UNREACHABLE && <p className="text-fg">{t("exercise.maybeSent")}</p>}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button type="button" variant="ghost" icon="chevron-left" onClick={edit}>
             {t("exercise.edit")}
@@ -132,6 +148,7 @@ export function ExerciseForm({
         setReviewing(true);
       }}
     >
+      <LeaveGuard isDirty={isDirty} />
       {empty && <Alert tone="danger">{t("exercise.emptyError")}</Alert>}
       <Fields ids={ids} defaults={values} problemRef={problemRef} stepsRef={stepsRef} invalid={empty} />
       <Button type="submit" icon="eye" className="self-end">

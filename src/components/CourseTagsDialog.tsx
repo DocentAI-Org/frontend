@@ -6,6 +6,7 @@ import { useId, useRef, useState, useTransition } from "react";
 
 import { setTagOnCourse } from "@/app/actions/tags";
 import { TAG_STYLES, type TagColor } from "@/lib/tag-colors";
+import { orUnreachable } from "@/lib/unreachable";
 
 import { Button } from "./Button";
 import { Icon } from "./Icon";
@@ -49,7 +50,7 @@ export function CourseTagsDialog({
     });
     setFailed(false);
     startTransition(async () => {
-      const result = await setTagOnCourse(tagId, courseId, on);
+      const result = await orUnreachable(setTagOnCourse(tagId, courseId, on), { ok: false });
       if (!result.ok) {
         setFailed(true);
         setChecked((current) => {

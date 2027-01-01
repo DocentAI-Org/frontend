@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { setFavorite } from "@/app/actions/favorites";
+import { orUnreachable } from "@/lib/unreachable";
 
 import { Icon } from "./Icon";
 
@@ -38,7 +39,7 @@ export function FavoriteStar({ courseId, name, initial }: { courseId: string; na
           setPressed(next);
           setFailed(false);
           startTransition(async () => {
-            const result = await setFavorite(courseId, next);
+            const result = await orUnreachable(setFavorite(courseId, next), { ok: false });
             if (!result.ok) {
               setPressed(!next);
               setFailed(true);

@@ -51,5 +51,5 @@ export async function phaseAction(form: FormData) {
   const phase = String(form.get("phase")) as TestPhase;
   const status = String(form.get("status")) as "open" | "closed";
   const result = await setTestPhase(courseId, phase, status);
-  back(courseId, result.ok ? `phase:${phase}` : `error:${result.code}`);
+  back(courseId, result.ok ? (status === "open" ? "opened" : "closed") : `error:${result.code}`);
 }

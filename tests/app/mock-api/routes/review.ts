@@ -120,8 +120,12 @@ export const reviewRoutes: Route[] = [
       if (q.get("student_id")) rows = rows.filter((s) => s.student_id === q.get("student_id"));
       if (q.get("from")) rows = rows.filter((s) => s.created_at >= q.get("from")!);
       const sort = sortParam(ctx.url, ["recent", "oldest"] as const);
+      const wanted = (name: string, value: boolean) => q.get(name) === null || value === (q.get(name) === "true");
       const views = search(
-        rows.reverse().map((s) => teacherSubmission(ctx.state, s.id)),
+        rows
+          .reverse()
+          .map((s) => teacherSubmission(ctx.state, s.id))
+          .filter((s) => wanted("has_no_source", s.explanation_kind === "no_source") && wanted("has_correction", s.flag !== null)),
         ctx.url,
         (s) => [s.student_name, s.problem_statement, s.worked_answer, s.topic_name]
       );

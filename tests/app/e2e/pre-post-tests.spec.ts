@@ -122,6 +122,18 @@ test.describe("010 US2 phases", () => {
     await expectAccessible(page);
   });
 
+  scenario("010-US2-AS1", "opening the post-test first warns too", async ({ page, request }) => {
+    const { courseId } = await teacherRoom(request, page);
+    await seedTest(request, courseId, { count: 2 });
+    await openTab(page, courseId);
+
+    await phase(page, /^test final$/i).getByRole("button", { name: /abrir el test final/i }).click();
+    const dialog = page.getByRole("dialog", { name: /abrir el test final/i });
+    await expect(dialog.getByText(/todavía no has abierto el test inicial/i)).toBeVisible();
+    await dialog.getByRole("button", { name: /^abrir$/i }).click();
+    await expect(page.getByRole("status").filter({ hasText: /test abierto/i })).toBeVisible();
+  });
+
   scenario("010-US2-AS2", "a phase closes and reopens", async ({ page, request }) => {
     const { courseId } = await teacherRoom(request, page);
     await seedTest(request, courseId, { count: 2, open: ["pre"] });

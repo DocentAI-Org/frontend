@@ -6,6 +6,7 @@ import { useId, useTransition } from "react";
 
 import { setLanguage } from "@/app/actions/session";
 import { LOCALES, isLocale } from "@/i18n/locales";
+import { orUnreachable } from "@/lib/unreachable";
 
 import { Icon } from "./Icon";
 import { Select } from "./Select";
@@ -16,8 +17,8 @@ function useSetLanguage() {
   const choose = (locale: string) => {
     if (!isLocale(locale)) return;
     startTransition(async () => {
-      await setLanguage(locale);
-      router.refresh();
+      // Without a connection the language stays as it was, as the selector shows.
+      if ((await orUnreachable(setLanguage(locale), "lost")) !== "lost") router.refresh();
     });
   };
   return [pending, choose] as const;

@@ -1,7 +1,8 @@
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { MathText, plainMath, splitMath } from "@/components/MathText";
+import { MathText } from "@/components/MathText";
+import { plainMath, splitMath } from "@/lib/math";
 
 describe("splitMath", () => {
   it("finds inline and display formulas and leaves dollars alone (011-US1, FR-001)", () => {

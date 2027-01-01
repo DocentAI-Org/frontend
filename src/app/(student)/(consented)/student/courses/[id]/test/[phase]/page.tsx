@@ -6,7 +6,7 @@ import { AccessDenied, deniedReasonFor } from "@/components/AccessDenied";
 import { Alert } from "@/components/Alert";
 import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
-import { type TestPhase, getStudentTest } from "@/lib/api/course-tests";
+import { type TestPhase, getStudentTest, listTestPhases } from "@/lib/api/course-tests";
 import { getStudentCourse } from "@/lib/api/courses";
 import { routes } from "@/lib/routes";
 
@@ -37,10 +37,13 @@ export default async function StudentTestPage({ params }: { params: Promise<{ id
   const header = <PageHeader title={t(`title.${phase}`)} lead={t(`lead.${phase}`)} back={{ href: routes.studentCourse(id), label: course.data.name }} />;
 
   if (!test.ok) {
+    // The API has one code for a test that is not open yet and one that has closed.
+    const phases = test.code === "test_not_open" ? await listTestPhases(id) : null;
+    const closed = phases?.ok && phases.data.some((p) => p.phase === phase && p.status === "closed");
     return (
       <div className="flex max-w-3xl flex-col gap-6">
         {header}
-        {test.code === "test_not_open" ? <Alert tone="info">{t("notOpen", { phase: lower })}</Alert> : <ErrorState code={test.code} />}
+        {test.code === "test_not_open" ? <Alert tone="info">{t(closed ? "closed" : "notOpen", { phase: lower })}</Alert> : <ErrorState code={test.code} />}
       </div>
     );
   }

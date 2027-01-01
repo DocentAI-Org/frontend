@@ -180,3 +180,51 @@ describe("the conversation", () => {
     expect(screen.getByText(/solo dé pistas en este curso/i).textContent).not.toMatch(/última/i);
   });
 });
+
+describe("a question whose sending was cut off", () => {
+  const lost = { ok: false, conversationId: "v1", code: "api_unreachable" };
+
+  it("is looked for before it is sent again, and shown with its answer", async () => {
+    const sent = { ...QUESTION, id: "m9", text: "¿Y después?" };
+    actions.sendAction.mockResolvedValueOnce(lost).mockResolvedValueOnce({
+      ok: true,
+      conversationId: "v1",
+      found: [QUESTION, ANSWER, sent, { ...ANSWER, id: "m10", text: "Divide." }],
+      allowance: { ...ALLOWANCE, remaining: 28 }
+    });
+    renderApp(<ChatScreen {...CHAT} initialMessages={[QUESTION, ANSWER]} />);
+    const user = await ask("¿Y después?");
+    await screen.findByRole("alert");
+    await user.click(screen.getByRole("button", { name: "Enviar" }));
+
+    expect(await screen.findByText("Divide.")).toBeTruthy();
+    expect(screen.getAllByText("¿Y después?")).toHaveLength(1);
+    expect(screen.getByText(/te quedan 28 mensajes/i)).toBeTruthy();
+    expect(actions.sendAction.mock.calls.map((call) => call[4])).toEqual([undefined, "m1"]);
+  });
+
+  it("is not looked for when the student writes another one", async () => {
+    actions.sendAction.mockResolvedValue(lost);
+    renderApp(<ChatScreen {...CHAT} />);
+    const user = await ask("Una");
+    await screen.findByRole("alert");
+    await user.type(composer(), " distinta");
+    await user.click(screen.getByRole("button", { name: "Enviar" }));
+    expect(actions.sendAction.mock.calls.map((call) => call[4])).toEqual([undefined, undefined]);
+  });
+});
+
+describe("the Enter key", () => {
+  const sendsWith = async (coarse: boolean) => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({ matches: coarse && query.includes("coarse") }));
+    actions.sendAction.mockResolvedValue({ ok: false, conversationId: "v1", code: "unknown" });
+    renderApp(<ChatScreen {...CHAT} />);
+    await userEvent.setup().type(composer(), "2x = 4{Enter}x = 2");
+    return actions.sendAction.mock.calls.length;
+  };
+  it("sends with a keyboard", async () => expect(await sendsWith(false)).toBe(1));
+  it("starts a new line on a touch screen", async () => {
+    expect(await sendsWith(true)).toBe(0);
+    expect(composer().value).toBe("2x = 4\nx = 2");
+  });
+});

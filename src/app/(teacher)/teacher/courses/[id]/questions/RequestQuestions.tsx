@@ -9,6 +9,7 @@ import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { Select } from "@/components/Select";
 import { errorMessageKey } from "@/lib/api/errors";
+import { reach } from "@/lib/reach";
 import { routes } from "@/lib/routes";
 
 import { type GenerateResult, generateAction } from "./actions";
@@ -29,7 +30,7 @@ export function RequestQuestions({ courseId, topics }: { courseId: string; topic
   const request = () => {
     setResult(null);
     startTransition(async () => {
-      const outcome = await generateAction(courseId, topic, Number(count));
+      const outcome = await reach(generateAction(courseId, topic, Number(count)));
       setResult(outcome);
       if ("kind" in outcome && outcome.kind === "answer") router.refresh();
     });

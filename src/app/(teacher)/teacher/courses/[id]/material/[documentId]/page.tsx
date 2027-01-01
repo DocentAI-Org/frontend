@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
@@ -10,9 +10,10 @@ import { Icon } from "@/components/Icon";
 import { MathText } from "@/components/MathText";
 import { getDocument, listAllFragments } from "@/lib/api/documents";
 import { errorMessageKey } from "@/lib/api/errors";
-import { toSearch } from "@/lib/list";
+import { toSearch, withParams } from "@/lib/list";
 import { routes } from "@/lib/routes";
 
+import { listBack } from "../../backLink";
 import { toggleFragmentAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,10 +31,10 @@ export default async function FragmentsPage({
   searchParams
 }: {
   params: Promise<{ id: string; documentId: string }>;
-  searchParams: Promise<{ q?: string; error?: string }>;
+  searchParams: Promise<{ q?: string; error?: string; back?: string }>;
 }) {
   const { id, documentId } = await params;
-  const { q = "", error } = await searchParams;
+  const { q = "", error, back } = await searchParams;
   const t = await getTranslations("teacher.fragments");
   const tAll = await getTranslations();
   const path = { course_id: id, document_id: documentId };
@@ -52,7 +53,7 @@ export default async function FragmentsPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2 border-b border-border pb-4">
         <Link
-          href={routes.teacherMaterial(id)}
+          href={listBack(routes.teacherMaterial(id), back)}
           className="inline-flex w-fit items-center gap-1 rounded-sm text-sm font-semibold text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <Icon name="chevron-left" />
@@ -72,6 +73,7 @@ export default async function FragmentsPage({
       {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
 
       <form role="search" className="flex flex-col gap-2 sm:flex-row sm:items-end">
+        {back && <input type="hidden" name="back" value={back} />}
         <div className="flex flex-1 flex-col gap-2">
           <label htmlFor="fragment-search" className="text-sm font-semibold text-fg">
             {t("searchLabel")}
@@ -102,7 +104,7 @@ export default async function FragmentsPage({
           title={t("noResultsTitle", { query })}
           body={t("noResultsBody")}
           action={
-            <LinkButton href={routes.teacherDocument(id, documentId)} variant="secondary">
+            <LinkButton href={withParams(routes.teacherDocument(id, documentId), toSearch({ back }), {}) as Route} variant="secondary">
               {t("clear")}
             </LinkButton>
           }
@@ -123,7 +125,7 @@ export default async function FragmentsPage({
                 <form action={toggleFragmentAction}>
                   <input type="hidden" name="course_id" value={id} />
                   <input type="hidden" name="document_id" value={documentId} />
-                  <input type="hidden" name="list" value={toSearch({ q: query, error }).toString()} />
+                  <input type="hidden" name="list" value={toSearch({ q: query, error, back }).toString()} />
                   <input type="hidden" name="fragment_id" value={fragment.id} />
                   <input type="hidden" name="excluded" value={String(!fragment.excluded)} />
                   <Button type="submit" variant="ghost" icon={fragment.excluded ? "check" : "eye-off"}>

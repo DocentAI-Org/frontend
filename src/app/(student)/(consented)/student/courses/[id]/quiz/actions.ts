@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 
 import type { Schemas } from "@/lib/api/client";
-import { answerQuestion, startQuiz } from "@/lib/api/quizzes";
+import { answerQuestion, getQuiz, startQuiz } from "@/lib/api/quizzes";
 import { routes } from "@/lib/routes";
 
 /** Starts a quiz over every topic or one (008 US2 AS1, AS4) and opens it. */
@@ -18,5 +18,13 @@ export type AnswerOutcome = { ok: true; data: Schemas["AnswerResult"] } | { ok: 
 /** Grades the current question; never calls the model (backend specs/006). */
 export async function answerAction(courseId: string, quizId: string, questionId: string, choice: number): Promise<AnswerOutcome> {
   const result = await answerQuestion(courseId, quizId, questionId, choice);
+  return result.ok ? { ok: true, data: result.data } : { ok: false, code: result.code };
+}
+
+export type QuizNow = { ok: true; data: Schemas["QuizDetail"] } | { ok: false; code: string };
+
+/** The quiz as the API has it, when an answer arrived but its reply was lost. */
+export async function readQuizAction(courseId: string, quizId: string): Promise<QuizNow> {
+  const result = await getQuiz(courseId, quizId);
   return result.ok ? { ok: true, data: result.data } : { ok: false, code: result.code };
 }

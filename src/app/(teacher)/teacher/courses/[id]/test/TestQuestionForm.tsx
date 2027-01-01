@@ -1,16 +1,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
+import { LeaveGuard, useUnsavedForm } from "@/components/LeaveGuard";
 import { QuestionOptionsFields } from "@/components/QuestionOptionsFields";
 import { Select } from "@/components/Select";
 import { TextArea } from "@/components/TextArea";
 import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
 import { optionsProblem } from "@/lib/quiz/options";
+import { reach } from "@/lib/reach";
 
 import { addQuestionAction, editQuestionAction } from "./actions";
 
@@ -39,6 +41,8 @@ export function TestQuestionForm({
   const tq = useTranslations("teacher.questions");
   const tAll = useTranslations();
   const ids = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+  const { isDirty } = useUnsavedForm(formRef);
   const [errors, setErrors] = useState<Errors>({});
   const [pending, startTransition] = useTransition();
 
@@ -58,7 +62,7 @@ export function TestQuestionForm({
       correct_option: Number(form.get("correct") ?? 0)
     };
     startTransition(async () => {
-      const result = question ? await editQuestionAction(courseId, question.id, body) : await addQuestionAction(courseId, body);
+      const result = await reach(question ? editQuestionAction(courseId, question.id, body) : addQuestionAction(courseId, body));
       // Only reached on failure: success redirects.
       setErrors({ form: tAll(errorMessageKey(result.code)) });
     });
@@ -66,6 +70,7 @@ export function TestQuestionForm({
 
   return (
     <form
+      ref={formRef}
       aria-label={question ? tq("editTitle") : t("addTitle")}
       className="flex flex-col gap-4"
       noValidate
@@ -85,7 +90,7 @@ export function TestQuestionForm({
           defaultValue={question?.topic_id ?? topics[0]?.id}
         />
       </div>
-      <TextArea name="statement" label={tq("statement")} defaultValue={question?.statement ?? ""} rows={2} error={errors.statement} />
+      <TextArea name="statement" label={tq("statement")} defaultValue={question?.statement ?? ""} rows={2} maxLength={1000} error={errors.statement} />
       <QuestionOptionsFields
         count={OPTIONS.length}
         error={errors.options}
@@ -103,6 +108,7 @@ export function TestQuestionForm({
           {question ? tq("save") : t("add")}
         </Button>
       </div>
+      <LeaveGuard isDirty={isDirty} />
     </form>
   );
 }

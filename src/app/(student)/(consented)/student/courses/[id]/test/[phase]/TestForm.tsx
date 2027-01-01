@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 
 import { Alert } from "@/components/Alert";
-import { Button } from "@/components/Button";
+import { Button, LinkButton } from "@/components/Button";
 import { FocusedHeading } from "@/components/FocusedHeading";
 import { Icon } from "@/components/Icon";
+import { LeaveGuard } from "@/components/LeaveGuard";
 import { MathText } from "@/components/MathText";
 import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
@@ -44,7 +45,10 @@ export function TestForm({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const confirmRef = useRef<HTMLDivElement>(null);
-  const missing = questions.filter((q) => choices[q.id] === undefined).length;
+  const unanswered = questions.filter((q) => choices[q.id] === undefined);
+  const missing = unanswered.length;
+  // The answers were being sent when the connection was lost: "already done" then means they arrived.
+  const cutOff = useRef(false);
 
   const read = (form: HTMLFormElement | null) => {
     if (!form) return;
@@ -68,6 +72,9 @@ export function TestForm({
           {t("thanksTitle")}
         </FocusedHeading>
         <p className="text-fg">{t("thanks", { phase: phaseName })}</p>
+        <LinkButton href={routes.studentCourse(courseId)} icon="message-circle" className="mt-2 self-start">
+          {t("goToTutor")}
+        </LinkButton>
       </section>
     );
   }
@@ -76,8 +83,9 @@ export function TestForm({
     startTransition(async () => {
       const answers = questions.map((q) => ({ question_id: q.id, choice: choices[q.id] }));
       const outcome = await orUnreachable(submitTestAction(courseId, phase, answers), { ok: false as const, code: UNREACHABLE });
-      if (outcome.ok) setSent(true);
-      else if (outcome.code === "consent_required") router.push(`/student/consent?next=${encodeURIComponent(routes.studentTest(courseId, phase))}` as never);
+      if (outcome.ok || (cutOff.current && outcome.code === "test_already_done")) return setSent(true);
+      cutOff.current = outcome.code === UNREACHABLE;
+      if (outcome.code === "consent_required") router.push(`/student/consent?next=${encodeURIComponent(routes.studentTest(courseId, phase))}` as never);
       else {
         setError(outcome.code);
         setConfirming(false);
@@ -97,12 +105,13 @@ export function TestForm({
         }
       }}
     >
+      <LeaveGuard isDirty={() => missing < questions.length} />
       <ol className="flex flex-col gap-4">
         {questions.map((question, index) => (
           <li key={question.id} className="rounded-xl border border-border bg-surface-raised p-6">
             <fieldset className="flex flex-col gap-2" disabled={confirming || pending}>
               <legend className="mb-4 font-serif text-xl font-semibold text-fg">
-                <span className="sr-only">{index + 1}. </span>
+                <span className="tabular-nums">{index + 1}. </span>
                 <MathText text={question.statement} />
               </legend>
               {question.options.map((option, i) => (
@@ -143,7 +152,18 @@ export function TestForm({
         </div>
       ) : (
         <div className="flex flex-col items-end gap-2">
-          {missing > 0 && <p className="text-sm text-fg-muted tabular-nums">{t("pending", { count: missing })}</p>}
+          {missing > 0 && (
+            <div className="flex flex-wrap items-center justify-end gap-x-4">
+              <p className="text-sm text-fg-muted tabular-nums">{t("pending", { count: missing })}</p>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => formRef.current?.querySelector<HTMLInputElement>(`[name="${CSS.escape(`${ids}-${unanswered[0].id}`)}"]`)?.focus()}
+              >
+                {t("goToUnanswered", { n: questions.indexOf(unanswered[0]) + 1 })}
+              </Button>
+            </div>
+          )}
           <Button type="submit" icon="send" disabled={missing > 0}>
             {t("send")}
           </Button>

@@ -16,8 +16,8 @@ async function dashboardCourse(request: APIRequestContext, page: Page, mode: Mod
   return course_id;
 }
 
-const topicTable = (page: Page) => page.getByRole("table", { name: /errores repetidos por tema/i });
-const studentTable = (page: Page) => page.getByRole("table", { name: /errores repetidos por estudiante/i });
+const topicTable = (page: Page) => page.getByRole("table", { name: /errores más frecuentes por tema/i });
+const studentTable = (page: Page) => page.getByRole("table", { name: /errores más frecuentes por estudiante/i });
 const atRisk = (page: Page) => page.getByRole("region", { name: /estudiantes que pueden necesitar ayuda/i });
 
 test.describe("006 US1 recurring errors", () => {

@@ -28,13 +28,13 @@ export async function renameTopicAction(_: TopicFormState, form: FormData): Prom
   if (!name || name.length > 60) return { error: "validation_error", name };
   const result = await renameTopic(courseId, String(form.get("topic_id")), name);
   if (!result.ok) return { error: result.code, name };
-  back(courseId);
+  back(courseId, { renamed: name });
 }
 
 export async function deleteTopicAction(form: FormData) {
   const courseId = String(form.get("course_id"));
   const result = await deleteTopic(courseId, String(form.get("topic_id")));
-  back(courseId, result.ok ? {} : { error: result.code });
+  back(courseId, result.ok ? { deleted: "1" } : { error: result.code });
 }
 
 /** Saves a new order from the sortable list (drag, arrow keys or its menu); the list refreshes. */

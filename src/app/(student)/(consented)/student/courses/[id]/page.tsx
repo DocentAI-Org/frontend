@@ -12,9 +12,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("pageTitle") };
 }
 
-/** Course chat (#8, #10): reopens the latest conversation, or starts with the tutor's welcome. */
-export default async function CourseChatPage({ params }: { params: Promise<{ id: string }> }) {
+/** Course chat (#8, #10): reopens the latest conversation, or starts with the tutor's welcome; `new=1` starts another. */
+export default async function CourseChatPage({
+  params,
+  searchParams
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ new?: string }>;
+}) {
   const { id } = await params;
+  if ((await searchParams).new === "1") return <CourseChat courseId={id} conversationId={null} />;
   const conversations = await listConversations(id);
   const latest = conversations.ok ? conversations.data.items[0] : undefined;
   if (latest) redirect(routes.studentConversation(id, latest.id));

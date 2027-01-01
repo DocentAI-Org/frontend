@@ -5,7 +5,7 @@ import { ErrorState } from "@/components/ErrorState";
 import { Icon } from "@/components/Icon";
 import { errorTypeLabel } from "@/components/LearningRecord";
 import { NextStepLine } from "@/components/NextSteps";
-import { getConversation, getCourseAllowance } from "@/lib/api/chat";
+import { getConversation, getCourseAllowance, listConversations } from "@/lib/api/chat";
 import { getStudentCourse } from "@/lib/api/courses";
 import { getErrorTypes } from "@/lib/api/exercises";
 import { getNextSteps } from "@/lib/api/progress";
@@ -14,18 +14,20 @@ import { waitedFor } from "@/lib/chat";
 import { routes } from "@/lib/routes";
 
 import { ChatScreen } from "./ChatScreen";
+import { Conversations } from "./Conversations";
 
 /** Loads everything the chat needs on the server; the conversation itself is interactive. */
 export async function CourseChat({ courseId, conversationId }: { courseId: string; conversationId: string | null }) {
   const t = await getTranslations("student.chat");
   const locale = await getLocale();
-  const [course, settings, allowance, conversation, taxonomy, nextSteps] = await Promise.all([
+  const [course, settings, allowance, conversation, taxonomy, nextSteps, conversations] = await Promise.all([
     getStudentCourse(courseId),
     getStudentTutorSettings(courseId),
     getCourseAllowance(courseId),
     conversationId ? getConversation(courseId, conversationId) : Promise.resolve(null),
     getErrorTypes(),
-    getNextSteps(courseId)
+    getNextSteps(courseId),
+    listConversations(courseId)
   ]);
   // Where the student starts, the first recommended step (023).
   const step = nextSteps.ok ? nextSteps.data.steps[0] : undefined;
@@ -57,6 +59,7 @@ export async function CourseChat({ courseId, conversationId }: { courseId: strin
         </p>
         {step && <NextStepLine step={step} href={routes.studentProgress(courseId)} />}
       </div>
+      {conversations.ok && <Conversations courseId={courseId} current={conversationId} items={conversations.data.items} />}
       <ChatScreen
         courseId={courseId}
         conversationId={conversationId}

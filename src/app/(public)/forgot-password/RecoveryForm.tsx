@@ -31,7 +31,7 @@ export function RecoveryForm() {
     <>
       {state.error && <Alert tone={state.error === "code" ? "info" : "danger"}>{messages[state.error]}</Alert>}
       <form action={action} noValidate className="flex flex-col gap-4">
-        <TextField name="email" type="email" label={t("email")} autoComplete="username" required />
+        <TextField name="email" type="email" label={t("email")} defaultValue={state.email} autoComplete="username" required />
         <Button type="submit" pending={pending} pendingLabel={t("sending")} className="w-full">
           {t("sendLink")}
         </Button>

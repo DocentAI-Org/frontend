@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { formOf, redirectOf } from "./helpers";
 
-const courses = vi.hoisted(() => ({ regenerateClassCode: vi.fn(), revokeStudent: vi.fn(), setClassCodeActive: vi.fn() }));
+const courses = vi.hoisted(() => ({ regenerateClassCode: vi.fn(), restoreStudent: vi.fn(), revokeStudent: vi.fn(), setClassCodeActive: vi.fn(), updateCourse: vi.fn(), createCourse: vi.fn() }));
 const documents = vi.hoisted(() => ({ setFragmentExcluded: vi.fn() }));
 const review = vi.hoisted(() => ({ removeFlag: vi.fn(), saveFlag: vi.fn() }));
 const revalidatePath = vi.hoisted(() => vi.fn());
@@ -12,7 +12,8 @@ vi.mock("@/lib/api/review", () => review);
 vi.mock("next/cache", () => ({ revalidatePath }));
 vi.mock("next/navigation", () => import("./redirect-mock"));
 
-import { revokeStudentAction, setCodeActiveAction } from "@/app/(teacher)/teacher/courses/[id]/actions";
+import { createCourseAction, updateCourseAction } from "@/app/(teacher)/teacher/courses/actions";
+import { restoreStudentAction, revokeStudentAction, setCodeActiveAction } from "@/app/(teacher)/teacher/courses/[id]/actions";
 import { removeFlagAction } from "@/app/(teacher)/teacher/courses/[id]/conversations/actions";
 import { toggleFragmentAction } from "@/app/(teacher)/teacher/courses/[id]/material/[documentId]/actions";
 
@@ -34,9 +35,30 @@ describe("class code and students", () => {
     }
   });
 
-  it("clear an earlier error once it works", async () => {
+  it("clear an earlier error once it works, and say who is in the course", async () => {
     courses.revokeStudent.mockResolvedValue(OK);
-    expect((await redirectOf(revokeStudentAction(form()))).search).toBe("?q=ana&shown=40");
+    courses.restoreStudent.mockResolvedValue(OK);
+    expect((await redirectOf(revokeStudentAction(form()))).search).toBe("?q=ana&shown=40&done=removed");
+    expect((await redirectOf(restoreStudentAction(form()))).search).toBe("?q=ana&shown=40&done=restored");
+    expect(courses.restoreStudent).toHaveBeenCalledWith("c1", "s1");
+  });
+});
+
+describe("a course's name and description", () => {
+  it("marks the field that is wrong", async () => {
+    const long = formOf({ name: "Álgebra", description: "x".repeat(501) });
+    expect(await createCourseAction({}, long)).toMatchObject({ nameError: false, descriptionError: true });
+    expect(await updateCourseAction("c1", formOf({ name: " ", description: "" }))).toMatchObject({ nameError: true, descriptionError: false });
+    expect(courses.createCourse).not.toHaveBeenCalled();
+    expect(courses.updateCourse).not.toHaveBeenCalled();
+  });
+
+  it("counts a line break once, as the field does", async () => {
+    courses.updateCourse.mockResolvedValue(OK);
+    const description = `${"x".repeat(249)}\n${"y".repeat(250)}`;
+    const result = await updateCourseAction("c1", formOf({ name: "Álgebra", description: description.replaceAll("\n", "\r\n") }));
+    expect(result.saved).toBeTypeOf("number");
+    expect(courses.updateCourse).toHaveBeenCalledWith("c1", { name: "Álgebra", description });
   });
 });
 

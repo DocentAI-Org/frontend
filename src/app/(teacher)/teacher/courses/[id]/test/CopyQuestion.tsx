@@ -3,16 +3,23 @@
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 
+import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
-import { MathText, plainMath, splitMath } from "@/components/MathText";
+import { MathText } from "@/components/MathText";
+import { plainMath, splitMath } from "@/lib/math";
 import { Select } from "@/components/Select";
+
+import { errorMessageKey } from "@/lib/api/errors";
+import { reach } from "@/lib/reach";
 
 import { copyQuestionAction } from "./actions";
 
 /** Copy an approved quiz question into the test (010 US1 AS3). */
 export function CopyQuestion({ courseId, questions }: { courseId: string; questions: { id: string; statement: string }[] }) {
   const t = useTranslations("teacher.test");
+  const tAll = useTranslations();
   const ids = useId();
+  const [error, setError] = useState<string>();
   const [question, setQuestion] = useState(questions[0]?.id ?? "");
   // The select cannot draw its formulas, so the chosen question is also shown whole.
   const chosen = questions.find((q) => q.id === question && splitMath(q.statement).some((segment) => segment.kind !== "text"));
@@ -34,6 +41,7 @@ export function CopyQuestion({ courseId, questions }: { courseId: string; questi
           </p>
         )}
       </div>
+      {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
       <div>
         <Button
           type="button"
@@ -41,11 +49,14 @@ export function CopyQuestion({ courseId, questions }: { courseId: string; questi
           icon="copy"
           pending={pending}
           onClick={() =>
-            startTransition(() => {
+            startTransition(async () => {
               const form = new FormData();
               form.set("course_id", courseId);
               form.set("question_id", question);
-              return copyQuestionAction(form);
+              setError(undefined);
+              // Only a call that never got there returns something: the action redirects.
+              const failed = await reach(copyQuestionAction(form));
+              if (failed) setError(failed.code);
             })
           }
         >

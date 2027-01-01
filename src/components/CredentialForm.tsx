@@ -20,10 +20,12 @@ export function CredentialForm({ action }: { action: (state: CredentialState, fo
   const tAll = useTranslations();
   const [state, formAction, pending] = useActionState(action, {});
   const values = state.values;
+  // The API refuses it, e.g. a private address or http outside development: said next to the field.
+  const refused = state.error === "address_not_allowed";
   const [provider, setProvider] = useState(values?.provider ?? "openai");
   return (
     <form key={state.created ?? 0} action={formAction} noValidate className="flex flex-col gap-4">
-      {state.error && <Alert tone="danger">{tAll(errorMessageKey(state.error))}</Alert>}
+      {state.error && !refused && <Alert tone="danger">{tAll(errorMessageKey(state.error))}</Alert>}
       {state.created && (
         <p role="status" className="text-sm text-success-800">
           {t("added")}
@@ -60,7 +62,7 @@ export function CredentialForm({ action }: { action: (state: CredentialState, fo
           label={t("baseUrl")}
           hint={t("baseUrlHint")}
           defaultValue={values?.base_url}
-          error={state.urlError ? t("baseUrlError") : undefined}
+          error={refused ? tAll("errors.address_not_allowed") : state.urlError ? t("baseUrlError") : undefined}
           required
         />
       )}
