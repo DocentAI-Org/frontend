@@ -39,7 +39,7 @@ The teacher controls the content and the AI assists. ChatGPT-based tools, Khan A
 
 ## Capabilities and Constraints
 
-- **Stack (existing):** Next.js 16 App Router, React 19, strict TypeScript and Tailwind v4, deployed on Vercel, with Supabase Auth, Sentry and a FastAPI backend whose OpenAPI schema generates the API types.
+- **Stack (existing):** Next.js 16 App Router, React 19, strict TypeScript and Tailwind v4, with Supabase Auth, Sentry and a FastAPI backend whose OpenAPI schema generates the API types.
 - **Design source of truth:** the app itself: tokens in `src/app/theme.css` (`@theme`), described in `DESIGN.md`, and the components in `src/components/`. Figma is not used. Hardcoded visual values are forbidden outside token definitions. `spec.md` owns behaviour. The static HTML prototype that guided the first screens is archived in the `archive/prototype` branch.
 - **Accessibility:** WCAG 2.2 AA is non-negotiable (see below).
 - **Bilingual:** ES and EN. All strings are externalized, and dates, numbers and plurals follow the active locale.

@@ -27,7 +27,7 @@
 
 <!-- Steps a reviewer can follow without asking:
      - Setup: branch, `npm install`, new env vars, and whether the backend is needed (which branch;
-       see README › Local development). Say what the Vercel preview cannot show (no backend yet).
+       see README › Local development).
      - Automated: the commands to run, e.g. `npm test && npm run test:e2e:app`.
      - Manual: who to sign in as (demo users in README), the URL, what to do and what to expect,
        in Spanish and English when the text changed. -->
@@ -50,7 +50,6 @@
 - [ ] Spanish and English complete; no hard-coded user-facing text
 - [ ] API types regenerated from the backend `openapi.json` if it changed
 - [ ] New settings documented in `.env.example` and the README
-- [ ] Vercel preview reviewed, or the reason it cannot show this change
 - [ ] UX changes validated by the pedagogy team
 
 ## Known gaps and follow-ups

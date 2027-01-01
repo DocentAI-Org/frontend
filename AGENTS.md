@@ -110,10 +110,10 @@ Code comments cite them by number, e.g. "AGENTS.md IV".
 ## Technical constraints
 
 - Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS v4.
-- Vercel (hosting and previews), Supabase Auth, Sentry.
+- Supabase Auth, Sentry. Hosting is not chosen yet; only the demo is on Vercel.
 - Desktop-first for every role, and fully usable on mobile with no horizontal scroll.
 - The last two versions of Chrome, Edge, Firefox and Safari.
-- Reviewers also check the Vercel preview; UX changes are validated by the pedagogy team.
+- UX changes are validated by the pedagogy team.
 
 ## Feature numbers
 
