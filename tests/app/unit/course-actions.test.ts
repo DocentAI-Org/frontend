@@ -56,7 +56,7 @@ describe("a course's name and description", () => {
   it("counts a line break once, as the field does", async () => {
     courses.updateCourse.mockResolvedValue(OK);
     const description = `${"x".repeat(249)}\n${"y".repeat(250)}`;
-    const result = await updateCourseAction("c1", formOf({ name: "Álgebra", description: description.replace("\n", "\r\n") }));
+    const result = await updateCourseAction("c1", formOf({ name: "Álgebra", description: description.replaceAll("\n", "\r\n") }));
     expect(result.saved).toBeTypeOf("number");
     expect(courses.updateCourse).toHaveBeenCalledWith("c1", { name: "Álgebra", description });
   });
