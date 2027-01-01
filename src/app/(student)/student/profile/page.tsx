@@ -24,12 +24,11 @@ const SECTION = "flex flex-col gap-4 rounded-xl border border-border bg-surface-
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ done?: string }> }) {
   const { done } = await searchParams;
   const t = await getTranslations();
-  const format = await getFormatter();
   const [me, consent, history] = await Promise.all([getMe(), getConsent(), getConsentHistory()]);
   if (!me.ok || !consent.ok) return <ErrorState code={!me.ok ? me.code : !consent.ok ? consent.code : "unknown"} />;
 
   const last = history.ok ? history.data.at(-1) : undefined;
-  const date = (value: string) => format.dateTime(new Date(value), { dateStyle: "long" });
+  const revoked = last?.action === "revoked";
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
@@ -55,18 +54,12 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           <h2 id="consent-title" className="text-xl font-semibold text-fg">
             {t("student.profile.consentTitle")}
           </h2>
-          {consent.data.given && consent.data.given_at ? (
-            <StatusBadge tone="success" icon="check" label={t("student.profile.consentAccepted", { date: date(consent.data.given_at) })} />
-          ) : (
-            last?.action === "revoked" && (
-              <StatusBadge tone="neutral" icon="lock" label={t("student.profile.consentRevoked", { date: date(last.created_at) })} />
-            )
-          )}
+          <ConsentBadge givenAt={consent.data.given ? consent.data.given_at : null} revokedAt={revoked ? last.created_at : null} />
         </div>
         {consent.data.given ? (
           <p className="text-fg-muted">{t("student.profile.consentBody")}</p>
         ) : (
-          <Alert tone="info">{t("student.profile.revokedNotice")}</Alert>
+          <Alert tone="info">{t(revoked ? "student.profile.revokedNotice" : "student.profile.notGivenNotice")}</Alert>
         )}
         <div className="flex flex-wrap gap-2">
           {consent.data.given ? (
@@ -87,11 +80,19 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             </>
           ) : (
             <LinkButton href="/student/consent?step=1" icon="check">
-              {t("student.profile.giveAgain")}
+              {t(revoked ? "student.profile.giveAgain" : "student.profile.give")}
             </LinkButton>
           )}
         </div>
       </section>
     </div>
   );
+}
+
+async function ConsentBadge({ givenAt, revokedAt }: { givenAt: string | null; revokedAt: string | null }) {
+  const t = await getTranslations("student.profile");
+  const format = await getFormatter();
+  const date = (value: string) => format.dateTime(new Date(value), { dateStyle: "long" });
+  if (givenAt) return <StatusBadge tone="success" icon="check" label={t("consentAccepted", { date: date(givenAt) })} />;
+  return revokedAt && <StatusBadge tone="neutral" icon="lock" label={t("consentRevoked", { date: date(revokedAt) })} />;
 }

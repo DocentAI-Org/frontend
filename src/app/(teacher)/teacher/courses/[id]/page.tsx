@@ -4,21 +4,25 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 
 import { Alert } from "@/components/Alert";
-import { Button } from "@/components/Button";
+import { Button, LinkButton } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CopyButton } from "@/components/CopyButton";
+import { DoneAlert } from "@/components/DoneAlert";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { ListFooter } from "@/components/ListFooter";
 import { ListToolbar } from "@/components/ListToolbar";
 import { NoMatches } from "@/components/NoMatches";
 import { StatusBadge } from "@/components/StatusBadge";
+import type { Schemas } from "@/lib/api/client";
 import { getTeacherCourse, listCourseStudents } from "@/lib/api/courses";
+import { listDocuments } from "@/lib/api/documents";
 import { errorMessageKey } from "@/lib/api/errors";
-import { apiQuery, listState, toSearch } from "@/lib/list";
+import { apiQuery, listState, toSearch, withParams } from "@/lib/list";
 import { routes } from "@/lib/routes";
 
-import { regenerateCodeAction, revokeStudentAction, setCodeActiveAction } from "./actions";
+import { EditCourse } from "./EditCourse";
+import { regenerateCodeAction, restoreStudentAction, revokeStudentAction, setCodeActiveAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("teacher.course");
@@ -33,6 +37,7 @@ async function appOrigin(): Promise<string> {
 }
 
 const SORTS = ["joined", "name"] as const;
+const DONE = { removed: "teacher.course.students.removedToast", restored: "teacher.course.students.restoredToast" };
 
 /** Course overview (#16): invitation code and link, students (001 US4 AS2–AS4). */
 export default async function TeacherCoursePage({
@@ -44,7 +49,7 @@ export default async function TeacherCoursePage({
 }) {
   const { id } = await params;
   const query = await searchParams;
-  const { code: codeStatus, error } = query as { code?: string; error?: string };
+  const { code: codeStatus, error, done = "" } = query as { code?: string; error?: string; done?: string };
   const list = listState(query, SORTS);
   const t = await getTranslations();
   const format = await getFormatter();
@@ -56,10 +61,17 @@ export default async function TeacherCoursePage({
   const code = course.data.class_code;
   // Built from the app's own route, not the API's invitation_path (003 FR-004).
   const link = `${await appOrigin()}${routes.join(code)}`;
-  const fields = { course_id: id, list: toSearch({ q: query.q, sort: query.sort, shown: query.shown }).toString() };
+  const kept = toSearch({ q: query.q, sort: query.sort, shown: query.shown });
+  const fields = { course_id: id, list: kept.toString() };
+  // A student's page comes back to this list as it is.
+  const studentQuery = kept.size ? `?${new URLSearchParams({ back: withParams(routes.teacherCourse(id), kept, {}) })}` : "";
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      <div className="flex flex-col gap-4 lg:col-span-2">
+        <NextStep courseId={id} />
+        <EditCourse courseId={id} name={course.data.name} description={course.data.description ?? ""} />
+      </div>
       <section aria-labelledby="invite-title" className="flex flex-col gap-4">
         <div>
           <h2 id="invite-title" className="text-lg font-semibold text-fg">
@@ -136,6 +148,7 @@ export default async function TeacherCoursePage({
         <h2 id="students-title" className="text-lg font-semibold text-fg">
           {t("teacher.course.students.title")}
         </h2>
+        <DoneAlert done={done} messages={DONE} />
         {!students.ok ? (
           <ErrorState code={students.code} />
         ) : students.data.total === 0 && !list.q ? (
@@ -158,7 +171,7 @@ export default async function TeacherCoursePage({
                   <li key={student.student_id} className="flex flex-wrap items-center justify-between gap-4 py-4">
                     <div className="flex flex-col gap-1">
                       <Link
-                        href={routes.teacherStudent(id, student.student_id)}
+                        href={routes.teacherStudent(id, student.student_id, studentQuery)}
                         className="w-fit rounded-sm font-semibold text-fg underline decoration-neutral-400 underline-offset-2 hover:decoration-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       >
                         {student.display_name}
@@ -169,21 +182,7 @@ export default async function TeacherCoursePage({
                         })}
                       </span>
                     </div>
-                    {student.status === "active" ? (
-                      <ConfirmDialog
-                        trigger={t("teacher.course.students.revoke")}
-                        triggerVariant="ghost"
-                        title={t("teacher.course.students.revokeTitle", { name: student.display_name })}
-                        body={t("teacher.course.students.revokeBody")}
-                        confirmLabel={t("teacher.course.students.revoke")}
-                        cancelLabel={t("common.actions.cancel")}
-                        confirmVariant="danger"
-                        action={revokeStudentAction}
-                        fields={{ ...fields, student_id: student.student_id }}
-                      />
-                    ) : (
-                      <StatusBadge tone="neutral" icon="lock" label={t("teacher.course.students.revoked")} />
-                    )}
+                    <StudentAccess student={student} fields={{ ...fields, student_id: student.student_id }} />
                   </li>
                 ))}
               </ul>
@@ -195,5 +194,62 @@ export default async function TeacherCoursePage({
         )}
       </section>
     </div>
+  );
+}
+
+/** Removes a student from the course, or lets a removed one back in. */
+async function StudentAccess({ student, fields }: { student: Schemas["CourseStudent"]; fields: Record<string, string> }) {
+  const t = await getTranslations();
+  if (student.status === "active") {
+    return (
+      <ConfirmDialog
+        trigger={t("teacher.course.students.revoke")}
+        triggerVariant="ghost"
+        title={t("teacher.course.students.revokeTitle", { name: student.display_name })}
+        body={t("teacher.course.students.revokeBody")}
+        confirmLabel={t("teacher.course.students.revoke")}
+        cancelLabel={t("common.actions.cancel")}
+        confirmVariant="danger"
+        action={revokeStudentAction}
+        fields={fields}
+      />
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <StatusBadge tone="neutral" icon="lock" label={t("teacher.course.students.revoked")} />
+      <form action={restoreStudentAction}>
+        {Object.entries(fields).map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
+        <Button
+          type="submit"
+          variant="ghost"
+          aria-label={t("teacher.course.students.restoreLabel", { name: student.display_name })}
+        >
+          {t("teacher.course.students.restore")}
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+/** Points to the material while none is validated: without it the tutor cannot answer anything. */
+async function NextStep({ courseId }: { courseId: string }) {
+  const t = await getTranslations("teacher.course.nextStep");
+  const documents = await listDocuments(courseId, {}, Infinity);
+  if (!documents.ok || documents.data.items.some((d) => d.validation_status === "validated")) return null;
+  return (
+    <Alert
+      tone="info"
+      title={t("title")}
+      action={
+        <LinkButton href={routes.teacherMaterial(courseId)} variant="secondary" icon="file-text">
+          {t("link")}
+        </LinkButton>
+      }
+    >
+      <p className="text-fg">{t("body")}</p>
+    </Alert>
   );
 }

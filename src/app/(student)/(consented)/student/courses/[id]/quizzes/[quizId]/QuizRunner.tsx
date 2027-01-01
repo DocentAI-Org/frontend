@@ -15,7 +15,7 @@ import { levelKey, weakestFirst } from "@/lib/quiz/levels";
 import { routes } from "@/lib/routes";
 import { UNREACHABLE, orUnreachable } from "@/lib/unreachable";
 
-import { answerAction } from "../../quiz/actions";
+import { answerAction, readQuizAction } from "../../quiz/actions";
 import { StartQuiz } from "../../quiz/StartQuiz";
 
 type Quiz = Schemas["Quiz"];
@@ -36,6 +36,20 @@ export function QuizRunner({ courseId, initial }: { courseId: string; initial: Q
   const [pending, startTransition] = useTransition();
   const top = useRef<HTMLDivElement>(null);
 
+  /** Shows the quiz as it is now, with the feedback of the question on screen if it was answered. */
+  const catchUp = async (question: Current) => {
+    const now = await orUnreachable(readQuizAction(courseId, quiz.id), { ok: false as const, code: UNREACHABLE });
+    if (!now.ok) return false;
+    const { items, ...current } = now.data;
+    const item = items.find((i) => i.position === question.position);
+    setChange(null);
+    setQuiz(current);
+    if (item) {
+      setAnswered({ question, choice: item.choice, result: { ...item, difficulty_change: null, quiz: current } });
+    } else if (current.status === "completed") setSummary(true);
+    return true;
+  };
+
   const submit = (choice: number) => {
     const question = quiz.current;
     if (!question) return;
@@ -46,7 +60,9 @@ export function QuizRunner({ courseId, initial }: { courseId: string; initial: Q
         code: UNREACHABLE
       });
       if (!outcome.ok) {
-        setError(outcome.code);
+        // The answer had been saved (a lost reply, another tab): go on from where the quiz is.
+        const moved = outcome.code === "not_current_question" || outcome.code === "quiz_completed";
+        if (!moved || !(await catchUp(question))) setError(outcome.code);
         return;
       }
       setAnswered({ question, choice, result: outcome.data });

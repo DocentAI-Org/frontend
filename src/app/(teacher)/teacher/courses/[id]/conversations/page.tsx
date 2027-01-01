@@ -11,8 +11,8 @@ import { ListToolbar } from "@/components/ListToolbar";
 import { NoMatches } from "@/components/NoMatches";
 import { Select } from "@/components/Select";
 import { listCourseStudents } from "@/lib/api/courses";
-import { type ConversationFilters, listCourseConversations, listReviewedSubmissions } from "@/lib/api/review";
-import { apiQuery, listState } from "@/lib/list";
+import { type ConversationFilters, listCourseConversations, listCourseSubmissions } from "@/lib/api/review";
+import { apiQuery, listState, toSearch, withParams } from "@/lib/list";
 import { routes } from "@/lib/routes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -67,17 +67,19 @@ export default async function ConversationsPage({
   // Both sources take the search and order; the merged list shows the first `shown` (spec 016).
   const [conversations, submissions, students] = await Promise.all([
     listCourseConversations(id, { ...filters, ...searched }, list.shown),
-    listReviewedSubmissions(id, { ...filters, ...searched }, list.shown),
+    listCourseSubmissions(id, { ...filters, ...searched }, list.shown),
     listCourseStudents(id, {}, Infinity)
   ]);
   if (!conversations.ok) return <ErrorState code={conversations.code} />;
   if (!submissions.ok) return <ErrorState code={submissions.code} />;
 
+  // Each answer comes back to this list as it is.
+  const here = withParams(routes.teacherConversations(id), toSearch(query), {});
   const total = conversations.data.total + submissions.data.total;
   const merged: Row[] = [
     ...conversations.data.items.map((c) => ({
       key: c.id,
-      href: routes.teacherConversation(id, c.id),
+      href: routes.teacherConversation(id, c.id, here),
       student: c.student_name,
       at: c.last_message_at,
       exercise: false,
@@ -87,7 +89,7 @@ export default async function ConversationsPage({
     })),
     ...submissions.data.items.map((s) => ({
       key: s.id,
-      href: routes.teacherSubmission(id, s.id),
+      href: routes.teacherSubmission(id, s.id, here),
       student: s.student_name,
       at: s.created_at,
       exercise: true,
@@ -191,16 +193,17 @@ export default async function ConversationsPage({
                   ) : (
                     <span>{t("messages", { count: row.messages ?? 0 })}</span>
                   )}
-                  <span>{t("last", { date: format.dateTime(new Date(row.at), { dateStyle: "medium", timeStyle: "short" }) })}</span>
+                  <span>{t(row.exercise ? "sent" : "last", { date: format.dateTime(new Date(row.at), { dateStyle: "medium", timeStyle: "short" }) })}</span>
                   {row.noSource && <Tag icon="info" label={t("noSource")} />}
                   {row.corrected && <Tag icon="flag" label={t("corrected")} />}
                 </p>
               </div>
               <Link
                 href={row.href}
+                aria-label={`${t(row.exercise ? "openExercise" : "open")}: ${row.student}`}
                 className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-fg hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
-                <span>{t("open")}</span>
+                <span>{t(row.exercise ? "openExercise" : "open")}</span>
                 <Icon name="chevron-right" />
               </Link>
             </li>

@@ -51,6 +51,19 @@ function Count({ value, max }: { value: number; max: number }) {
   );
 }
 
+/** What the educational team is still reviewing; the criteria and the error types have their own flag. */
+async function Provisional({ criteria, types }: { criteria: boolean; types: boolean }) {
+  const t = await getTranslations();
+  if (!criteria && !types) return null;
+  const only = criteria ? "teacher.dashboard.provisionalCriteria" : "common.record.provisional";
+  return (
+    <p className="flex items-start gap-2 text-sm text-fg-muted">
+      <Icon name="info" className="mt-0.5 size-4 shrink-0" />
+      <span>{t(criteria && types ? "teacher.dashboard.provisional" : only)}</span>
+    </p>
+  );
+}
+
 const TH = "pb-2 pr-4 text-left text-sm font-semibold text-fg-muted";
 const TD = "py-3 pr-4 text-fg";
 
@@ -76,6 +89,7 @@ export default async function DashboardPage({
   const types = taxonomy.ok ? taxonomy.data : null;
   const href = (p: Period, v: View) => routes.teacherDashboard(id, `?period=${p}&view=${v}`);
   const periodLabel = { "7d": t("last7"), "30d": t("last30"), all: t("all") };
+  const studentQuery = `?${new URLSearchParams({ from: "dashboard", period, view })}`;
   const rows = view === "topic" ? data.errors_by_topic : data.errors_by_student;
   const max = Math.max(1, ...rows.map((r) => r.errors));
   const tableTitle = view === "topic" ? t("errorsTitleTopic") : t("errorsTitleStudent");
@@ -84,10 +98,7 @@ export default async function DashboardPage({
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <p className="max-w-2xl text-fg-muted">{t("lead")}</p>
-        <p className="flex items-start gap-2 text-sm text-fg-muted">
-          <Icon name="info" className="mt-0.5 size-4 shrink-0" />
-          <span>{t("provisional")}</span>
-        </p>
+        <Provisional criteria={data.criteria_provisional} types={types?.provisional ?? false} />
       </div>
 
       <section aria-labelledby="errors-title" className="flex flex-col gap-4">
@@ -164,7 +175,7 @@ export default async function DashboardPage({
                   : data.errors_by_student.map((row) => (
                       <tr key={row.student_id} className="border-b border-border last:border-b-0">
                         <th scope="row" className={`${TD} text-left`}>
-                          <Link href={routes.teacherStudent(id, row.student_id, "?from=dashboard")} className={`${LINK} font-semibold`}>
+                          <Link href={routes.teacherStudent(id, row.student_id, studentQuery)} className={`${LINK} font-semibold`}>
                             {row.display_name}
                           </Link>
                         </th>
@@ -202,7 +213,7 @@ export default async function DashboardPage({
                   <RiskReasons reasons={student.reasons} />
                 </div>
                 <Link
-                  href={routes.teacherStudent(id, student.student_id, "?from=dashboard")}
+                  href={routes.teacherStudent(id, student.student_id, studentQuery)}
                   aria-label={`${t("why")}: ${student.display_name}`}
                   className={`${LINK} text-sm`}
                 >

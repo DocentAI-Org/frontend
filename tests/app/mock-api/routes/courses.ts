@@ -217,6 +217,17 @@ export const courseRoutes: Route[] = [
   },
   {
     method: "POST",
+    path: "/v1/teacher/courses/{course_id}/students/{student_id}/restore",
+    handler: (ctx) => {
+      const course = ownedCourse(ctx);
+      const enrolment = ctx.state.enrolments.find((e) => e.course_id === course.id && e.student_id === ctx.params.student_id);
+      if (!enrolment) throw new HttpError(404, "not_found");
+      enrolment.status = "active";
+      return noContent();
+    }
+  },
+  {
+    method: "POST",
     path: "/v1/student/enrolments",
     handler: (ctx) => {
       const student = requireRole(ctx, "student");

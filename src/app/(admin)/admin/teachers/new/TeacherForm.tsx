@@ -1,12 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 
 import { Alert } from "@/components/Alert";
 import { Button, LinkButton } from "@/components/Button";
 import { CopyButton } from "@/components/CopyButton";
 import { Icon } from "@/components/Icon";
+import { LeaveGuard } from "@/components/LeaveGuard";
 import { TextField } from "@/components/TextField";
 import { errorMessageKey } from "@/lib/api/errors";
 
@@ -15,6 +16,8 @@ import { type TeacherState, createTeacherAction } from "../../actions";
 export function TeacherForm() {
   const t = useTranslations();
   const [state, action, pending] = useActionState<TeacherState, FormData>(createTeacherAction, {});
+  // The password is shown only here, so leaving before copying it asks first.
+  const taken = useRef(false);
 
   if (state.created) {
     return (
@@ -34,7 +37,14 @@ export function TeacherForm() {
             <code data-testid="initial-password" className="rounded-md border border-border-strong bg-surface px-4 py-2 font-mono text-lg text-fg">
               {state.created.password}
             </code>
-            <CopyButton value={state.created.password} label={t("common.actions.copy")} copiedLabel={t("common.actions.copied")} />
+            <CopyButton
+              value={state.created.password}
+              label={t("common.actions.copy")}
+              copiedLabel={t("common.actions.copied")}
+              onCopied={() => {
+                taken.current = true;
+              }}
+            />
           </div>
           <p className="text-sm text-warning-900">{t("admin.teacherNew.passwordWarning")}</p>
         </div>
@@ -43,6 +53,7 @@ export function TeacherForm() {
             {t("admin.teacherNew.back")}
           </LinkButton>
         </div>
+        <LeaveGuard isDirty={() => !taken.current} />
       </section>
     );
   }

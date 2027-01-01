@@ -18,10 +18,10 @@ const CODE_MESSAGES: Record<string, string> = {
 export function JoinForm({ code }: { code?: string }) {
   const t = useTranslations();
   const [state, action, pending] = useActionState<JoinState, FormData>(joinAction, {});
-  const message = state.error ? (CODE_MESSAGES[state.error] ?? errorMessageKey(state.error)) : null;
+  const message = state.error ? t(CODE_MESSAGES[state.error] ?? errorMessageKey(state.error)) : undefined;
   return (
     <form action={action} noValidate className="flex flex-col gap-4 rounded-xl border border-border bg-surface-raised p-6 sm:p-8">
-      {message && <Alert tone="danger">{t(message)}</Alert>}
+      {message && <Alert tone="danger">{message}</Alert>}
       <TextField
         name="code"
         label={t("student.join.code")}
@@ -29,7 +29,7 @@ export function JoinForm({ code }: { code?: string }) {
         defaultValue={state.code ?? code}
         autoComplete="off"
         autoCapitalize="characters"
-        error={message ? t(message) : undefined}
+        error={message}
         required
       />
       <p className="text-sm text-fg-muted">{t("student.join.privacy")}</p>

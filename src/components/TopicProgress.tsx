@@ -45,6 +45,7 @@ export async function TopicProgressList({
           key={topic.topic_id ?? "none"}
           topic={topic}
           criteria={progress.criteria}
+          provisional={progress.provisional}
           taxonomy={taxonomy}
           audience={audience}
           exampleHref={exampleHref}
@@ -59,6 +60,7 @@ export async function TopicProgressList({
 async function TopicCard({
   topic,
   criteria,
+  provisional,
   taxonomy,
   audience,
   exampleHref,
@@ -67,6 +69,7 @@ async function TopicCard({
 }: {
   topic: Topic;
   criteria: Progress["criteria"];
+  provisional: boolean;
   taxonomy: Taxonomy | null;
   audience: "student" | "teacher";
   exampleHref: (submissionId: string) => Route;
@@ -112,7 +115,7 @@ async function TopicCard({
               {t(audience === "student" ? "common.progress.insufficientStudent" : "common.progress.insufficientTeacher", { count: criteria.min_items })}
             </p>
           ) : (
-            topic.score !== null && <DecisionReason score={topic.score} counted={counted} criteria={criteria} audience={audience} />
+            topic.score !== null && <DecisionReason provisional={provisional} score={topic.score} counted={counted} criteria={criteria} audience={audience} />
           )}
 
           <ol aria-label={t("common.progress.historyLabel")} className="flex h-16 items-end gap-1" data-component="ProgressTimeline">
@@ -172,11 +175,13 @@ async function DecisionReason({
   score,
   counted,
   criteria,
+  provisional,
   audience
 }: {
   score: number;
   counted: number;
   criteria: Progress["criteria"];
+  provisional: boolean;
   audience: "student" | "teacher";
 }) {
   const t = await getTranslations();
@@ -197,7 +202,7 @@ async function DecisionReason({
           })}
         </p>
         <p className="text-sm text-fg-muted">
-          {t("common.progress.criteria", {
+          {t(provisional ? "common.progress.criteria" : "common.progress.criteriaFinal", {
             progressing: levelWord("progressing"),
             progressingAt: percent(criteria.progressing),
             mastered: levelWord("mastered"),

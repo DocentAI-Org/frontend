@@ -6,6 +6,7 @@ import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { getCourseAllowance } from "@/lib/api/chat";
 import { getStudentCourse } from "@/lib/api/courses";
+import { getSubmission } from "@/lib/api/exercises";
 import { routes } from "@/lib/routes";
 
 import { ExerciseForm } from "./ExerciseForm";
@@ -25,7 +26,9 @@ export default async function ExercisePage({
 }) {
   const { id } = await params;
   const query = await searchParams;
-  const problem = typeof query.problem === "string" ? query.problem : undefined;
+  const from = typeof query.from === "string" ? await getSubmission(id, query.from) : null;
+  const again = from?.ok ? from.data : undefined;
+  const problem = again?.problem_statement ?? (typeof query.problem === "string" ? query.problem : undefined);
   const t = await getTranslations("student");
   const [course, allowance] = await Promise.all([getStudentCourse(id), getCourseAllowance(id, "feedback")]);
   if (!course.ok) {
@@ -48,6 +51,7 @@ export default async function ExercisePage({
         acknowledged={course.data.disclosure_acknowledged}
         allowance={allowance.data}
         initialProblem={problem?.slice(0, 2000)}
+        initialSteps={again?.worked_answer}
       />
       <PastExercises courseId={id} params={query} />
     </div>

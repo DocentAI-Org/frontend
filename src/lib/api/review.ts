@@ -34,25 +34,6 @@ export const listCourseSubmissions = (course_id: string, filters: SubmissionFilt
     )
   );
 
-/**
- * The exercises to review. The API does not filter them by `has_no_source` or `has_correction`
- * yet, so with one of them every exercise is read and filtered here. Once its contract has both,
- * this function goes and the page calls `listCourseSubmissions` with them.
- */
-export async function listReviewedSubmissions(
-  course_id: string,
-  { has_no_source, has_correction, ...filters }: SubmissionFilters & Pick<ConversationFilters, "has_no_source" | "has_correction">,
-  shown: number
-) {
-  if (!has_no_source && !has_correction) return listCourseSubmissions(course_id, filters, shown);
-  const all = await listCourseSubmissions(course_id, filters, Infinity);
-  if (!all.ok) return all;
-  const items = all.data.items.filter(
-    (s) => (!has_no_source || s.explanation_kind === "no_source") && (!has_correction || s.flag !== null)
-  );
-  return { ok: true as const, data: { ...all.data, items: items.slice(0, shown), total: items.length } };
-}
-
 export const getCourseSubmission = (course_id: string, submission_id: string) =>
   request((api) =>
     api.GET("/v1/teacher/courses/{course_id}/submissions/{submission_id}", {

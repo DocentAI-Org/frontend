@@ -6,7 +6,17 @@ import { useState } from "react";
 import { Button } from "./Button";
 
 /** Copies `value` and says, politely, whether it was copied: the value stays on the page to copy by hand. */
-export function CopyButton({ value, label, copiedLabel }: { value: string; label: string; copiedLabel: string }) {
+export function CopyButton({
+  value,
+  label,
+  copiedLabel,
+  onCopied
+}: {
+  value: string;
+  label: string;
+  copiedLabel: string;
+  onCopied?: () => void;
+}) {
   const t = useTranslations("common.actions");
   const [outcome, setOutcome] = useState<"copied" | "failed" | null>(null);
   return (
@@ -20,6 +30,7 @@ export function CopyButton({ value, label, copiedLabel }: { value: string; label
           try {
             await navigator.clipboard.writeText(value);
             setOutcome("copied");
+            onCopied?.();
           } catch {
             setOutcome("failed");
           }

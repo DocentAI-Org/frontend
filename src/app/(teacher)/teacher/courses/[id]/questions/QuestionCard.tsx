@@ -7,6 +7,7 @@ import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
 import { CitationNotes } from "@/components/CitationNotes";
 import { Icon } from "@/components/Icon";
+import { LeaveGuard } from "@/components/LeaveGuard";
 import { Select } from "@/components/Select";
 import { TextArea } from "@/components/TextArea";
 import { MathText } from "@/components/MathText";
@@ -15,6 +16,7 @@ import type { Schemas } from "@/lib/api/client";
 import { errorMessageKey } from "@/lib/api/errors";
 import { levelKey } from "@/lib/quiz/levels";
 import { optionsProblem } from "@/lib/quiz/options";
+import { reach } from "@/lib/reach";
 
 import { editQuestionAction, reviewQuestionAction } from "./actions";
 
@@ -136,11 +138,19 @@ export function QuestionCard({ courseId, question, view }: { courseId: string; q
 
 function ReviewButton({ courseId, question, view, status }: { courseId: string; question: Question; view: string; status: "approved" | "rejected" }) {
   const tQuiz = useTranslations("common.quiz");
+  const tAll = useTranslations();
+  const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
   return (
     <form
+      className="flex flex-col gap-2"
       action={(form) => {
-        startTransition(() => reviewQuestionAction(form));
+        startTransition(async () => {
+          setError(undefined);
+          // Only a call that never got there returns something: the action redirects.
+          const failed = await reach(reviewQuestionAction(form));
+          if (failed) setError(failed.code);
+        });
       }}
     >
       <input type="hidden" name="course_id" value={courseId} />
@@ -150,6 +160,7 @@ function ReviewButton({ courseId, question, view, status }: { courseId: string; 
       <Button type="submit" variant={status === "approved" ? "primary" : "secondary"} icon={status === "approved" ? "check" : "x"} pending={pending}>
         {tQuiz(status === "approved" ? "approve" : "reject")}
       </Button>
+      {error && <Alert tone="danger">{tAll(errorMessageKey(error))}</Alert>}
     </form>
   );
 }
@@ -182,6 +193,13 @@ function QuestionEditor({
   const [errors, setErrors] = useState<Errors>({});
   const [pending, startTransition] = useTransition();
 
+  const isDirty = () =>
+    statement !== question.statement ||
+    options.some((o, i) => o !== question.options[i]) ||
+    correct !== question.correct_option ||
+    explanation !== question.explanation ||
+    difficulty !== String(question.difficulty);
+
   const validate = (): Errors => {
     const found: Errors = {};
     const cleaned = options.map((o) => o.trim());
@@ -197,14 +215,14 @@ function QuestionEditor({
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     startTransition(async () => {
-      const result = await editQuestionAction(courseId, question.id, view, {
+      const result = await reach(editQuestionAction(courseId, question.id, view, {
         statement: statement.trim(),
         options: options.map((o) => o.trim()),
         correct_option: correct,
         explanation: explanation.trim(),
         difficulty: Number(difficulty),
         ...(approve ? { status: "approved" as const } : {})
-      });
+      }));
       // Only reached on failure: success redirects.
       setErrors({ form: tAll(errorMessageKey(result.code)) });
     });
@@ -223,14 +241,14 @@ function QuestionEditor({
       <h3 id={titleId} className="text-lg font-semibold text-fg">
         {t("editTitle")}
       </h3>
-      <TextArea label={t("statement")} value={statement} onChange={(e) => setStatement(e.target.value)} rows={2} error={errors.statement} />
+      <TextArea label={t("statement")} value={statement} onChange={(e) => setStatement(e.target.value)} rows={2} maxLength={1000} error={errors.statement} />
       <QuestionOptionsFields
         count={options.length}
         error={errors.options}
         field={(i) => ({ value: options[i], onChange: (e) => setOptions((all) => all.map((o, j) => (j === i ? e.target.value : o))) })}
         radio={(i) => ({ name: `${ids}-correct`, checked: correct === i, onChange: () => setCorrect(i) })}
       />
-      <TextArea label={t("explanation")} value={explanation} onChange={(e) => setExplanation(e.target.value)} rows={2} error={errors.explanation} />
+      <TextArea label={t("explanation")} value={explanation} onChange={(e) => setExplanation(e.target.value)} rows={2} maxLength={1000} error={errors.explanation} />
       <div className="flex flex-col gap-2 sm:w-48">
         <span id={`${ids}-difficulty`} className="text-sm font-semibold text-fg">
           {t("difficultyLabel")}
@@ -254,6 +272,7 @@ function QuestionEditor({
           {t("saveApprove")}
         </Button>
       </div>
+      <LeaveGuard isDirty={isDirty} />
     </form>
   );
 }

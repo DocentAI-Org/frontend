@@ -152,7 +152,7 @@ export const chatRoutes: Route[] = [
     handler: (ctx) => {
       const enrolment = activeEnrolment(ctx);
       const mine = ctx.state.conversations
-        .filter((c) => c.course_id === enrolment.course_id && c.student_id === enrolment.student_id)
+        .filter((c) => c.course_id === enrolment.course_id && c.student_id === enrolment.student_id && ctx.state.messages.some((m) => m.conversation_id === c.id))
         .sort((a, b) => b.last_message_at.localeCompare(a.last_message_at));
       return page(
         mine.map((c) => ({

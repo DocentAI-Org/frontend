@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { Alert } from "@/components/Alert";
+import { LinkButton } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { UnassignedWarning } from "@/components/UnassignedWarning";
 import { errorMessageKey } from "@/lib/api/errors";
 import { listQuestions } from "@/lib/api/quizzes";
 import { listTopics } from "@/lib/api/topics";
+import { routes } from "@/lib/routes";
 
 import { SortableTopics } from "./SortableTopics";
 import { AddTopicForm } from "./TopicForms";
@@ -23,10 +25,10 @@ export default async function TopicsPage({
   searchParams
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ added?: string; error?: string }>;
+  searchParams: Promise<{ added?: string; renamed?: string; deleted?: string; error?: string }>;
 }) {
   const { id } = await params;
-  const { added, error } = await searchParams;
+  const { added, renamed, deleted, error } = await searchParams;
   const t = await getTranslations();
   const topics = await listTopics(id);
   if (!topics.ok) return <ErrorState code={topics.code} />;
@@ -43,8 +45,18 @@ export default async function TopicsPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="max-w-3xl text-fg-muted">{t("teacher.topics.lead")}</p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <p className="max-w-3xl text-fg-muted">{t("teacher.topics.lead")}</p>
+        {/* Always here: the warning's link goes once every section has a topic. */}
+        {topics.data.length > 0 && (
+          <LinkButton href={routes.teacherTopicAssignment(id)} variant="secondary">
+            {t("teacher.topics.seeAssignment")}
+          </LinkButton>
+        )}
+      </div>
       {added && <Alert tone="success">{t("teacher.topics.added", { name: added })}</Alert>}
+      {renamed && <Alert tone="success">{t("teacher.topics.renamed", { name: renamed })}</Alert>}
+      {deleted && <Alert tone="success">{t("teacher.topics.deleted")}</Alert>}
       {error && <Alert tone="danger">{t(errorMessageKey(error))}</Alert>}
       <UnassignedWarning courseId={id} hasTopics={topics.data.length > 0} />
       {topics.data.length === 0 ? (

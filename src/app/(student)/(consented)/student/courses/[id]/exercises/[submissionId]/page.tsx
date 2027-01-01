@@ -50,7 +50,7 @@ export default async function FeedbackPage({
   const repeated = s.repeated_mistake;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t("student.feedback.title")} back={{ href: "/student/courses", label: t("student.feedback.backToCourses") }} />
+      <PageHeader title={t("student.feedback.title")} back={{ href: routes.studentExercise(id), label: t("student.feedback.backToExercises") }} />
       <OvercomeNotice overcome={s.overcome ?? []} taxonomy={types} audience="student" />
       {repeated && (
         <RepeatedMistakeNotice
@@ -68,9 +68,9 @@ export default async function FeedbackPage({
         <h2 id="exercise-title" className="text-sm font-semibold text-fg-muted">
           {t("student.exercise.problem")}
         </h2>
-        <p className="font-serif text-lg text-fg"><MathText text={s.problem_statement} /></p>
+        <p className="font-serif text-lg whitespace-pre-line text-fg"><MathText text={s.problem_statement} /></p>
         <h3 className="mt-2 text-sm font-semibold text-fg-muted">{t("student.feedback.stepsTitle")}</h3>
-        <p className="font-mono whitespace-pre-line text-fg">{s.worked_answer}</p>
+        <p className="font-mono whitespace-pre-line text-fg"><MathText text={s.worked_answer} /></p>
       </section>
 
       <div className="grid gap-x-6 gap-y-4 lg:grid-cols-12">
@@ -124,7 +124,7 @@ export default async function FeedbackPage({
           ) : (
             <div className="flex flex-col gap-2">
               <h3 className="text-lg font-semibold text-fg">{t("student.feedback.explanationTitle")}</h3>
-              <p className={`font-serif text-lg ${s.correction ? "text-fg-muted line-through decoration-teacher-600 decoration-1" : "text-fg"}`}>
+              <p className={`font-serif text-lg whitespace-pre-line ${s.correction ? "text-fg-muted line-through decoration-teacher-600 decoration-1" : "text-fg"}`}>
                 <MathText text={s.explanation} />
               </p>
               {s.adaptation && (
@@ -143,7 +143,7 @@ export default async function FeedbackPage({
               <p className="text-xs text-fg-muted tabular-nums">
                 {t("common.correction.date", { date: format.dateTime(new Date(s.correction.reviewed_at), { dateStyle: "long" }) })}
               </p>
-              <p className="mt-1 font-serif text-fg"><MathText text={s.correction.text} /></p>
+              <p className="mt-1 font-serif whitespace-pre-line text-fg"><MathText text={s.correction.text} /></p>
             </div>
           )}
           <CitationNotes citations={s.citations} />
@@ -151,7 +151,12 @@ export default async function FeedbackPage({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <LinkButton href={routes.studentExercise(id)} icon="plus">
+        {s.verdict !== "correct" && (
+          <LinkButton href={routes.studentExerciseAgain(id, s.id)} icon="refresh-cw">
+            {t("student.feedback.retry")}
+          </LinkButton>
+        )}
+        <LinkButton href={routes.studentExercise(id)} variant={s.verdict === "correct" ? "primary" : "secondary"} icon="plus">
           {t("student.feedback.sendAnother")}
         </LinkButton>
         <LinkButton href={routes.studentCourse(id)} variant="secondary" icon="message-circle">

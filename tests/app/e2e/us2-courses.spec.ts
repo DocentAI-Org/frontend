@@ -159,5 +159,12 @@ test.describe("US2 courses and enrolment", () => {
     await page.getByRole("button", { name: /unirme al curso/i }).click();
 
     await expect(page.getByRole("alert").filter({ hasText: /ya no estás inscrito/i })).toBeVisible();
+
+    await signOut(page);
+    await signIn(page, USERS.teacher);
+    await page.goto(url);
+    await page.getByRole("button", { name: /^readmitir/i }).click();
+    await expect(page.getByRole("status").filter({ hasText: /de nuevo en el curso/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /quitar del curso/i })).toBeVisible();
   });
 });

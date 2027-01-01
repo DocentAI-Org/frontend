@@ -24,6 +24,7 @@ export const API_ERROR_CODES = [
   "model_unavailable",
   "temperature_not_supported",
   "key_rejected",
+  "address_not_allowed",
   "credentials_not_configured",
   "credential_unavailable",
   "teacher_keys_disabled",

@@ -23,6 +23,21 @@ function readDismissed(key: string): boolean {
 // sessionStorage has no change event within a tab; the component's own dismissal is local state.
 const subscribe = () => () => {};
 
+/** The limit that was reached and when the review can be asked for, or null for any other error. */
+export function useReviewLimitText() {
+  const t = useTranslations("student.errorPatterns");
+  const format = useFormatter();
+  return ({ code, period, resetsAt }: ReviewResult) => {
+    if (code !== "daily_limit_reached" && code !== "course_limit_reached") return null;
+    if (code === "course_limit_reached" && period === "course") return t("limits.course");
+    if (!resetsAt) return null;
+    const at = new Date(resetsAt);
+    return code === "course_limit_reached" && period === "week"
+      ? t("limits.week", { date: format.dateTime(at, { weekday: "long", day: "numeric", month: "long" }) })
+      : t("limits.day", { time: format.dateTime(at, { timeStyle: "short" }) });
+  };
+}
+
 /** Repeated mistake notice (#12 "repeated-mistake", 001 US12 AS1, AS3; spec 007 US1). */
 export function RepeatedMistakeNotice({
   courseId,
@@ -46,7 +61,7 @@ export function RepeatedMistakeNotice({
 }) {
   const t = useTranslations("student.errorPatterns");
   const tAll = useTranslations();
-  const format = useFormatter();
+  const limitText = useReviewLimitText();
   const ids = useId();
   const key = dismissedKey(courseId, errorType, topic);
   // Shown on the server; hidden after hydration if dismissed earlier in this session.
@@ -57,17 +72,6 @@ export function RepeatedMistakeNotice({
   const [, startTransition] = useTransition();
 
   if (hidden || (dismissedBefore && !asked)) return null;
-
-  /** The limit that was reached and when the review can be asked for, or null for any other error. */
-  const limitText = ({ code, period, resetsAt }: ReviewResult) => {
-    if (code !== "daily_limit_reached" && code !== "course_limit_reached") return null;
-    if (code === "course_limit_reached" && period === "course") return t("limits.course");
-    if (!resetsAt) return null;
-    const at = new Date(resetsAt);
-    return code === "course_limit_reached" && period === "week"
-      ? t("limits.week", { date: format.dateTime(at, { weekday: "long", day: "numeric", month: "long" }) })
-      : t("limits.day", { time: format.dateTime(at, { timeStyle: "short" }) });
-  };
 
   const open = (which: "explain" | "practice") => {
     setError(null);

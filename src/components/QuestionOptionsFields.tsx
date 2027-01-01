@@ -27,7 +27,7 @@ export function QuestionOptionsFields({
       <fieldset className="flex flex-col gap-2" aria-describedby={error ? `${ids}-options-error` : undefined}>
         <legend className="mb-2 text-sm font-semibold text-fg">{t("optionsLabel")}</legend>
         {indexes.map((i) => (
-          <TextField key={i} label={t("option", { n: i + 1 })} {...field(i)} aria-invalid={error ? true : undefined} />
+          <TextField key={i} label={t("option", { n: i + 1 })} maxLength={300} {...field(i)} aria-invalid={error ? true : undefined} />
         ))}
         {error && (
           <p id={`${ids}-options-error`} className="text-sm text-danger-700">

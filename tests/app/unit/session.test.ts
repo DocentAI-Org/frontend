@@ -59,7 +59,7 @@ describe("signIn", () => {
     [503, "unavailable"]
   ])("a failure with status %s is %s", async (status, error) => {
     auth.signInWithPassword.mockResolvedValue(failure(status));
-    expect(await signIn({}, credentials)).toEqual({ error });
+    expect(await signIn({}, credentials)).toEqual({ error, identifier: "ana@example.org" });
   });
 });
 
@@ -85,7 +85,7 @@ describe("requestPasswordReset", () => {
     [429, "over_request_rate_limit", "rate_limited"]
   ])("never says it was sent after status %s %s", async (status, code, error) => {
     auth.resetPasswordForEmail.mockResolvedValue(failure(status, code));
-    expect(await requestPasswordReset({}, form({ email: "ana@example.org" }))).toEqual({ error });
+    expect(await requestPasswordReset({}, form({ email: "ana@example.org" }))).toEqual({ error, email: "ana@example.org" });
   });
 
   // Only an existing account reaches the limit of emails, so saying so would reveal it.
@@ -95,7 +95,7 @@ describe("requestPasswordReset", () => {
   });
 
   it.each(["EST-7K3P9", "est-7k3p9@students.docentai.invalid"])("sends %s to their teacher without asking for an email", async (email) => {
-    expect(await requestPasswordReset({}, form({ email }))).toEqual({ error: "code" });
+    expect(await requestPasswordReset({}, form({ email }))).toEqual({ error: "code", email });
     expect(auth.resetPasswordForEmail).not.toHaveBeenCalled();
   });
 });

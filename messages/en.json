@@ -376,7 +376,8 @@
       "overcomeStudent": "Overcome: {count, plural, one {# exercise right} other {# exercises right in a row}} since the last one",
       "overcomeTeacher": "Overcome: {count, plural, one {# exercise right} other {# exercises right in a row}} since the last one",
       "correctSinceStudent": "You have {count, plural, one {# exercise right} other {# exercises right in a row}} since the last one",
-      "correctSinceTeacher": "They have {count, plural, one {# exercise right} other {# exercises right in a row}} since the last one"
+      "correctSinceTeacher": "They have {count, plural, one {# exercise right} other {# exercises right in a row}} since the last one",
+      "criteriaFinal": "The criterion: \"{progressing}\" from {progressingAt} and \"{mastered}\" from {masteredAt}, over the last {window} exercises or questions."
     },
     "questionnaires": {
       "title": "Study questionnaires",
@@ -815,7 +816,13 @@
       "failedMessage": "Not sent",
       "aiNotice": "You're talking to an AI, not a person. Your teacher may review this conversation.",
       "answerArrived": "The tutor's answer has arrived.",
-      "slow": "This is taking longer than usual. You can wait, or leave and come back to this conversation later."
+      "slow": "This is taking longer than usual. You can wait, or leave and come back to this conversation later.",
+      "conversations": {
+        "label": "Your conversations",
+        "new": "New conversation",
+        "earlier": "{count, plural, one {See another conversation} other {See # other conversations}}",
+        "untitled": "Conversation with no questions"
+      }
     },
     "consent": {
       "accept": "I've read this information and agree to take part",
@@ -889,7 +896,9 @@
         "day": "You've reached today's message limit. You can ask for the review at {time}.",
         "week": "You've reached this week's message limit in this course. You can ask for the review on {date}.",
         "course": "You've reached this course's message limit. If you need more, talk to your teacher."
-      }
+      },
+      "again": "Search the material again",
+      "againHelp": "If your teacher has added material, you can ask for the review again. It counts as one message."
     },
     "exercise": {
       "edit": "Edit",
@@ -915,11 +924,11 @@
       "past": {
         "title": "Your exercises",
         "empty": "You haven't sent any exercises in this course yet. You'll find your feedback here."
-      }
+      },
+      "maybeSent": "The exercise may have arrived. If you send it again, we will first check whether it already has feedback."
     },
     "feedback": {
       "askTutor": "Ask the tutor",
-      "backToCourses": "Back to my courses",
       "goodTitle": "What you did well",
       "incorrect": "Incorrect",
       "loadError": "We couldn't load the feedback",
@@ -944,7 +953,8 @@
         "not_assessed": "Not assessed"
       },
       "mistakeLabel": "Where the mistake is:",
-      "explanationTitle": "Explanation"
+      "explanationTitle": "Explanation",
+      "backToExercises": "Back to your exercises"
     },
     "guided": {
       "anotherHint": "Another hint",
@@ -958,7 +968,8 @@
       "pageTitle": "Course chat – guided mode",
       "showSolution": "Show solution",
       "tryMyself": "I'll try myself",
-      "welcome": "Hi. In this course I work in guided mode: I help you step by step with hints, citing your teacher's material."
+      "welcome": "Hi. In this course I work in guided mode: I help you step by step with hints, citing your teacher's material.",
+      "indicatorHintsOnly": "The tutor will give you hints so that you reach the solution yourself."
     },
     "join": {
       "code": "Class code",
@@ -995,7 +1006,9 @@
       "revokeBody": "You'll no longer be able to use the tutor or submit exercises in any course. You can give it again whenever you like.",
       "revokeTitle": "Withdraw your consent?",
       "revokedNotice": "You've withdrawn your consent. You can't use the tutor until you give it again.",
-      "title": "Your profile"
+      "title": "Your profile",
+      "notGivenNotice": "You have not given your consent yet. Read and accept it to use the tutor.",
+      "give": "Read and accept"
     },
     "progress": {
       "ask": "Ask the tutor",
@@ -1109,7 +1122,10 @@
       "done": "You took the {phase} on {date}.",
       "notOpen": "The {phase} is not open yet.",
       "cardOpen": "Your teacher has opened the {phase}.",
-      "cardLink": "Take the {phase}"
+      "cardLink": "Take the {phase}",
+      "goToTutor": "Go to the course tutor",
+      "goToUnanswered": "Go to question {n}",
+      "closed": "The {phase} is now closed. If you did not take it, talk to your teacher."
     },
     "allowance": {
       "remaining": {
@@ -1190,15 +1206,17 @@
       "emptyTitle": "No conversations yet",
       "filtersLabel": "Filters",
       "flagsLink": "See flagged answers",
+      "sent": "Sent: {date}",
       "last": "Last message: {date}",
       "last30": "Last 30 days",
       "last7": "Last 7 days",
       "lead": "Your students' conversations with the tutor in this course. They know you may review them.",
       "listLabel": "Conversations",
-      "noResultsBody": "Try another student, date or topic.",
+      "noResultsBody": "Try another student or date, or remove a filter.",
       "noResultsTitle": "No conversations match these filters",
       "noSource": "No source",
       "noSourceLabel": "Includes answers the material doesn't cover",
+      "openExercise": "Open exercise",
       "open": "Open conversation",
       "pageTitle": "Conversations",
       "student": "Student",
@@ -1226,6 +1244,17 @@
         "regenerate": "Generate a new code",
         "regenerated": "New code generated. The previous code no longer works."
       },
+      "edit": {
+        "open": "Edit name and description",
+        "title": "Edit the course",
+        "save": "Save changes",
+        "saved": "Changes saved."
+      },
+      "nextStep": {
+        "title": "Next step: upload and validate your material",
+        "body": "The tutor only answers from the material you validate. Until there is some, it can't help your students.",
+        "link": "Upload and validate material"
+      },
       "invite": {
         "lead": "Share the code or the link. Before joining, each student will see the course name and yours.",
         "title": "Invite students"
@@ -1238,9 +1267,13 @@
         "emptyTitle": "No students yet",
         "joined": "Joined {date}",
         "title": "Students",
+        "removedToast": "Access removed. You can let them back in at any time.",
+        "restore": "Let back in",
+        "restoreLabel": "Let back in: {name}",
+        "restoredToast": "Student back in the course.",
         "revoke": "Remove from course",
         "revokeTitle": "Remove {name} from the course?",
-        "revokeBody": "They will lose access to the course and the tutor. Their conversations are kept.",
+        "revokeBody": "They will lose access to the course and the tutor, and the class code won't let them back in. Their conversations are kept and you can let them back in at any time.",
         "revoked": "Removed from course",
         "search": "Search students"
       },
@@ -1267,6 +1300,7 @@
       "back": "Back to my courses",
       "creating": "Creating the course…",
       "description": "Description",
+      "descriptionError": "Shorten the description: 500 characters at most.",
       "descriptionHelp": "One sentence about what the course covers.",
       "errorSummary": "Check the highlighted field to create the course.",
       "lead": "You can upload material and configure the tutor afterwards.",
@@ -1300,11 +1334,11 @@
       "emptyBody": "You'll see data once your students have sent at least {messages} messages or {exercises} exercises in this period.",
       "emptyTitle": "The dashboard needs more activity",
       "errorsBasis": "Mistakes found in exercises {period, select, 7d {in the last 7 days} 30d {in the last 30 days} other {since the course started}}.",
-      "errorsTitleStudent": "Recurring mistakes by student",
-      "errorsTitleTopic": "Recurring mistakes by topic",
+      "errorsTitleStudent": "Most frequent mistakes by student",
+      "errorsTitleTopic": "Most frequent mistakes by topic",
       "last30": "Last 30 days",
       "last7": "Last 7 days",
-      "lead": "Recurring mistakes and students who may need help. Every figure shows what it's based on.",
+      "lead": "The most frequent mistakes and the students who may need help. Every figure shows what it's based on.",
       "pageTitle": "Dashboard",
       "period": "Period",
       "reason": {
@@ -1316,6 +1350,7 @@
       "colTopic": "Topic",
       "colStudent": "Student",
       "colErrors": "Errors",
+      "provisionalCriteria": "The criteria are provisional: the educational team is still reviewing them.",
       "provisional": "The criteria and the error types are provisional: the educational team is still reviewing them.",
       "emptyNow": "So far: {messages} of {messagesNeeded} messages and {exercises} of {exercisesNeeded} exercises.",
       "viewLabel": "Show mistakes",
@@ -1445,6 +1480,7 @@
       "excludedFragments": "{count, plural, one {# excluded fragment} other {# excluded fragments}}",
       "delete": "Delete",
       "deleteTitle": "Delete «{name}»?",
+      "deleteValidatedBody": "The tutor will stop using it. The file, its fragments and the topics you assigned to them will be deleted. This cannot be undone.",
       "deleteBody": "The file and its fragments will be deleted. This cannot be undone.",
       "openOriginal": "View original",
       "search": "Search by file name",
@@ -1584,6 +1620,7 @@
     "student": {
       "pageTitle": "Student",
       "activityTitle": "Activity",
+      "conversations": "See their conversations",
       "progressTitle": "Progress by topic",
       "errorsTitle": "Most frequent error types",
       "notStarted": "No activity on this topic yet.",
@@ -1610,6 +1647,7 @@
       "listLabel": "Topics, in order",
       "up": "Move up",
       "down": "Move down",
+      "renamed": "The topic is now called “{name}”.",
       "rename": "Rename",
       "delete": "Delete",
       "newLabel": "New topic",
@@ -1621,11 +1659,13 @@
       "added": "“{name}” was added. Assign sections to it from the material.",
       "emptyTitle": "No topics yet",
       "emptyBody": "Topics are the course's learning objectives. Create the first one, then assign each document or section to its topics.",
+      "deleted": "Topic deleted.",
       "deleteTitle": "Delete “{name}”?",
       "deleteBody": "{count, plural, one {# section will have no topic.} other {# sections will have no topic.}} Mistakes already recorded keep the topic's name, marked as deleted.",
       "deleteConfirm": "Delete topic",
       "unassignedTitle": "Some sections have no topic",
       "unassignedBody": "Assign them a topic so their mistakes and progress are grouped correctly.",
+      "seeAssignment": "See sections and their topics",
       "assign": "Assign topics",
       "sections": "{count, plural, one {# section assigned} other {# sections assigned}}",
       "handle": "Move “{name}”",
@@ -1643,6 +1683,7 @@
       "suggested": "Suggested",
       "confirmed": "Confirmed",
       "save": "Save topics",
+      "suggestionsChanged": "The suggestions changed while you were reviewing. Check the new ones and save again.",
       "saved": "Topics saved. Only confirmed topics count.",
       "suggestionsError": "We couldn't load the suggestions. You can assign the topics by hand.",
       "loadError": "We couldn't load this document's sections. Reload the page to see them.",
@@ -1674,8 +1715,9 @@
       "open": "Open the {phase}",
       "close": "Close the {phase}",
       "reopen": "Reopen the {phase}",
-      "openTitle": "Open the pre-test?",
+      "openTitle": "Open the {phase}?",
       "openBody": "The questions will be frozen: you will not be able to add, change or remove questions, so the pre-test and the post-test measure the same thing.",
+      "openPostFirst": "You haven't opened the pre-test yet. Without its results you can't compare what was learned.",
       "openConfirm": "Open",
       "needQuestions": "Add questions to be able to open it.",
       "locked": "The questions can no longer change: the test has already been opened.",
@@ -1700,6 +1742,8 @@
       "score": "{right} of {total} · {percent}",
       "notDone": "—",
       "noResults": "Results will appear here when students take the test.",
+      "opened": "Test open: your students can take it now.",
+      "closed": "Test closed: nobody else can take it.",
       "added": "Question added.",
       "saved": "Changes saved.",
       "deleted": "Question deleted."
@@ -1755,6 +1799,7 @@
     "provider_unreachable": "That provider isn't answering right now. Try again later.",
     "model_unavailable": "That model is no longer available. Choose another one.",
     "temperature_not_supported": "Anthropic models don't take a temperature.",
+    "address_not_allowed": "This address is not allowed: it has to be public and start with https://",
     "key_rejected": "The provider doesn't accept that key. Check you copied all of it.",
     "credentials_not_configured": "The server has no master key (LLM_CREDENTIALS_KEY), so keys can't be stored.",
     "credential_unavailable": "This course can't use that key. Choose another model.",

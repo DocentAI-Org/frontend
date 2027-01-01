@@ -122,6 +122,19 @@ test.describe("008 US1 question review", () => {
     await expect(page.getByText(/mostrando 24 de 24/i)).toBeVisible();
   });
 
+  scenario("008-US1-AS5b", "'Guardar' keeps the change and closes the editor without approving", async ({ page, request }) => {
+    const { courseId } = await teacherRoom(request, page);
+    const { questions } = await seedQuestions(request, courseId, { levels: [1], status: "pending" });
+    await openQuestions(page, courseId);
+    await card(page, questions[0].statement).getByRole("button", { name: /^editar$/i }).click();
+    const form = page.getByRole("form", { name: /editar pregunta/i });
+    await form.getByRole("textbox", { name: /^enunciado$/i }).fill("Enunciado corregido");
+    await form.getByRole("button", { name: /^guardar$/i }).click();
+
+    await expect(form).toHaveCount(0);
+    await expect(card(page, "Enunciado corregido").getByRole("button", { name: /^aprobar$/i })).toBeVisible();
+  });
+
   scenario("008-US1-AS5", "editing explains invalid options and 'Guardar y aprobar' approves", async ({ page, request }) => {
     const { courseId } = await teacherRoom(request, page);
     const { questions } = await seedQuestions(request, courseId, { levels: [1], status: "pending" });

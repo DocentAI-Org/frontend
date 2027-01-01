@@ -1,12 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 
 import { Alert } from "@/components/Alert";
 import { Button, LinkButton, buttonClass } from "@/components/Button";
 import { CopyButton } from "@/components/CopyButton";
 import { Icon } from "@/components/Icon";
+import { LeaveGuard } from "@/components/LeaveGuard";
 import { TextField } from "@/components/TextField";
 import { errorMessageKey } from "@/lib/api/errors";
 
@@ -16,6 +17,11 @@ import { type StudentsState, createStudentsAction } from "../../actions";
 export function StudentsForm() {
   const t = useTranslations();
   const [state, action, pending] = useActionState<StudentsState, FormData>(createStudentsAction, {});
+  // The passwords are shown only here, so leaving before taking them asks first.
+  const taken = useRef(false);
+  const take = () => {
+    taken.current = true;
+  };
 
   if (state.accounts) {
     const csv = [`${t("admin.studentsNew.colCode")},${t("admin.studentsNew.colPassword")}`]
@@ -58,10 +64,13 @@ export function StudentsForm() {
           </tbody>
         </table>
         <div className="flex flex-wrap gap-2">
-          <CopyButton value={csv} label={t("admin.studentsNew.copyAll")} copiedLabel={t("common.actions.copied")} />
+          <CopyButton value={csv} label={t("admin.studentsNew.copyAll")} copiedLabel={t("common.actions.copied")} onCopied={take} />
           <a
             href={`data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`}
             download="docentai-cuentas.csv"
+            // Before the click, which the guard would otherwise take for leaving the page.
+            onPointerDown={take}
+            onKeyDown={(event) => event.key === "Enter" && take()}
             className={buttonClass("secondary")}
           >
             <Icon name="file-text" />
@@ -73,6 +82,7 @@ export function StudentsForm() {
             {t("admin.studentsNew.back")}
           </LinkButton>
         </div>
+        <LeaveGuard isDirty={() => !taken.current} />
       </section>
     );
   }

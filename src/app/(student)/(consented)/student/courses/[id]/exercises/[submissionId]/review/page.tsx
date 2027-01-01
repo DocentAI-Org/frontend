@@ -10,8 +10,11 @@ import { Icon } from "@/components/Icon";
 import { errorTypeLabel } from "@/components/LearningRecord";
 import { PageHeader } from "@/components/PageHeader";
 import { MathText } from "@/components/MathText";
+import { plainMath } from "@/lib/math";
 import { getErrorTypes, getReview, getSubmission } from "@/lib/api/exercises";
 import { routes } from "@/lib/routes";
+
+import { ReviewAgain } from "./ReviewAgain";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("student.errorPatterns");
@@ -60,6 +63,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
               <h2 className="text-lg font-semibold text-fg">{t("student.chat.noSource.heading")}</h2>
               <p className="font-serif text-fg">{t("student.errorPatterns.noSourceBody")}</p>
             </div>
+            <ReviewAgain courseId={id} submissionId={submissionId} />
             <div className="flex flex-wrap gap-2">
               <LinkButton href={routes.studentCourse(id)} icon="message-circle">
                 {t("student.feedback.askTutor")}
@@ -79,14 +83,14 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
                   {t("student.chat.aiTag")}
                 </abbr>
               </div>
-              <p className="font-serif text-lg text-fg"><MathText text={r.explanation} /></p>
+              <p className="font-serif text-lg whitespace-pre-line text-fg"><MathText text={r.explanation} /></p>
             </section>
             {r.worked_example && (
               <section aria-labelledby="example-title" className="flex flex-col gap-2 rounded-xl border border-border bg-surface-raised p-6">
                 <h2 id="example-title" className="text-lg font-semibold text-fg">
                   {t("student.errorPatterns.exampleTitle")}
                 </h2>
-                <p className="font-mono whitespace-pre-line text-fg">{r.worked_example}</p>
+                <p className="font-mono whitespace-pre-line text-fg"><MathText text={r.worked_example} /></p>
               </section>
             )}
             {r.practice.length > 0 && (
@@ -100,12 +104,12 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
                 <ol className="flex flex-col divide-y divide-border rounded-lg border border-border">
                   {r.practice.map((statement, i) => (
                     <li key={i} className="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
-                      <p className="min-w-0 font-serif text-fg">{statement}</p>
+                      <p className="min-w-0 font-serif whitespace-pre-line text-fg"><MathText text={statement} /></p>
                       <LinkButton
                         href={`${routes.studentExercise(id)}?problem=${encodeURIComponent(statement)}`}
                         variant="secondary"
                         icon="send"
-                        aria-label={`${t("student.errorPatterns.solve")}: ${statement}`}
+                        aria-label={`${t("student.errorPatterns.solve")}: ${plainMath(statement)}`}
                       >
                         {t("student.errorPatterns.solve")}
                       </LinkButton>

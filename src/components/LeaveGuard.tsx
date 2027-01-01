@@ -21,7 +21,7 @@ export function LeaveGuard({ isDirty }: { isDirty: () => boolean }) {
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element | null)?.closest("a[href]");
       const href = link?.getAttribute("href");
-      if (!link || !href || href.startsWith("#") || link.getAttribute("target") === "_blank" || !isDirty()) return;
+      if (!link || !href || href.startsWith("#") || link.getAttribute("target") === "_blank" || link.hasAttribute("download") || !isDirty()) return;
       event.preventDefault();
       event.stopPropagation();
       setLeaveTo(href);

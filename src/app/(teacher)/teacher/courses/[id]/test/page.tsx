@@ -22,7 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("pageTitle") };
 }
 
-const DONE = { added: "teacher.test.added", saved: "teacher.test.saved", deleted: "teacher.test.deleted" };
+const DONE = {
+  added: "teacher.test.added",
+  saved: "teacher.test.saved",
+  deleted: "teacher.test.deleted",
+  opened: "teacher.test.opened",
+  closed: "teacher.test.closed"
+};
 const TH = "pb-2 pr-4 text-left text-sm font-semibold text-fg-muted";
 const TD = "py-2 pr-4 text-fg tabular-nums";
 
@@ -51,7 +57,7 @@ export default async function TestPage({ params, searchParams }: { params: Promi
         <>
           <div className="grid gap-4 md:grid-cols-2">
             {phases.map((phase) => (
-              <PhaseCard key={phase.phase} courseId={id} phase={phase} hasQuestions={questions.length > 0} />
+              <PhaseCard key={phase.phase} courseId={id} phase={phase} locked={locked} hasQuestions={questions.length > 0} />
             ))}
           </div>
 
@@ -65,7 +71,7 @@ export default async function TestPage({ params, searchParams }: { params: Promi
             ) : (
               <ol aria-label={t("teacher.test.questionsLabel")} className="flex flex-col gap-4">
                 {questions.map((question) => (
-                  <TestQuestionItem key={question.id} courseId={id} question={question} topics={topicList} locked={locked} />
+                  <TestQuestionItem key={JSON.stringify(question)} courseId={id} question={question} topics={topicList} locked={locked} />
                 ))}
               </ol>
             )}
@@ -75,7 +81,7 @@ export default async function TestPage({ params, searchParams }: { params: Promi
                   <h4 id="add-title" className="text-lg font-semibold text-fg">
                     {t("teacher.test.addTitle")}
                   </h4>
-                  <TestQuestionForm courseId={id} topics={topicList} />
+                  <TestQuestionForm key={questions.length} courseId={id} topics={topicList} />
                 </section>
                 {bank.ok && bank.data.items.length > 0 && (
                   <CopyQuestion courseId={id} questions={bank.data.items.map((q) => ({ id: q.id, statement: q.statement }))} />
@@ -91,7 +97,17 @@ export default async function TestPage({ params, searchParams }: { params: Promi
   );
 }
 
-async function PhaseCard({ courseId, phase, hasQuestions }: { courseId: string; phase: Schemas["TestPhaseView"]; hasQuestions: boolean }) {
+async function PhaseCard({
+  courseId,
+  phase,
+  locked,
+  hasQuestions
+}: {
+  courseId: string;
+  phase: Schemas["TestPhaseView"];
+  locked: boolean;
+  hasQuestions: boolean;
+}) {
   const t = await getTranslations("teacher.test");
   const tc = await getTranslations("common.actions");
   const format = await getFormatter();
@@ -127,14 +143,19 @@ async function PhaseCard({ courseId, phase, hasQuestions }: { courseId: string; 
             {t("close", { phase: lower })}
           </Button>
         </form>
-      ) : phase.phase === "pre" && phase.status === "not_open" ? (
-        // Opening the pre-test freezes the questions: confirm first (010 US2 AS1).
+      ) : !locked ? (
+        // Opening either test first freezes the questions: confirm first (010 US2 AS1).
         <div>
           <ConfirmDialog
             trigger={t("open", { phase: lower })}
             triggerIcon="check"
-            title={t("openTitle")}
-            body={t("openBody")}
+            title={t("openTitle", { phase: lower })}
+            body={
+              <>
+                <p>{t("openBody")}</p>
+                {phase.phase === "post" && <p className="mt-2 font-semibold text-fg">{t("openPostFirst")}</p>}
+              </>
+            }
             confirmLabel={t("openConfirm")}
             cancelLabel={tc("cancel")}
             action={phaseAction}
