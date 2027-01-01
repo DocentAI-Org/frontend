@@ -62,7 +62,7 @@ request. The same rules apply to the title and to the commit:
 
 - Every PR targets `develop`, one per feature, squash-merged. The PR title becomes the
   commit, so it follows the rules above. Dependabot's titles keep its "Bump".
-- The template asks for screenshots of UI changes, the Vercel preview and the pedagogy review.
+- The template asks for screenshots of UI changes and the pedagogy review.
 - The description follows the template: summary, type, what changes, screenshots, how to
   verify, dependencies and merge order, risks and rollback, checks, and known gaps. CI fails if
   "Summary" or "How to verify" is empty. Write "None" or "n/a" in a section that does not apply.

@@ -5,7 +5,7 @@ import { healthReport } from "@/lib/health";
 
 export const dynamic = "force-dynamic";
 
-/** Public status of this deployment, read by the check after each deployment (spec 027 US3). */
+/** Public status of this deployment (spec 027 US3). */
 export async function GET() {
   const environment = env.appEnvironment;
   const demo = environment === "demo";
